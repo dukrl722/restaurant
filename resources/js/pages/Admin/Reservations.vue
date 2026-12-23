@@ -1,5 +1,5 @@
 <script setup>
-import { router, useForm, usePoll } from '@inertiajs/vue3';
+import { Link, router, useForm, usePoll } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import PrimaryButton from '../../Components/PrimaryButton.vue';
 import SecondaryButton from '../../Components/SecondaryButton.vue';
@@ -62,7 +62,10 @@ const confirm = () => form.transform((data) => ({ ...data, ...target.value.data 
         <section v-for="meal in meals" :key="meal.key" class="flex flex-col gap-3">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <h2 class="text-[22px] font-bold">{{ meal.name }} <span class="text-base font-normal text-ink-soft">{{ meal.total }} {{ meal.total === 1 ? 'refeição' : 'refeições' }}<template v-if="canServe && meal.total">, {{ meal.served }} {{ meal.served === 1 ? 'servida' : 'servidas' }}</template></span></h2>
-                <SecondaryButton v-if="canCancel && pending(meal).length" @click="askMeal(meal)">{{ meal.served ? 'Cancelar as restantes' : 'Cancelar todas' }}</SecondaryButton>
+                <div class="flex flex-wrap gap-3">
+                    <Link v-if="meal.total" :href="`/administracao/reservas/${date}/${meal.key}/cozinha`" :aria-label="`Lista da cozinha: ${meal.name.toLowerCase()}`" class="flex min-h-11 items-center rounded-[10px] border border-line-strong bg-white px-4 font-semibold hover:bg-ground">Lista da cozinha</Link>
+                    <SecondaryButton v-if="canCancel && pending(meal).length" @click="askMeal(meal)">{{ meal.served ? 'Cancelar as restantes' : 'Cancelar todas' }}</SecondaryButton>
+                </div>
             </div>
             <p v-if="!meal.total" class="rounded-xl border border-line bg-white p-6">Nenhuma reserva.</p>
             <template v-else>

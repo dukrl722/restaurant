@@ -4,6 +4,7 @@ use App\Enums\Role;
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Admin\CreditRequestController as AdminCreditRequestController;
 use App\Http\Controllers\Admin\CustomerController;
+use App\Http\Controllers\Admin\KitchenSheetController;
 use App\Http\Controllers\Admin\MealSettingController;
 use App\Http\Controllers\Admin\MenuController;
 use App\Http\Controllers\Admin\ReportController;
@@ -63,6 +64,7 @@ Route::middleware(['auth', 'active'])->group(function () {
 
     Route::middleware('staff')->prefix('administracao')->name('admin.')->group(function () {
         Route::get('/reservas', [AdminReservationController::class, 'index'])->name('reservations');
+        Route::get('/reservas/{date}/{meal}/cozinha', KitchenSheetController::class)->where('date', '\d{4}-\d{2}-\d{2}')->name('reservations.kitchen');
         Route::put('/reservas/{reservation}/servida', [AdminReservationController::class, 'serve'])->name('reservations.serve');
     });
 
