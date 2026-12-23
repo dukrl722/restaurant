@@ -1,6 +1,7 @@
 <script setup>
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { computed, reactive, ref } from 'vue';
+import ReservationTabs from '../Components/ReservationTabs.vue';
 import AppLayout from '../Layouts/AppLayout.vue';
 import { brl } from '../lib/money';
 
@@ -71,6 +72,7 @@ const stepper = 'size-11 rounded-[10px] border border-line-strong bg-white text-
 
 <template>
     <AppLayout title="Reservar refeição">
+        <ReservationTabs />
         <div class="flex flex-col gap-8 lg:flex-row lg:items-start">
             <p v-if="!date" class="flex-1 rounded-xl border border-line bg-white p-6">Ainda não há cardápio publicado para os próximos dias.</p>
             <div v-else class="flex min-w-0 flex-1 flex-col gap-7">

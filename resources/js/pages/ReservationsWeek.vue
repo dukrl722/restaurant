@@ -1,0 +1,186 @@
+<script setup>
+import { router, usePage } from '@inertiajs/vue3';
+import { computed, reactive, ref } from 'vue';
+import ReservationTabs from '../Components/ReservationTabs.vue';
+import AppLayout from '../Layouts/AppLayout.vue';
+import { brl } from '../lib/money';
+
+const props = defineProps({ days: { type: Array, required: true } });
+
+const page = usePage();
+const balance = computed(() => page.props.auth.user.balance);
+const mealKey = ref('lunch');
+const mealNames = computed(() => (props.days[0]?.meals ?? []).map(({ key, name }) => ({ key, name })));
+
+// Escolhas por dia e refeição; trocar de almoço para janta não perde nada.
+const dishes = reactive({});
+const times = reactive({});
+const preferred = reactive({});
+const keyOf = (day, meal) => `${day.date} ${meal.key}`;
+
+const freeSlots = (meal) => meal.slots.filter((slot) => slot.left > 0);
+const dishOf = (day, meal) => meal.dishes.find((dish) => dish.id === dishes[keyOf(day, meal)]);
+const timeOf = (day, meal) => {
+    const free = freeSlots(meal).map((slot) => slot.time);
+    return [times[keyOf(day, meal)], preferred[meal.key]].find((time) => free.includes(time)) ?? free[0];
+};
+const unavailable = (meal) => {
+    if (meal.reserved) return 'Você já tem reserva.';
+    if (!meal.dishes.length) return 'Sem cardápio publicado.';
+    if (!meal.slots.length) return 'Os horários já passaram.';
+    if (!freeSlots(meal).length) return 'Não há mais vagas.';
+    return null;
+};
+
+const rows = computed(() => props.days.map((day) => ({ day, meal: day.meals.find((meal) => meal.key === mealKey.value) })));
+const toggle = (day, meal, dish) => {
+    const key = keyOf(day, meal);
+    delete failed.value[key];
+    dishes[key] = dishes[key] === dish.id ? null : dish.id;
+};
+const setTime = (day, meal, time) => {
+    delete failed.value[keyOf(day, meal)];
+    times[keyOf(day, meal)] = time;
+    preferred[meal.key] = time;
+};
+
+const chosen = computed(() =>
+    props.days.flatMap((day) =>
+        day.meals
+            .filter((meal) => dishOf(day, meal) && !unavailable(meal))
+            .map((meal) => ({ key: keyOf(day, meal), day, meal, dish: dishOf(day, meal), time: timeOf(day, meal) })),
+    ),
+);
+const count = (key) => chosen.value.filter((item) => item.meal.key === key).length;
+const total = computed(() => chosen.value.reduce((sum, item) => sum + item.meal.price, 0));
+const missing = computed(() => total.value - balance.value);
+const hasLate = computed(() => chosen.value.some((item) => item.meal.late));
+
+const notes = ref('');
+const sending = ref(false);
+const failed = ref({});
+// Guardados à parte: um dia que fechou some da lista, mas o cliente precisa saber o motivo.
+const problems = ref([]);
+const generalError = computed(() => {
+    const { reservation, balance: funds, notes: note } = page.props.errors;
+    return reservation ?? funds ?? note;
+});
+const book = () => {
+    const sent = chosen.value;
+    failed.value = {};
+    problems.value = [];
+    router.post(
+        '/reservas/semana',
+        { notes: notes.value, total: total.value, orders: sent.map((item) => ({ date: item.day.date, meal: item.meal.key, time: item.time, dish_id: item.dish.id })) },
+        {
+            preserveScroll: true,
+            preserveState: 'errors',
+            onStart: () => (sending.value = true),
+            onFinish: () => (sending.value = false),
+            onError: (errors) => {
+                failed.value = Object.fromEntries(sent.map((item, index) => [item.key, errors[`orders.${index}`]]).filter(([, message]) => message));
+                problems.value = sent.filter((item) => failed.value[item.key]).map((item) => ({ key: item.key, title: `${item.day.label}, ${item.meal.name.toLowerCase()}`, message: failed.value[item.key] }));
+            },
+        },
+    );
+};
+</script>
+
+<template>
+    <AppLayout title="Reservar refeição">
+        <ReservationTabs />
+        <p v-if="!days.length" class="rounded-xl border border-line bg-white p-6">Ainda não há cardápio publicado para os próximos dias.</p>
+        <div v-else class="flex flex-col gap-8 lg:flex-row lg:items-start">
+            <div class="flex min-w-0 flex-1 flex-col gap-5">
+                <p class="text-ink-soft">Escolha um prato nos dias que quiser, no almoço, na janta ou nos dois. É uma refeição por vez: para mais pessoas, use “Um dia”.</p>
+                <div role="group" aria-label="Refeição" class="flex gap-2">
+                    <button
+                        v-for="item in mealNames"
+                        :key="item.key"
+                        type="button"
+                        :aria-pressed="item.key === mealKey"
+                        class="min-h-11 rounded-[10px] border border-line bg-white px-5 font-semibold aria-pressed:border-leaf-dark aria-pressed:bg-leaf-soft aria-pressed:text-leaf-dark"
+                        @click="mealKey = item.key"
+                    >
+                        {{ item.name }}<template v-if="count(item.key)"> ({{ count(item.key) }})</template>
+                    </button>
+                </div>
+
+                <section
+                    v-for="{ day, meal } in rows"
+                    :key="day.date"
+                    :aria-label="day.label"
+                    class="flex flex-col gap-3 rounded-xl border bg-white p-4.5"
+                    :class="failed[keyOf(day, meal)] ? 'border-danger' : 'border-line'"
+                >
+                    <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                        <h2 class="text-lg font-bold first-letter:uppercase">{{ day.label }}</h2>
+                        <span v-if="unavailable(meal)" class="text-ink-soft">{{ unavailable(meal) }}</span>
+                        <span v-else class="font-semibold">{{ brl(meal.price) }}</span>
+                    </div>
+                    <template v-if="!unavailable(meal)">
+                        <p v-if="meal.late" class="text-[15px] text-ink-soft">
+                            Fora do prazo das {{ meal.deadline }}<template v-if="meal.lateFee">: inclui {{ brl(meal.lateFee) }} de acréscimo</template>. Não pode ser cancelada.
+                        </p>
+                        <div class="grid gap-2 sm:grid-cols-2">
+                            <button
+                                v-for="dish in meal.dishes"
+                                :key="dish.id"
+                                type="button"
+                                :aria-pressed="dishes[keyOf(day, meal)] === dish.id"
+                                class="group flex min-h-[64px] flex-col justify-center rounded-xl border border-line px-4 py-2.5 text-left aria-pressed:border-leaf aria-pressed:bg-leaf aria-pressed:text-white"
+                                @click="toggle(day, meal, dish)"
+                            >
+                                <span class="font-semibold">{{ dish.name }}</span>
+                                <span v-if="dish.description" class="text-[15px] text-ink-soft group-aria-pressed:text-white">{{ dish.description }}</span>
+                            </button>
+                        </div>
+                        <label v-if="dishOf(day, meal)" class="flex items-center gap-3 font-semibold">
+                            Horário
+                            <select :value="timeOf(day, meal)" class="min-h-11 rounded-[10px] border border-line-strong bg-white px-3 font-normal" @change="setTime(day, meal, $event.target.value)">
+                                <option v-for="slot in freeSlots(meal)" :key="slot.time" :value="slot.time">{{ slot.time }} ({{ slot.left }} {{ slot.left === 1 ? 'vaga' : 'vagas' }})</option>
+                            </select>
+                        </label>
+                    </template>
+                    <p v-if="failed[keyOf(day, meal)]" role="alert" class="font-semibold text-danger">{{ failed[keyOf(day, meal)] }}</p>
+                </section>
+
+                <div class="flex flex-col gap-2.5">
+                    <label for="notes" class="text-lg font-bold">Alergias ou observações <span class="text-[15px] font-normal text-ink-soft">(opcional, vale para todos os dias)</span></label>
+                    <textarea id="notes" v-model="notes" rows="2" maxlength="255" placeholder="Ex.: sem lactose" class="w-full rounded-xl border border-line-strong bg-white px-4 py-3" />
+                </div>
+            </div>
+
+            <section aria-label="Resumo" class="flex flex-col gap-4 rounded-2xl bg-leaf-dark p-6 text-white lg:sticky lg:top-6 lg:w-[360px] lg:flex-none">
+                <h2 class="font-display text-2xl leading-tight font-bold">{{ chosen.length === 1 ? '1 refeição' : `${chosen.length} refeições` }}</h2>
+                <ul v-if="chosen.length" class="flex flex-col gap-2.5">
+                    <li v-for="item in chosen" :key="item.key">
+                        <div class="flex justify-between gap-3 font-semibold">
+                            <span><span class="inline-block first-letter:uppercase">{{ item.day.label }}</span>, {{ item.meal.name.toLowerCase() }} às {{ item.time }}</span>
+                            <span class="whitespace-nowrap tabular-nums">{{ brl(item.meal.price) }}</span>
+                        </div>
+                        <div class="text-[#cfe0d6]">{{ item.dish.name }}</div>
+                        <div v-if="failed[item.key]" class="font-semibold text-[#ffd77a]">Precisa de ajuste</div>
+                    </li>
+                </ul>
+                <div class="flex flex-col gap-1.5 border-t border-[#3f6955] pt-4 tabular-nums">
+                    <div class="flex justify-between text-[#cfe0d6]"><span>Saldo atual</span><span>{{ brl(balance) }}</span></div>
+                    <div class="flex justify-between text-xl font-bold"><span>Total</span><span>{{ brl(total) }}</span></div>
+                    <div v-if="chosen.length && missing <= 0" class="flex justify-between text-[#cfe0d6]"><span>Saldo após reservar</span><span>{{ brl(-missing) }}</span></div>
+                </div>
+                <p v-if="hasLate" class="text-[#ffd77a]">Há reserva fora do prazo, que não pode ser cancelada.</p>
+                <div v-if="problems.length" role="alert" class="flex flex-col gap-2 rounded-xl bg-white px-4 py-3 text-ink">
+                    <p class="font-semibold text-danger">Nada foi reservado nem cobrado.</p>
+                    <p v-for="problem in problems" :key="problem.key"><strong class="inline-block first-letter:uppercase">{{ problem.title }}</strong>: {{ problem.message }}</p>
+                    <p>Ajuste e confirme de novo.</p>
+                </div>
+                <p v-else-if="generalError" role="alert" class="rounded-xl bg-white px-4 py-3 font-semibold text-danger">{{ generalError }}</p>
+                <p v-if="!chosen.length" aria-live="polite">Escolha pelo menos um prato para reservar.</p>
+                <p v-else-if="missing > 0" aria-live="polite">Saldo insuficiente. Faltam {{ brl(missing) }}. Remova algum dia ou fale com a administração para adicionar créditos.</p>
+                <button v-else type="button" :disabled="sending" class="min-h-[52px] rounded-xl bg-sun text-[17px] font-bold text-ink disabled:opacity-60" @click="book">
+                    {{ chosen.length === 1 ? 'Confirmar reserva' : `Confirmar ${chosen.length} reservas` }}
+                </button>
+            </section>
+        </div>
+    </AppLayout>
+</template>

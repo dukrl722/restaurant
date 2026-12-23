@@ -12,6 +12,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\HistoryController;
 use App\Http\Controllers\ReservationController;
+use App\Http\Controllers\WeekReservationController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -36,6 +37,8 @@ Route::middleware(['auth', 'active'])->group(function () {
 
     Route::middleware('customer')->group(function () {
         Route::get('/reservar/{date?}', [ReservationController::class, 'index'])->where('date', '\d{4}-\d{2}-\d{2}')->name('reservations');
+        Route::get('/reservar/semana', [WeekReservationController::class, 'create'])->name('reservations.week');
+        Route::post('/reservas/semana', [WeekReservationController::class, 'store'])->name('reservations.week.store');
         Route::post('/reservas', [ReservationController::class, 'store'])->name('reservations.store');
         Route::delete('/reservas/{reservation}', [ReservationController::class, 'destroy'])->name('reservations.destroy');
         Route::get('/historico', HistoryController::class)->name('history');

@@ -10,12 +10,13 @@ use App\Models\Reservation;
 use App\Models\TimeSlot;
 use App\Models\User;
 use App\Notifications\ReservationCancelled;
+use App\Support\Money;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Travas, sempre nesta ordem: cliente, configuração da refeição, horário.
+ * Travas, sempre nesta ordem: cliente, configurações das refeições, horários.
  * As leituras comuns vêm depois das travas, para enxergarem os dados já confirmados.
  */
 class Booking
@@ -32,62 +33,117 @@ class Booking
      */
     public function reserve(User $user, CarbonImmutable $date, Meal $meal, string $time, array $quantities, ?string $notes, int $expectedTotal): Reservation
     {
-        return DB::transaction(function () use ($user, $date, $meal, $time, $quantities, $notes, $expectedTotal) {
-            User::lockForUpdate()->findOrFail($user->id);
-            $setting = MealSetting::where('meal', $meal)->sharedLock()->firstOrFail();
-            $slot = TimeSlot::where('meal', $meal)->where('time', $time)->lockForUpdate()->first();
+        try {
+            return $this->reserveMany($user, [['date' => $date, 'meal' => $meal, 'time' => $time, 'quantities' => $quantities]], $notes, $expectedTotal)[0];
+        } catch (ValidationException $e) {
+            $errors = $e->errors();
+            throw isset($errors['orders.0']) ? ValidationException::withMessages(['reservation' => $errors['orders.0']]) : $e;
+        }
+    }
 
-            $day = $date->toDateString();
-            $quantity = array_sum($quantities);
-
-            if ($date->isBefore(CarbonImmutable::today()) || $date->isAfter(CarbonImmutable::today()->addDays(self::MAX_DAYS_AHEAD))) {
-                $this->fail('Este dia não está disponível para reserva.');
-            }
-            if (DB::table('closed_days')->where('date', $day)->exists()) {
-                $this->fail('O restaurante está fechado neste dia.');
-            }
-            if (! $slot || ! $date->setTimeFromTimeString($slot->time)->isFuture()) {
-                $this->fail('Este horário não está mais disponível.');
-            }
-            if ($user->reservations()->active()->where('date', $day)->where('meal', $meal)->exists()) {
-                $this->fail('Você já tem reserva para esta refeição.');
-            }
-
-            $dishes = Dish::where('date', $day)->where('meal', $meal)->whereIn('id', array_keys($quantities))->orderBy('position')->get();
-            if ($dishes->count() !== count($quantities)) {
-                $this->fail('O cardápio mudou. Escolha os pratos de novo.');
-            }
-            if ($quantity > $slot->seats - $this->seatsTaken($day, $meal, $time)) {
-                $this->fail('Não há vagas suficientes neste horário.');
+    /**
+     * Grava todas as reservas ou nenhuma. Os problemas de cada pedido voltam na chave "orders.{posição}".
+     *
+     * @param  list<array{date: CarbonImmutable, meal: Meal, time: string, quantities: array<int, int>}>  $orders
+     * @return list<Reservation>
+     */
+    public function reserveMany(User $user, array $orders, ?string $notes, int $expectedTotal): array
+    {
+        return DB::transaction(function () use ($user, $orders, $notes, $expectedTotal) {
+            // Todas as travas antes de qualquer leitura comum: depois da primeira leitura,
+            // o banco passaria a mostrar as vagas como estavam naquele instante.
+            $locked = User::lockForUpdate()->findOrFail($user->id);
+            $settings = MealSetting::orderBy('id')->sharedLock()->get()->keyBy(fn (MealSetting $setting) => $setting->meal->value);
+            $slotKeys = array_unique(array_map(fn (array $order) => $order['meal']->value.' '.$order['time'], $orders));
+            sort($slotKeys);
+            $slots = [];
+            foreach ($slotKeys as $key) {
+                [$meal, $time] = explode(' ', $key);
+                $slots[$key] = TimeSlot::where('meal', $meal)->where('time', $time)->lockForUpdate()->first();
             }
 
-            $lateFee = $setting->isLateFor($date) ? $setting->late_fee_cents : 0;
-            $total = ($setting->price_cents + $lateFee) * $quantity;
+            $plans = $errors = $seen = [];
+            foreach ($orders as $i => $order) {
+                try {
+                    $meal = $order['date']->toDateString().$order['meal']->value;
+                    if (isset($seen[$meal])) {
+                        $this->fail('Há mais de um pedido para esta refeição.');
+                    }
+                    $seen[$meal] = true;
+                    $plans[] = $this->plan($user, $order, $settings[$order['meal']->value], $slots[$order['meal']->value.' '.$order['time']]);
+                } catch (ValidationException $e) {
+                    $errors["orders.{$i}"] = $e->errors()['reservation'];
+                }
+            }
+            if ($errors) {
+                throw ValidationException::withMessages($errors);
+            }
+
+            $total = array_sum(array_map(fn (array $plan) => $plan['data']['total_cents'], $plans));
             if ($total !== $expectedTotal) {
                 $this->fail('O preço mudou. Confira o novo valor e confirme de novo.');
             }
+            if ($total > $locked->balance_cents) {
+                throw ValidationException::withMessages(['balance' => 'Saldo insuficiente. Faltam R$ '.Money::toReais($total - $locked->balance_cents).'.']);
+            }
 
-            $reservation = Reservation::create([
-                'user_id' => $user->id,
+            return array_map(function (array $plan) use ($user, $notes) {
+                $reservation = Reservation::create([...$plan['data'], 'user_id' => $user->id, 'notes' => $notes]);
+                $reservation->items()->createMany($plan['items']);
+                $this->wallet->post($user, EntryType::Reservation, -$reservation->total_cents, $reservation->title(), $reservation->summary().($reservation->wasLate() ? ' (fora do prazo)' : ''), $reservation);
+
+                return $reservation;
+            }, $plans);
+        }, attempts: 3);
+    }
+
+    /**
+     * Confere um pedido, já com as travas feitas, e devolve o que será gravado.
+     *
+     * @param  array{date: CarbonImmutable, meal: Meal, time: string, quantities: array<int, int>}  $order
+     * @return array{data: array<string, mixed>, items: list<array<string, mixed>>}
+     */
+    private function plan(User $user, array $order, MealSetting $setting, ?TimeSlot $slot): array
+    {
+        ['date' => $date, 'meal' => $meal, 'time' => $time, 'quantities' => $quantities] = $order;
+        $day = $date->toDateString();
+        $quantity = array_sum($quantities);
+
+        if ($date->isBefore(CarbonImmutable::today()) || $date->isAfter(CarbonImmutable::today()->addDays(self::MAX_DAYS_AHEAD))) {
+            $this->fail('Este dia não está disponível para reserva.');
+        }
+        if (DB::table('closed_days')->where('date', $day)->exists()) {
+            $this->fail('O restaurante está fechado neste dia.');
+        }
+        if (! $slot || ! $date->setTimeFromTimeString($slot->time)->isFuture()) {
+            $this->fail('Este horário não está mais disponível.');
+        }
+        if ($user->reservations()->active()->where('date', $day)->where('meal', $meal)->exists()) {
+            $this->fail('Você já tem reserva para esta refeição.');
+        }
+
+        $dishes = Dish::where('date', $day)->where('meal', $meal)->whereIn('id', array_keys($quantities))->orderBy('position')->get();
+        if ($dishes->count() !== count($quantities)) {
+            $this->fail('O cardápio mudou. Escolha os pratos de novo.');
+        }
+        if ($quantity > $slot->seats - $this->seatsTaken($day, $meal, $time)) {
+            $this->fail('Não há vagas suficientes neste horário.');
+        }
+
+        $lateFee = $setting->isLateFor($date) ? $setting->late_fee_cents : 0;
+
+        return [
+            'data' => [
                 'date' => $day,
                 'meal' => $meal,
                 'time' => $time,
                 'quantity' => $quantity,
                 'unit_price_cents' => $setting->price_cents,
                 'late_fee_cents' => $lateFee,
-                'total_cents' => $total,
-                'notes' => $notes,
-            ]);
-            $reservation->items()->createMany($dishes->map(fn (Dish $dish) => [
-                'dish_id' => $dish->id,
-                'dish_name' => $dish->name,
-                'quantity' => $quantities[$dish->id],
-            ]));
-
-            $this->wallet->post($user, EntryType::Reservation, -$total, $reservation->title(), $reservation->summary().($lateFee ? ' (fora do prazo)' : ''), $reservation);
-
-            return $reservation;
-        }, attempts: 3);
+                'total_cents' => ($setting->price_cents + $lateFee) * $quantity,
+            ],
+            'items' => $dishes->map(fn (Dish $dish) => ['dish_id' => $dish->id, 'dish_name' => $dish->name, 'quantity' => $quantities[$dish->id]])->all(),
+        ];
     }
 
     public function cancel(Reservation $reservation): void
