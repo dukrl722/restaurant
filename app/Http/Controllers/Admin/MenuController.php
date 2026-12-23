@@ -92,6 +92,66 @@ class MenuController extends Controller
         return back()->with('status', 'Cardápio publicado.');
     }
 
+    /** Só preenche refeições sem pratos: nunca substitui um cardápio nem afeta reservas. */
+    public function copy(Request $request, string $date): RedirectResponse
+    {
+        $target = $this->editableDate($date);
+        $data = $request->validate([
+            'scope' => ['required', 'in:day,week'],
+            'from' => ['required', 'date_format:Y-m-d'],
+        ]);
+        $source = CarbonImmutable::parse($data['from']);
+        $days = 1;
+
+        if ($data['scope'] === 'week') {
+            [$source, $target] = [$source->startOfWeek(CarbonImmutable::MONDAY), $target->startOfWeek(CarbonImmutable::MONDAY)];
+            $days = 7;
+        }
+        if ($source->equalTo($target)) {
+            throw ValidationException::withMessages(['from' => $days === 1 ? 'Escolha um dia diferente do atual.' : 'Escolha uma semana diferente da atual.']);
+        }
+
+        $copied = DB::transaction(function () use ($source, $target, $days): int {
+            MealSetting::orderBy('id')->lockForUpdate()->get();
+
+            $range = fn (CarbonImmutable $start) => [$start->toDateString(), $start->addDays($days - 1)->toDateString()];
+            $group = fn (Dish $dish) => $dish->date->toDateString().$dish->meal->value;
+            $dishes = Dish::whereBetween('date', $range($source))->orderBy('position')->orderBy('id')->get()->groupBy($group);
+            $filled = Dish::whereBetween('date', $range($target))->get()->groupBy($group);
+            $closed = DB::table('closed_days')->whereBetween('date', $range($target))->pluck('date')->flip();
+
+            if ($dishes->isEmpty()) {
+                throw ValidationException::withMessages(['from' => $days === 1 ? 'Esse dia não tem cardápio.' : 'Essa semana não tem cardápio.']);
+            }
+
+            $copied = 0;
+            foreach (range(0, $days - 1) as $i) {
+                $day = $target->addDays($i);
+                if ($day->isBefore(CarbonImmutable::today()) || $closed->has($day->toDateString())) {
+                    continue;
+                }
+                foreach (Meal::cases() as $meal) {
+                    $menu = $dishes->get($source->addDays($i)->toDateString().$meal->value);
+                    if (! $menu || $filled->has($day->toDateString().$meal->value)) {
+                        continue;
+                    }
+                    foreach ($menu as $dish) {
+                        Dish::create([...$dish->only('meal', 'name', 'description', 'position'), 'date' => $day->toDateString()]);
+                    }
+                    $copied++;
+                }
+            }
+
+            return $copied;
+        });
+
+        if ($copied === 0) {
+            throw ValidationException::withMessages(['from' => 'Nada foi copiado: as refeições de destino já têm pratos ou os dias estão fechados.']);
+        }
+
+        return back()->with('status', $copied === 1 ? 'Cardápio copiado para 1 refeição.' : "Cardápio copiado para {$copied} refeições.");
+    }
+
     public function setClosed(Request $request, string $date): RedirectResponse
     {
         $key = $this->editableDate($date)->toDateString();

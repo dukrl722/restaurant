@@ -47,6 +47,47 @@ class MenuTest extends TestCase
         $this->assertDatabaseCount('dishes', 1);
     }
 
+    public function test_copying_a_day_fills_only_empty_meals(): void
+    {
+        $dish = fn (string $date, string $meal, string $name, int $position = 0) => Dish::create(['date' => $date, 'meal' => $meal, 'name' => $name, 'description' => 'Com arroz', 'position' => $position]);
+        $dish('2026-12-16', 'lunch', 'Peixe', 1);
+        $dish('2026-12-16', 'lunch', 'Frango', 0);
+        $dish('2026-12-16', 'dinner', 'Sopa');
+        $dish('2026-12-24', 'dinner', 'Risoto');
+        $url = '/administracao/cardapio/2026-12-24/copiar';
+
+        $this->post($url, ['scope' => 'day', 'from' => '2026-12-16'])->assertSessionHas('status', 'Cardápio copiado para 1 refeição.');
+        $this->assertSame(['Frango', 'Peixe'], Dish::where('date', '2026-12-24')->where('meal', 'lunch')->orderBy('position')->pluck('name')->all());
+        $this->assertSame(['Risoto'], Dish::where('date', '2026-12-24')->where('meal', 'dinner')->pluck('name')->all());
+        $this->assertDatabaseHas('dishes', ['date' => '2026-12-24', 'name' => 'Frango', 'description' => 'Com arroz']);
+
+        foreach (['2026-12-16', '2026-12-24', '2026-12-01', 'errado'] as $from) {
+            $this->post($url, ['scope' => 'day', 'from' => $from])->assertSessionHasErrors('from');
+        }
+        $this->post($url, ['scope' => 'tudo', 'from' => '2026-12-16'])->assertSessionHasErrors('scope');
+        $this->post('/administracao/cardapio/2026-12-22/copiar', ['scope' => 'day', 'from' => '2026-12-16'])->assertForbidden();
+        $this->assertDatabaseCount('dishes', 6);
+
+        $this->actingAs(User::factory()->create())->post($url, ['scope' => 'day', 'from' => '2026-12-16'])->assertForbidden();
+    }
+
+    public function test_copying_a_week_skips_past_and_closed_days(): void
+    {
+        // Semana de origem: segunda 14/12 a domingo 20/12.
+        foreach (['2026-12-14', '2026-12-17', '2026-12-18', '2026-12-20', '2026-12-21'] as $date) {
+            Dish::create(['date' => $date, 'meal' => 'lunch', 'name' => "Prato {$date}"]);
+        }
+        $this->put('/administracao/dias/2026-12-25', ['closed' => true]);
+
+        $this->post('/administracao/cardapio/2026-12-23/copiar', ['scope' => 'week', 'from' => '2026-12-16'])->assertSessionHas('status', 'Cardápio copiado para 2 refeições.');
+        $this->assertSame(
+            ['2026-12-24' => 'Prato 2026-12-17', '2026-12-27' => 'Prato 2026-12-20'],
+            Dish::where('date', '>=', '2026-12-22')->orderBy('date')->get()->mapWithKeys(fn (Dish $d) => [$d->date->toDateString() => $d->name])->all(),
+        );
+
+        $this->post('/administracao/cardapio/2026-12-23/copiar', ['scope' => 'week', 'from' => '2026-12-21'])->assertSessionHasErrors('from');
+    }
+
     public function test_past_and_impossible_dates(): void
     {
         $this->get('/administracao/cardapio/2026-12-22/lunch')->assertInertia(fn (Assert $page) => $page->where('editable', false));

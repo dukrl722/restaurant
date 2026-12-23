@@ -1,6 +1,6 @@
 <script setup>
 import { Link, router, useForm } from '@inertiajs/vue3';
-import { onBeforeUnmount } from 'vue';
+import { computed, onBeforeUnmount, ref } from 'vue';
 import PrimaryButton from '../../Components/PrimaryButton.vue';
 import SecondaryButton from '../../Components/SecondaryButton.vue';
 import TextField from '../../Components/TextField.vue';
@@ -24,9 +24,18 @@ const base = '/administracao/cardapio';
 let nextKey = 0;
 const row = (dish = {}) => ({ key: nextKey++, id: dish.id ?? null, name: dish.name ?? '', description: dish.description ?? '', reserved: dish.reserved ?? 0 });
 const form = useForm({ dishes: props.dishes.map(row) });
+const mealReserved = computed(() => props.dishes.reduce((sum, dish) => sum + dish.reserved, 0));
 
 const save = () => form.put(`${base}/${props.date}/${props.meal}`, { preserveScroll: true, preserveState: 'errors' });
 const toggleDay = () => router.put(`/administracao/dias/${props.date}`, { closed: !props.closed }, { preserveScroll: true });
+
+const copying = ref(false);
+const daysBefore = (count) => {
+    const [year, month, day] = props.date.split('-').map(Number);
+    return new Date(Date.UTC(year, month - 1, day - count)).toISOString().slice(0, 10);
+};
+const copyForm = useForm({ scope: 'day', from: daysBefore(7) });
+const copy = () => copyForm.post(`${base}/${props.date}/copiar`, { preserveScroll: true, preserveState: 'errors' });
 
 // Trocar de dia com alterações pendentes descartaria o que foi digitado.
 const stopGuard = router.on('before', ({ detail: { visit } }) => {
@@ -74,8 +83,28 @@ onBeforeUnmount(stopGuard);
                     {{ item.name }}
                 </Link>
             </div>
-            <SecondaryButton v-if="editable" :disabled="!closed && dayReserved > 0" @click="toggleDay">{{ closed ? 'Abrir este dia' : dayReserved > 0 ? 'Dia com reservas, não pode fechar' : 'Fechar este dia' }}</SecondaryButton>
+            <div v-if="editable" class="flex flex-wrap gap-2">
+                <SecondaryButton v-if="!closed" :aria-expanded="copying" @click="copying = !copying">Copiar cardápio</SecondaryButton>
+                <SecondaryButton :disabled="!closed && dayReserved > 0" @click="toggleDay">{{ closed ? 'Abrir este dia' : dayReserved > 0 ? 'Dia com reservas, não pode fechar' : 'Fechar este dia' }}</SecondaryButton>
+            </div>
         </div>
+
+        <form v-if="copying && !closed" class="flex flex-col gap-4 rounded-xl border border-line bg-white p-5" @submit.prevent="copy">
+            <h2 class="text-lg font-bold">Copiar cardápio</h2>
+            <div class="flex flex-wrap items-start gap-4">
+                <div class="flex flex-[0_1_220px] flex-col gap-2">
+                    <label for="copy-scope" class="font-semibold">O que copiar</label>
+                    <select id="copy-scope" v-model="copyForm.scope" class="min-h-[52px] rounded-xl border border-line-strong bg-white px-3 text-[17px]">
+                        <option value="day">Um dia</option>
+                        <option value="week">Semana inteira</option>
+                    </select>
+                </div>
+                <TextField v-model="copyForm.from" :label="copyForm.scope === 'day' ? 'Copiar do dia' : 'Copiar da semana do dia'" type="date" required class-name="flex-[0_1_260px]" :error="copyForm.errors.from" />
+                <PrimaryButton class="mt-8" :disabled="copyForm.processing || form.isDirty">{{ copyForm.scope === 'day' ? 'Copiar para este dia' : 'Copiar para esta semana' }}</PrimaryButton>
+            </div>
+            <p v-if="form.isDirty" class="font-semibold">Publique as alterações desta tela antes de copiar.</p>
+            <p class="text-[15px] text-ink-soft">Copia almoço e janta e já deixa publicado. Só preenche refeições sem pratos, nada é substituído.</p>
+        </form>
 
         <p v-if="$page.props.errors.day" role="alert" class="text-danger">{{ $page.props.errors.day }}</p>
         <p v-if="closed" class="rounded-xl border border-line bg-white p-6">O restaurante está fechado neste dia. Ninguém consegue reservar.</p>
@@ -92,6 +121,10 @@ onBeforeUnmount(stopGuard);
         </template>
 
         <form v-else class="flex flex-col gap-4" @submit.prevent="save">
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <h2 class="text-lg font-bold">Pratos</h2>
+                <span class="text-ink-soft">{{ mealReserved }} {{ mealReserved === 1 ? 'refeição reservada' : 'refeições reservadas' }}</span>
+            </div>
             <p v-if="!form.dishes.length" class="rounded-xl border border-line bg-white p-6">Nenhum prato. Sem cardápio, ninguém consegue reservar esta refeição.</p>
             <div v-for="(dish, index) in form.dishes" :key="dish.key" class="flex flex-wrap items-start gap-4 rounded-xl border border-line bg-white p-4">
                 <TextField v-model="dish.name" label="Prato" required :readonly="dish.reserved > 0" maxlength="120" class-name="flex-[2_1_220px]" :error="form.errors[`dishes.${index}.name`]" />

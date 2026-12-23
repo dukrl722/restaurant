@@ -40,6 +40,7 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::where(['date' => '\d{4}-\d{2}-\d{2}'])->group(function () {
             Route::get('/cardapio/{date?}/{meal?}', [MenuController::class, 'edit'])->name('menu');
             Route::put('/cardapio/{date}/{meal}', [MenuController::class, 'update'])->name('menu.update');
+            Route::post('/cardapio/{date}/copiar', [MenuController::class, 'copy'])->name('menu.copy');
             Route::put('/dias/{date}', [MenuController::class, 'setClosed'])->name('days.update');
         });
 
