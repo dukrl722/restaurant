@@ -1,29 +1,37 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace App\Models;
 
 use App\Enums\EntryType;
+use Database\Factories\BalanceEntryFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-/** Extrato: uma linha por movimento, nunca alterada nem apagada. */
 #[Fillable(['user_id', 'reservation_id', 'created_by', 'type', 'amount_cents', 'balance_after_cents', 'title', 'detail'])]
 class BalanceEntry extends Model
 {
+    /** @use HasFactory<BalanceEntryFactory> */
+    use HasFactory;
+
     public const UPDATED_AT = null;
 
+    /** @return array<string, string> */
     protected function casts(): array
     {
         return ['type' => EntryType::class, 'amount_cents' => 'integer', 'balance_after_cents' => 'integer'];
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
-    /** Quem da administração lançou; vazio quando foi o próprio cliente ou o sistema. */
+    /** @return BelongsTo<User, $this> */
     public function author(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');

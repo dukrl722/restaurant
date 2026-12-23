@@ -1,15 +1,20 @@
-<script setup>
-import { Link, useForm } from '@inertiajs/vue3';
-import Pagination from '../../Components/Pagination.vue';
-import SecondaryButton from '../../Components/SecondaryButton.vue';
-import TextField from '../../Components/TextField.vue';
-import AppLayout from '../../Layouts/AppLayout.vue';
-import { brl } from '../../lib/money';
+<script setup lang="ts">
+import { Link, useForm } from '@inertiajs/vue3'
 
-const props = defineProps({ customers: { type: Object, required: true }, search: { type: String, default: '' } });
+import Pagination from '../../Components/Pagination.vue'
+import SecondaryButton from '../../Components/SecondaryButton.vue'
+import TextField from '../../Components/TextField.vue'
+import AppLayout from '../../Layouts/AppLayout.vue'
+import { brl } from '../../lib/money'
+import type { Paginated } from '../../types'
 
-const base = '/administracao/clientes';
-const form = useForm({ busca: props.search });
+const props = defineProps<{
+    customers: Paginated<{ id: number; name: string; email: string; active: boolean; balance_cents: number }>
+    search: string
+}>()
+
+const base = '/administracao/clientes'
+const form = useForm({ busca: props.search })
 </script>
 
 <template>
@@ -19,7 +24,11 @@ const form = useForm({ busca: props.search });
                 <TextField v-model="form.busca" label="Buscar por nome ou e-mail" type="search" class-name="flex-1" />
                 <SecondaryButton type="submit" class="min-h-[52px]">Buscar</SecondaryButton>
             </form>
-            <Link :href="`${base}/novo`" class="flex min-h-[54px] items-center rounded-xl bg-leaf px-6 text-[17px] font-bold text-white hover:bg-leaf-dark">Cadastrar cliente</Link>
+            <Link
+                :href="`${base}/novo`"
+                class="flex min-h-[54px] items-center rounded-xl bg-leaf px-6 text-[17px] font-bold text-white hover:bg-leaf-dark"
+                >Cadastrar cliente</Link
+            >
         </div>
 
         <p v-if="!customers.data.length" class="rounded-xl border border-line bg-white p-6">
@@ -37,13 +46,24 @@ const form = useForm({ busca: props.search });
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="customer in customers.data" :key="customer.id" class="border-b border-line last:border-0">
+                    <tr
+                        v-for="customer in customers.data"
+                        :key="customer.id"
+                        class="border-b border-line last:border-0"
+                    >
                         <th scope="row" class="px-5 py-2 font-semibold">{{ customer.name }}</th>
                         <td class="px-5 py-2">{{ customer.email }}</td>
-                        <td class="px-5 py-2" :class="{ 'font-semibold text-danger': !customer.active }">{{ customer.active ? 'Ativo' : 'Desativado' }}</td>
+                        <td class="px-5 py-2" :class="{ 'font-semibold text-danger': !customer.active }">
+                            {{ customer.active ? 'Ativo' : 'Desativado' }}
+                        </td>
                         <td class="px-5 py-2 text-right tabular-nums">{{ brl(customer.balance_cents) }}</td>
                         <td class="px-5 py-2 text-right">
-                            <Link :href="`${base}/${customer.id}`" :aria-label="`Editar ${customer.name}`" class="inline-flex min-h-11 items-center font-semibold text-leaf">Editar</Link>
+                            <Link
+                                :href="`${base}/${customer.id}/edicao`"
+                                :aria-label="`Editar ${customer.name}`"
+                                class="inline-flex min-h-11 items-center font-semibold text-leaf"
+                                >Editar</Link
+                            >
                         </td>
                     </tr>
                 </tbody>

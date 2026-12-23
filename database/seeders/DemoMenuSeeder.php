@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Database\Seeders;
 
 use App\Enums\Meal;
@@ -7,10 +9,9 @@ use App\Models\Dish;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Seeder;
 
-/** Cardápio de exemplo para os próximos 5 dias úteis. */
 class DemoMenuSeeder extends Seeder
 {
-    private const DISHES = [
+    private const array DISHES = [
         'lunch' => [
             [['Frango grelhado', 'Arroz, feijão, farofa e salada'], ['Lasanha de berinjela', 'Vegetariano, com salada verde']],
             [['Carne de panela', 'Arroz, feijão, mandioca e salada'], ['Moqueca de banana-da-terra', 'Vegano, com arroz e farofa']],
@@ -33,12 +34,12 @@ class DemoMenuSeeder extends Seeder
             }
 
             foreach (Meal::cases() as $meal) {
-                if (Dish::where('date', $day->toDateString())->where('meal', $meal)->exists()) {
+                if (Dish::query()->where('date', $day->toDateString())->where('meal', $meal)->exists()) {
                     continue;
                 }
 
                 foreach (self::DISHES[$meal->value][$i % 3] as $position => [$name, $description]) {
-                    Dish::create(['date' => $day->toDateString(), 'meal' => $meal, 'name' => $name, 'description' => $description, 'position' => $position]);
+                    Dish::query()->create(['date' => $day->toDateString(), 'meal' => $meal, 'name' => $name, 'description' => $description, 'position' => $position]);
                 }
             }
 

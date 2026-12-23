@@ -1,7 +1,8 @@
-<script setup>
-import { brl, signedBrl } from '../lib/money';
+<script setup lang="ts">
+import { brl, signedBrl } from '../lib/money'
+import type { BalanceEntry } from '../types'
 
-defineProps({ entries: { type: Array, required: true } });
+defineProps<{ entries: BalanceEntry[] }>()
 </script>
 
 <template>
@@ -24,7 +25,12 @@ defineProps({ entries: { type: Array, required: true } });
                         <div>{{ entry.title }}</div>
                         <div v-if="entry.detail" class="text-[15px] text-ink-soft">{{ entry.detail }}</div>
                     </td>
-                    <td class="px-5 py-3.5 text-right font-bold whitespace-nowrap" :class="{ 'text-leaf': entry.amount > 0 }">{{ signedBrl(entry.amount) }}</td>
+                    <td
+                        class="px-5 py-3.5 text-right font-bold whitespace-nowrap"
+                        :class="{ 'text-leaf': entry.amount > 0 }"
+                    >
+                        {{ signedBrl(entry.amount) }}
+                    </td>
                     <td class="px-5 py-3.5 text-right whitespace-nowrap">{{ brl(entry.balance) }}</td>
                 </tr>
             </tbody>

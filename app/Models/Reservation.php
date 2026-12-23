@@ -1,10 +1,15 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace App\Models;
 
 use App\Enums\Meal;
+use Database\Factories\ReservationFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -12,48 +17,57 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable(['user_id', 'date', 'meal', 'time', 'quantity', 'unit_price_cents', 'late_fee_cents', 'total_cents', 'notes', 'cancelled_at', 'served_at', 'meal_prices'])]
 class Reservation extends Model
 {
+    /** @use HasFactory<ReservationFactory> */
+    use HasFactory;
+
+    public const int MAX_MEALS = 4;
+
+    public const int MAX_DAYS_AHEAD = 13;
+
+    /** @return array<string, string> */
     protected function casts(): array
     {
         return ['date' => 'immutable_date:Y-m-d', 'meal' => Meal::class, 'cancelled_at' => 'datetime', 'served_at' => 'datetime', 'meal_prices' => 'array'];
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /** @return HasMany<ReservationItem, $this> */
     public function items(): HasMany
     {
         return $this->hasMany(ReservationItem::class);
     }
 
-    public function scopeActive(Builder $query): void
+    /** @param  Builder<Reservation>  $query */
+    #[Scope]
+    protected function active(Builder $query): void
     {
         $query->whereNull('cancelled_at');
     }
 
-    /** Ex.: "Janta, seg 28/12 às 19:00". */
     public function title(): string
     {
-        $week = rtrim($this->date->locale('pt_BR')->isoFormat('ddd'), '.');
+        $week = rtrim($this->date->isoFormat('ddd'), '.');
 
         return "{$this->meal->label()}, {$week} {$this->date->format('d/m')} às {$this->time}";
     }
 
-    /** Ex.: "1× Risoto, 2× Sopa". */
     public function summary(): string
     {
-        return $this->items->map(fn (ReservationItem $item) => "{$item->quantity}× {$item->dish_name}")->join(', ');
+        return $this->items->map(fn(ReservationItem $item) => "{$item->quantity}× {$item->dish_name}")->join(', ');
     }
 
-    /** @return list<int> Preço de cada refeição, sem acréscimo, na ordem em que entrou. */
+    /** @return list<int> */
     public function mealPrices(): array
     {
-        return $this->meal_prices ?? array_fill(0, $this->quantity, $this->unit_price_cents);
+        return array_values($this->meal_prices ?? array_fill(0, $this->quantity, $this->unit_price_cents));
     }
 
-    /** Vale também para alterar. Só dentro do prazo; reserva feita com acréscimo já nasce fora dele. */
-    public function canBeCancelled(MealSetting $setting): bool
+    public function isOpenForCustomer(MealSetting $setting): bool
     {
         return $this->cancelled_at === null && $this->served_at === null && ! $setting->isLateFor($this->date) && ! $this->wasLate();
     }

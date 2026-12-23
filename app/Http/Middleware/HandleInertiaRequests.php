@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace App\Http\Middleware;
 
 use App\Models\CreditRequest;
@@ -8,6 +10,7 @@ use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
 {
+    #[\Override]
     protected $rootView = 'app';
 
     /** @return array<string, mixed> */
@@ -19,9 +22,9 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'appName' => config('app.name'),
             'auth' => [
-                'user' => $user ? ['name' => $user->name, 'role' => $user->role, 'balance' => $user->balance_cents, ...($user->isAdmin() ? ['pendingCredits' => CreditRequest::pending()->count()] : [])] : null,
+                'user' => $user ? ['name' => $user->name, 'role' => $user->role, 'balance' => $user->balance_cents, ...($user->isAdmin() ? ['pendingCredits' => CreditRequest::query()->pending()->count()] : [])] : null,
             ],
-            'status' => fn () => $request->session()->get('status'),
+            'status' => fn() => $request->session()->get('status'),
         ];
     }
 }

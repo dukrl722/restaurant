@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 return [
     'reset' => 'Sua senha foi alterada.',
     'sent' => 'Enviamos o link para seu e-mail.',

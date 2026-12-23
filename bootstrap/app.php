@@ -1,5 +1,8 @@
 <?php
 
+declare(strict_types = 1);
+
+use App\Http\Middleware\EnsureDayIsNotPast;
 use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Http\Middleware\EnsureUserIsCustomer;
@@ -12,20 +15,19 @@ use Illuminate\Http\Request;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
-        web: __DIR__.'/../routes/web.php',
-        commands: __DIR__.'/../routes/console.php',
+        web: __DIR__ . '/../routes/web.php',
+        commands: __DIR__ . '/../routes/console.php',
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // Quando a senha muda, as sessões abertas com a antiga são encerradas.
         $middleware->authenticateSessions();
         $middleware->web(append: [HandleInertiaRequests::class]);
-        $middleware->alias(['active' => EnsureUserIsActive::class, 'admin' => EnsureUserIsAdmin::class, 'staff' => EnsureUserIsStaff::class, 'customer' => EnsureUserIsCustomer::class]);
-        $middleware->redirectGuestsTo(fn () => route('login'));
-        $middleware->redirectUsersTo(fn () => route('home'));
+        $middleware->alias(['active' => EnsureUserIsActive::class, 'admin' => EnsureUserIsAdmin::class, 'staff' => EnsureUserIsStaff::class, 'customer' => EnsureUserIsCustomer::class, 'not-past' => EnsureDayIsNotPast::class]);
+        $middleware->redirectGuestsTo(fn() => route('login'));
+        $middleware->redirectUsersTo(fn() => route('home'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
-            fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
+            fn(Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
     })->create();

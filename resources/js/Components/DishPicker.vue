@@ -1,12 +1,11 @@
-<script setup>
-defineProps({
-    dishes: { type: Array, required: true },
-    counts: { type: Object, required: true },
-    full: { type: Boolean, required: true },
-});
-defineEmits(['change']);
+<script setup lang="ts">
+import type { Dish } from '../types'
 
-const stepper = 'size-11 rounded-[10px] border border-line-strong bg-white text-[22px] disabled:border-line disabled:text-line-strong';
+defineProps<{ dishes: Dish[]; counts: Record<number, number>; full: boolean }>()
+defineEmits<{ change: [dish: Dish, by: number] }>()
+
+const stepper =
+    'size-11 rounded-[10px] border border-line-strong bg-white text-[22px] disabled:border-line disabled:text-line-strong'
 </script>
 
 <template>
@@ -22,9 +21,25 @@ const stepper = 'size-11 rounded-[10px] border border-line-strong bg-white text-
                 <span class="text-[15px] text-ink-soft">{{ dish.description }}</span>
             </div>
             <div class="flex items-center gap-1.5">
-                <button type="button" :class="stepper" :aria-label="`Diminuir ${dish.name}`" :disabled="!counts[dish.id]" @click="$emit('change', dish, -1)">−</button>
+                <button
+                    type="button"
+                    :class="stepper"
+                    :aria-label="`Diminuir ${dish.name}`"
+                    :disabled="!counts[dish.id]"
+                    @click="$emit('change', dish, -1)"
+                >
+                    −
+                </button>
                 <span aria-live="polite" class="w-8 text-center text-lg font-bold">{{ counts[dish.id] ?? 0 }}</span>
-                <button type="button" :class="stepper" :aria-label="`Aumentar ${dish.name}`" :disabled="full" @click="$emit('change', dish, 1)">+</button>
+                <button
+                    type="button"
+                    :class="stepper"
+                    :aria-label="`Aumentar ${dish.name}`"
+                    :disabled="full"
+                    @click="$emit('change', dish, 1)"
+                >
+                    +
+                </button>
             </div>
         </li>
     </ul>

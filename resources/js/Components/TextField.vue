@@ -1,18 +1,13 @@
-<script setup>
-import { computed, ref, useId } from 'vue';
+<script setup lang="ts">
+import { computed, ref, useId } from 'vue'
 
-defineOptions({ inheritAttrs: false });
-const props = defineProps({
-    label: { type: String, required: true },
-    type: { type: String, default: 'text' },
-    error: { type: String, default: '' },
-    className: { type: String, default: '' },
-});
-const model = defineModel({ type: String, default: '' });
+defineOptions({ inheritAttrs: false })
+const { type = 'text' } = defineProps<{ label: string; type?: string; error?: string; className?: string }>()
+const model = defineModel<string>({ default: '' })
 
-const id = useId();
-const revealed = ref(false);
-const isPassword = computed(() => props.type === 'password');
+const id = useId()
+const revealed = ref(false)
+const isPassword = computed(() => type === 'password')
 </script>
 
 <template>

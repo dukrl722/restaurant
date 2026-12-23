@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace App\Enums;
 
 enum Role: string
@@ -17,7 +19,7 @@ enum Role: string
         };
     }
 
-    /** @return list<self> Perfis de quem trabalha no restaurante. */
+    /** @return list<self> */
     public static function staff(): array
     {
         return [self::Attendant, self::Admin];

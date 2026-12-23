@@ -1,14 +1,21 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace App\Models;
 
+use Database\Factories\AlertSettingFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-/** Linha única, criada na migration. Limite de saldo zero desliga o aviso para todos. */
 #[Fillable(['low_balance_cents', 'reminder_hours'])]
 class AlertSetting extends Model
 {
+    /** @use HasFactory<AlertSettingFactory> */
+    use HasFactory;
+
+    /** @return array<string, string> */
     protected function casts(): array
     {
         return ['low_balance_cents' => 'integer', 'reminder_hours' => 'integer'];

@@ -1,144 +1,118 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace App\Http\Controllers;
 
+use App\Actions\Reservations\ChangeReservation;
+use App\Actions\Reservations\ListMealAvailability;
+use App\Actions\Reservations\ReserveMeal;
 use App\Enums\Meal;
+use App\Http\Requests\StoreReservationRequest;
+use App\Http\Requests\UpdateReservationRequest;
 use App\Models\Dish;
 use App\Models\MealSetting;
 use App\Models\Reservation;
-use App\Services\Availability;
-use App\Services\Booking;
+use App\Models\ReservationItem;
+use App\Models\User;
 use App\Support\Money;
 use Carbon\CarbonImmutable;
+use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
-use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class ReservationController extends Controller
 {
-    private const RULES = [
-        'time' => ['required', 'date_format:H:i'],
-        'notes' => ['nullable', 'string', 'max:255'],
-        'total' => ['required', 'integer'],
-        'items' => ['required', 'array', 'max:'.Booking::MAX_MEALS],
-        'items.*.dish_id' => ['required', 'integer', 'distinct'],
-        'items.*.quantity' => ['required', 'integer', 'min:1', 'max:'.Booking::MAX_MEALS],
-    ];
-
-    public function index(Request $request, Availability $availability, ?string $date = null): Response
+    public function index(Request $request, #[CurrentUser] User $user, ListMealAvailability $listMealAvailability): Response
     {
         $today = CarbonImmutable::today();
-        $range = [$today->toDateString(), $today->addDays(Booking::MAX_DAYS_AHEAD)->toDateString()];
+        $range = [$today->toDateString(), $today->addDays(Reservation::MAX_DAYS_AHEAD)->toDateString()];
 
+        /** @var Collection<int, string> $closed */
         $closed = DB::table('closed_days')->whereBetween('date', $range)->pluck('date');
-        $withMenu = Dish::whereBetween('date', $range)->distinct()->pluck('date')->map->toDateString();
+        $withMenu = Dish::query()->whereBetween('date', $range)->distinct()->get('date')->map(fn(Dish $dish): string => $dish->date->toDateString())->toBase();
         $days = $withMenu->merge($closed)->unique()->sort()->values();
         $open = $days->diff($closed)->values();
-        $selected = $open->contains($date) ? $date : $open->first();
+        $requested = $request->string('data')->toString();
+        $selected = $open->contains($requested) ? $requested : $open->first();
 
-        $settings = MealSetting::all()->keyBy(fn (MealSetting $setting) => $setting->meal->value);
-        $upcoming = $request->user()->reservations()->active()->with('items')
+        $settings = MealSetting::byMeal();
+        $upcoming = $user->reservations()->active()->with('items')
             ->where('date', '>=', $today->toDateString())->orderBy('date')->orderBy('time')->get();
 
         return Inertia::render('Reservations', [
-            'maxMeals' => Booking::MAX_MEALS,
+            'maxMeals' => Reservation::MAX_MEALS,
             'date' => $selected,
-            'days' => $days->map(function (string $day) use ($closed, $today) {
-                $d = CarbonImmutable::parse($day);
-
-                return [
-                    'date' => $day,
-                    'week' => ucfirst(rtrim($d->locale('pt_BR')->isoFormat('ddd'), '.')),
-                    'number' => $d->format('d'),
-                    'label' => mb_strtolower(rtrim($d->locale('pt_BR')->isoFormat('ddd'), '.')).' '.$d->format('d/m'),
-                    'closed' => $closed->contains($day),
-                    'tag' => $closed->contains($day) ? 'Fechado' : ($d->equalTo($today) ? 'Hoje' : 'Aberto'),
-                ];
-            }),
-            'meals' => $selected ? $availability->meals(CarbonImmutable::parse($selected), $settings, $upcoming) : [],
-            'upcoming' => $upcoming->map(fn (Reservation $r) => [
+            'days' => $days->map(fn(string $day): array => $this->dayRow(CarbonImmutable::parse($day), $closed->contains($day))),
+            'meals' => $selected ? $listMealAvailability->handle(CarbonImmutable::parse($selected), $upcoming) : [],
+            'upcoming' => $upcoming->map(fn(Reservation $r): array => [
                 'id' => $r->id,
                 'title' => $r->title(),
-                'detail' => $r->summary().($r->wasLate() ? ' (fora do prazo)' : ''),
-                'canCancel' => $r->canBeCancelled($settings[$r->meal->value]),
+                'detail' => $r->summary() . ($r->wasLate() ? ' (fora do prazo)' : ''),
+                'canCancel' => $r->isOpenForCustomer($settings[$r->meal->value]),
             ]),
         ]);
     }
 
-    public function store(Request $request, Booking $booking): RedirectResponse
+    public function store(StoreReservationRequest $request, #[CurrentUser] User $user, ReserveMeal $reserveMeal): RedirectResponse
     {
-        $data = $request->validate([
-            'date' => ['required', 'date_format:Y-m-d'],
-            'meal' => ['required', Rule::enum(Meal::class)],
-            ...self::RULES,
-        ]);
-        $quantities = $this->quantities($data['items']);
+        $date = CarbonImmutable::parse($request->string('date')->toString());
+        $reserveMeal->handle($user, $date, Meal::from($request->string('meal')->toString()), $request->string('time')->toString(), $request->toData(), $request->validated('notes'), $request->integer('total'));
 
-        $booking->reserve($request->user(), CarbonImmutable::parse($data['date']), Meal::from($data['meal']), $data['time'], $quantities, $data['notes'] ?? null, (int) $data['total']);
-
-        return redirect()->route('reservations', $data['date'])->with('status', 'Reserva confirmada. O valor foi descontado do seu saldo.');
+        return to_route('reservations.index', ['data' => $date->toDateString()])->with('status', 'Reserva confirmada. O valor foi descontado do seu saldo.');
     }
 
-    public function edit(Request $request, Reservation $reservation, Availability $availability): Response|RedirectResponse
+    public function edit(Reservation $reservation, ListMealAvailability $listMealAvailability): Response|RedirectResponse
     {
-        abort_unless($reservation->user_id === $request->user()->id, 404);
-
-        $settings = MealSetting::all()->keyBy(fn (MealSetting $setting) => $setting->meal->value);
-        if (! $reservation->canBeCancelled($settings[$reservation->meal->value])) {
-            return redirect()->route('reservations')->withErrors(['reservation' => 'Esta reserva não pode mais ser alterada.']);
+        if (! $reservation->isOpenForCustomer(MealSetting::byMeal()[$reservation->meal->value])) {
+            return to_route('reservations.index')->withErrors(['reservation' => 'Esta reserva não pode mais ser alterada.']);
         }
 
-        $meal = collect($availability->meals($reservation->date, $settings, collect()))->firstWhere('key', $reservation->meal->value);
-
         return Inertia::render('ReservationEdit', [
-            'maxMeals' => Booking::MAX_MEALS,
+            'maxMeals' => Reservation::MAX_MEALS,
             'reservation' => [
                 ...$reservation->only('id', 'time', 'quantity', 'notes'),
                 'title' => $reservation->title(),
                 'total' => $reservation->total_cents,
                 'prices' => $reservation->mealPrices(),
-                'items' => $reservation->items->map->only('dish_id', 'dish_name', 'quantity'),
+                'items' => $reservation->items->map(fn(ReservationItem $item): array => $item->only('dish_id', 'dish_name', 'quantity')),
             ],
-            'meal' => $meal,
+            'meal' => collect($listMealAvailability->handle($reservation->date, collect()))->firstWhere('key', $reservation->meal->value),
         ]);
     }
 
-    public function update(Request $request, Reservation $reservation, Booking $booking): RedirectResponse
+    public function update(UpdateReservationRequest $request, Reservation $reservation, ChangeReservation $changeReservation): RedirectResponse
     {
-        abort_unless($reservation->user_id === $request->user()->id, 404);
-        $data = $request->validate(self::RULES);
-        $difference = $booking->change($reservation, $data['time'], $this->quantities($data['items']), $data['notes'] ?? null, (int) $data['total'])->total_cents - $reservation->total_cents;
+        $changed = $changeReservation->handle($reservation, $request->string('time')->toString(), $request->toData(), $request->validated('notes'), $request->integer('total'));
+        $difference = $changed->total_cents - $reservation->total_cents;
 
-        return redirect()->route('reservations', $reservation->date->toDateString())->with('status', 'Reserva alterada.'.match (true) {
-            $difference > 0 => ' Descontamos R$ '.Money::toReais($difference).' do seu saldo.',
-            $difference < 0 => ' Devolvemos R$ '.Money::toReais(-$difference).' ao seu saldo.',
+        return to_route('reservations.index', ['data' => $reservation->date->toDateString()])->with('status', 'Reserva alterada.' . match (true) {
+            $difference > 0 => ' Descontamos R$ ' . Money::toReais($difference) . ' do seu saldo.',
+            $difference < 0 => ' Devolvemos R$ ' . Money::toReais(-$difference) . ' ao seu saldo.',
             default => '',
         });
     }
 
-    public function destroy(Request $request, Reservation $reservation, Booking $booking): RedirectResponse
+    /** @return array{date: string, week: string, number: string, label: string, closed: bool, tag: string} */
+    private function dayRow(CarbonImmutable $day, bool $closed): array
     {
-        abort_unless($reservation->user_id === $request->user()->id, 404);
-        $booking->cancel($reservation);
+        $week = rtrim($day->isoFormat('ddd'), '.');
 
-        return back()->with('status', 'Reserva cancelada. O valor voltou para o seu saldo.');
-    }
-
-    /**
-     * @param  list<array{dish_id: int, quantity: int}>  $items
-     * @return array<int, int>
-     */
-    private function quantities(array $items): array
-    {
-        $quantities = array_map('intval', array_column($items, 'quantity', 'dish_id'));
-        if (array_sum($quantities) > Booking::MAX_MEALS) {
-            throw ValidationException::withMessages(['reservation' => 'São permitidas até '.Booking::MAX_MEALS.' refeições por reserva.']);
-        }
-
-        return $quantities;
+        return [
+            'date' => $day->toDateString(),
+            'week' => ucfirst($week),
+            'number' => $day->format('d'),
+            'label' => mb_strtolower($week) . ' ' . $day->format('d/m'),
+            'closed' => $closed,
+            'tag' => match (true) {
+                $closed => 'Fechado',
+                $day->isToday() => 'Hoje',
+                default => 'Aberto',
+            },
+        ];
     }
 }

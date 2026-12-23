@@ -1,12 +1,13 @@
 <?php
 
+declare(strict_types = 1);
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration
-{
+return new class extends Migration {
     public function up(): void
     {
         // Uma linha só; a administração altera em "Preços e horários".
@@ -37,7 +38,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::dropIfExists('deadline_reminders');
-        Schema::table('users', fn (Blueprint $table) => $table->dropColumn(['low_balance_alert', 'deadline_reminder', 'low_balance_notified_at']));
+        Schema::table('users', fn(Blueprint $table) => $table->dropColumn(['low_balance_alert', 'deadline_reminder', 'low_balance_notified_at']));
         Schema::dropIfExists('alert_settings');
     }
 };

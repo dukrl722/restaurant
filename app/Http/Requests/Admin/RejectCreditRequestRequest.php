@@ -1,0 +1,24 @@
+<?php
+
+declare(strict_types = 1);
+
+namespace App\Http\Requests\Admin;
+
+use Illuminate\Foundation\Http\FormRequest;
+
+class RejectCreditRequestRequest extends FormRequest
+{
+    /** @return array<string, list<mixed>> */
+    public function rules(): array
+    {
+        return [
+            'reason' => ['required', 'string', 'max:255'],
+        ];
+    }
+
+    /** @return array<string, string> */
+    public function attributes(): array
+    {
+        return ['reason' => 'motivo'];
+    }
+}

@@ -1,28 +1,21 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace App\Http\Controllers;
 
+use App\Actions\Reservations\RateReservationItem;
+use App\Http\Requests\UpdateRatingRequest;
 use App\Models\ReservationItem;
+use App\Models\User;
+use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\Validation\ValidationException;
 
 class RatingController extends Controller
 {
-    public function update(Request $request, ReservationItem $item): RedirectResponse
+    public function update(UpdateRatingRequest $request, #[CurrentUser] User $user, ReservationItem $item, RateReservationItem $rateReservationItem): RedirectResponse
     {
-        abort_unless($item->reservation->user_id === $request->user()->id, 404);
-
-        $data = $request->validate([
-            'rating' => ['required', 'integer', 'between:1,5'],
-            'comment' => ['nullable', 'string', 'max:500'],
-        ], ['rating.*' => 'Escolha uma nota de 1 a 5.'], ['comment' => 'comentário']);
-
-        if (ReservationItem::rateableBy($request->user())->whereKey($item->id)->doesntExist()) {
-            throw ValidationException::withMessages(['rating' => 'Este prato não pode mais ser avaliado.']);
-        }
-
-        $item->update(['rating' => $data['rating'], 'comment' => $data['comment'] ?? null]);
+        $rateReservationItem->handle($user, $item, $request->integer('rating'), $request->validated('comment'));
 
         return back()->with('status', "Avaliação de {$item->dish_name} salva. Obrigado!");
     }

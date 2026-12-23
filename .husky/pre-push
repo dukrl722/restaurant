@@ -1,0 +1,11 @@
+set -e
+sail=./vendor/bin/sail
+
+$sail pint --test
+$sail php vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+$sail php vendor/bin/rector --dry-run --no-progress-bar
+$sail npm run format:check
+$sail npm run lint
+$sail npm run types:check
+test -f .env.testing || { echo 'Falta o arquivo .env.testing: os testes não podem rodar.'; exit 1; }
+$sail artisan test --compact

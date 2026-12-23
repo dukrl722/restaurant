@@ -1,0 +1,13 @@
+sail=./vendor/bin/sail
+
+php_files=$(git diff --cached --name-only --diff-filter=ACMR -- '*.php')
+js_files=$(git diff --cached --name-only --diff-filter=ACMR -- 'resources/js/*.ts' 'resources/js/*.vue' 'vite.config.js')
+
+if [ -n "$php_files" ]; then
+    $sail pint --test $php_files || { echo 'Corrija com: ./vendor/bin/sail pint'; exit 1; }
+fi
+
+if [ -n "$js_files" ]; then
+    $sail npx oxfmt --check $js_files || { echo 'Corrija com: ./vendor/bin/sail npm run format'; exit 1; }
+    $sail npx oxlint $js_files || exit 1
+fi

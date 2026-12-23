@@ -1,13 +1,23 @@
-<script setup>
-import { Head, Link, usePage } from '@inertiajs/vue3';
-import { computed } from 'vue';
-import { brl } from '../lib/money';
+<script setup lang="ts">
+import { Head, Link, usePage } from '@inertiajs/vue3'
+import { computed } from 'vue'
 
-defineProps({ title: { type: String, required: true } });
+import { useUser } from '../lib/auth'
+import { brl } from '../lib/money'
+import type { Role } from '../types'
 
-const page = usePage();
-const links = computed(() =>
-    ({
+interface NavLink {
+    label: string
+    href: string
+    count?: number
+}
+
+defineProps<{ title: string }>()
+
+const page = usePage()
+const user = useUser()
+const links = computed(() => {
+    const byRole: Record<Role, NavLink[]> = {
         attendant: [
             { label: 'Reservas', href: '/administracao/reservas' },
             { label: 'Minha conta', href: '/minha-conta' },
@@ -17,19 +27,20 @@ const links = computed(() =>
             { label: 'Reservas', href: '/administracao/reservas' },
             { label: 'Preços e horários', href: '/administracao/precos' },
             { label: 'Clientes', href: '/administracao/clientes' },
-            { label: 'Créditos', href: '/administracao/creditos', count: page.props.auth.user.pendingCredits },
+            { label: 'Créditos', href: '/administracao/creditos', count: user.value.pendingCredits },
             { label: 'Equipe', href: '/administracao/equipe' },
             { label: 'Relatórios', href: '/administracao/relatorios' },
             { label: 'Minha conta', href: '/minha-conta' },
         ],
         customer: [
-            { label: 'Reservar', href: '/reservar' },
+            { label: 'Reservar', href: '/reservas' },
             { label: 'Créditos', href: '/creditos' },
             { label: 'Histórico', href: '/historico' },
             { label: 'Minha conta', href: '/minha-conta' },
         ],
-    })[page.props.auth.user.role],
-);
+    }
+    return byRole[user.value.role]
+})
 </script>
 
 <template>
@@ -45,19 +56,36 @@ const links = computed(() =>
                     :aria-current="page.url.startsWith(link.href) ? 'page' : undefined"
                     class="relative flex min-h-11 items-center rounded-lg px-2.5 font-medium text-ink-soft aria-[current=page]:bg-leaf-soft aria-[current=page]:font-semibold aria-[current=page]:text-leaf-dark"
                 >
-                    {{ link.label }}<span v-if="link.count" class="ml-1.5 rounded-full bg-sun px-2 text-sm font-bold text-ink">{{ link.count }}<span class="sr-only"> aguardando</span></span>
+                    {{ link.label
+                    }}<span v-if="link.count" class="ml-1.5 rounded-full bg-sun px-2 text-sm font-bold text-ink"
+                        >{{ link.count }}<span class="sr-only"> aguardando</span></span
+                    >
                 </Link>
-                <Link href="/sair" method="post" as="button" class="min-h-11 rounded-lg px-2.5 font-medium text-ink-soft">Sair</Link>
+                <Link
+                    href="/login"
+                    method="delete"
+                    as="button"
+                    class="min-h-11 rounded-lg px-2.5 font-medium text-ink-soft"
+                    >Sair</Link
+                >
             </nav>
             <div class="flex items-baseline gap-2 text-ink-soft">
-                <template v-if="page.props.auth.user.role !== 'customer'">{{ page.props.auth.user.name }}</template>
-                <template v-else>Saldo <strong class="text-xl text-ink tabular-nums">{{ brl(page.props.auth.user.balance) }}</strong></template>
+                <template v-if="user.role !== 'customer'">{{ user.name }}</template>
+                <template v-else
+                    >Saldo <strong class="text-xl text-ink tabular-nums">{{ brl(user.balance) }}</strong></template
+                >
             </div>
         </div>
     </header>
     <main class="mx-auto flex max-w-[1160px] flex-col gap-7 px-6 pt-8 pb-12">
         <h1 class="font-display text-4xl leading-[1.15] font-bold">{{ title }}</h1>
-        <p v-if="page.props.status" role="status" class="rounded-xl bg-leaf-soft px-4 py-3 font-semibold text-leaf-dark">{{ page.props.status }}</p>
+        <p
+            v-if="page.props.status"
+            role="status"
+            class="rounded-xl bg-leaf-soft px-4 py-3 font-semibold text-leaf-dark"
+        >
+            {{ page.props.status }}
+        </p>
         <slot />
     </main>
 </template>

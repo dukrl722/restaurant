@@ -19,9 +19,10 @@ Depois:
 ./vendor/bin/sail artisan migrate --seed
 ./vendor/bin/sail npm ci
 ./vendor/bin/sail npm run build
+./vendor/bin/sail npm run prepare
 ```
 
-O primeiro `up` monta a imagem do PHP: leva alguns minutos e ocupa cerca de 2 GB. Antes de montar, o Docker pode mostrar `authorization failed` para `sail-8.6/app`; é só um aviso, porque essa imagem existe apenas na sua máquina.
+O último comando ativa as verificações automáticas do Git. O primeiro `up` monta a imagem do PHP: leva alguns minutos e ocupa cerca de 2 GB. Antes de montar, o Docker pode mostrar `authorization failed` para `sail-8.6/app`; é só um aviso, porque essa imagem existe apenas na sua máquina.
 
 Se alguma porta já estiver em uso, troque `APP_PORT` (e a porta em `APP_URL`), `VITE_PORT` ou `FORWARD_DB_PORT` no `.env`. Para a caixa de e-mails, acrescente `FORWARD_MAILPIT_DASHBOARD_PORT`.
 
@@ -29,13 +30,21 @@ O sistema abre em http://localhost:8000. Ao editar as telas, use `./vendor/bin/s
 
 O MySQL fica acessível na porta 3307 da máquina. As contas de teste estão em `database/seeders/DatabaseSeeder.php`. No desenvolvimento, os e-mails caem em uma caixa local: http://localhost:8025.
 
-## Testes
+## Regras e verificações
 
-Rodam no MySQL, em um banco separado chamado `testing`.
+As regras de código estão em [CONSTITUTION.md](CONSTITUTION.md). O commit confere a formatação dos arquivos alterados; o push roda tudo:
 
-```bash
-./vendor/bin/sail artisan test
-```
+| O que confere | Comando (depois de `./vendor/bin/sail`) |
+|---|---|
+| Formatação do PHP | `pint` |
+| Erros de tipo no PHP | `php vendor/bin/phpstan analyse --memory-limit=1G` |
+| Sintaxe antiga e código morto | `php vendor/bin/rector --dry-run` |
+| Formatação das telas | `npm run format` |
+| Erros comuns nas telas | `npm run lint` |
+| Tipos nas telas | `npm run types:check` |
+| Testes | `artisan test` |
+
+Os testes usam o `.env.testing` e um banco separado, chamado `testing`. Sem esse arquivo, não rode os testes: eles apagariam os dados do banco de desenvolvimento.
 
 ## Envio real de e-mails
 

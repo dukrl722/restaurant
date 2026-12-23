@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 return [
     'required' => 'Preencha o campo :attribute.',
     'email' => 'Informe um e-mail válido.',

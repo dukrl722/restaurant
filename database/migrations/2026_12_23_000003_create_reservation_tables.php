@@ -1,12 +1,13 @@
 <?php
 
+declare(strict_types = 1);
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration
-{
+return new class extends Migration {
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
@@ -75,6 +76,6 @@ return new class extends Migration
         Schema::dropIfExists('reservation_items');
         Schema::dropIfExists('reservations');
         Schema::dropIfExists('time_slots');
-        Schema::table('users', fn (Blueprint $table) => $table->dropColumn('balance_cents'));
+        Schema::table('users', fn(Blueprint $table) => $table->dropColumn('balance_cents'));
     }
 };

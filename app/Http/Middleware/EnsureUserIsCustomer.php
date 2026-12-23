@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace App\Http\Middleware;
 
 use Closure;
@@ -10,7 +12,7 @@ class EnsureUserIsCustomer
 {
     public function handle(Request $request, Closure $next): Response
     {
-        abort_unless($request->user()->isCustomer(), 403);
+        abort_unless($request->user()?->isCustomer() === true, Response::HTTP_FORBIDDEN);
 
         return $next($request);
     }

@@ -1,12 +1,12 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace App\Support;
 
-/** Valores ficam em centavos inteiros; texto em reais só na entrada e na saída. */
 class Money
 {
-    /** Aceita "22", "22,5" e "22,00". */
-    public const PATTERN = '/^\d{1,5}([.,]\d{1,2})?$/';
+    public const string PATTERN = '/^\d{1,5}([.,]\d{1,2})?$/';
 
     public static function toCents(string $reais): int
     {

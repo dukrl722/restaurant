@@ -1,0 +1,31 @@
+<?php
+
+declare(strict_types = 1);
+
+namespace App\Http\Requests;
+
+use App\Support\Money;
+use Illuminate\Foundation\Http\FormRequest;
+
+class StoreCreditRequestRequest extends FormRequest
+{
+    /** @return array<string, list<mixed>> */
+    public function rules(): array
+    {
+        return [
+            'amount' => ['required', 'string', 'regex:' . Money::PATTERN, 'not_regex:/^0+([.,]0+)?$/'],
+        ];
+    }
+
+    /** @return array<string, string> */
+    public function messages(): array
+    {
+        return ['amount.regex' => 'Informe um valor como 50,00.', 'amount.not_regex' => 'Informe um valor maior que zero.'];
+    }
+
+    /** @return array<string, string> */
+    public function attributes(): array
+    {
+        return ['amount' => 'valor'];
+    }
+}

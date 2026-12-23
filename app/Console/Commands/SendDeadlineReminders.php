@@ -1,26 +1,26 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace App\Console\Commands;
 
+use App\Actions\Reservations\ListMealAvailability;
 use App\Enums\Meal;
 use App\Enums\Role;
 use App\Models\AlertSetting;
-use App\Models\MealSetting;
 use App\Models\User;
 use App\Notifications\DeadlineReminder;
-use App\Services\Availability;
 use Carbon\CarbonImmutable;
+use Illuminate\Console\Attributes\Description;
+use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
-/** Pode rodar quantas vezes for: cada cliente recebe no máximo um lembrete por refeição do dia. */
+#[Description('Lembra os clientes que ainda não reservaram a refeição de hoje')]
+#[Signature('reservations:remind')]
 class SendDeadlineReminders extends Command
 {
-    protected $signature = 'reservations:remind';
-
-    protected $description = 'Lembra os clientes que ainda não reservaram a refeição de hoje';
-
-    public function handle(Availability $availability): int
+    public function handle(ListMealAvailability $listMealAvailability): int
     {
         $now = CarbonImmutable::now();
         $today = $now->startOfDay();
@@ -32,9 +32,8 @@ class SendDeadlineReminders extends Command
         }
 
         $hours = AlertSetting::current()->reminder_hours;
-        $settings = MealSetting::all()->keyBy(fn (MealSetting $setting) => $setting->meal->value);
 
-        foreach ($availability->meals($today, $settings, collect()) as $meal) {
+        foreach ($listMealAvailability->handle($today, collect()) as $meal) {
             $deadline = $today->setTimeFromTimeString($meal['deadline']);
             $open = $now->isBefore($deadline) && ! $now->isBefore($deadline->subHours($hours));
 
@@ -49,9 +48,9 @@ class SendDeadlineReminders extends Command
     private function remind(string $date, Meal $meal): void
     {
         // Quem reservou e cancelou já decidiu, por isso as canceladas também contam.
-        User::where('role', Role::Customer)->where('active', true)->where('deadline_reminder', true)
-            ->whereDoesntHave('reservations', fn ($query) => $query->where('date', $date)->where('meal', $meal))
-            ->chunkById(200, fn ($users) => $users->each(fn (User $user) => DB::transaction(function () use ($user, $date, $meal): void {
+        User::query()->where('role', Role::Customer)->where('active', true)->where('deadline_reminder', true)
+            ->whereDoesntHave('reservations', fn($query) => $query->where('date', $date)->where('meal', $meal))
+            ->chunkById(200, fn($users) => $users->each(fn(User $user) => DB::transaction(function () use ($user, $date, $meal): void {
                 if (DB::table('deadline_reminders')->insertOrIgnore(['user_id' => $user->id, 'date' => $date, 'meal' => $meal->value])) {
                     $user->notify(new DeadlineReminder($date, $meal));
                 }

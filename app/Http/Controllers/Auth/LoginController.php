@@ -1,7 +1,10 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace App\Http\Controllers\Auth;
 
+use App\Actions\Auth\AuthenticateUser;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use Illuminate\Http\RedirectResponse;
@@ -17,9 +20,9 @@ class LoginController extends Controller
         return Inertia::render('Auth/Login');
     }
 
-    public function store(LoginRequest $request): RedirectResponse
+    public function store(LoginRequest $request, AuthenticateUser $authenticateUser): RedirectResponse
     {
-        $request->authenticate();
+        $authenticateUser->handle($request->string('email')->toString(), $request->string('password')->toString(), (string) $request->ip());
         $request->session()->regenerate();
 
         return redirect()->intended(route('home'));
@@ -31,6 +34,6 @@ class LoginController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login');
+        return to_route('login');
     }
 }

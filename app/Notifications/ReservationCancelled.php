@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace App\Notifications;
 
 use App\Models\User;
@@ -28,12 +30,12 @@ class ReservationCancelled extends Notification implements ShouldQueue
 
     public function toMail(User $user): MailMessage
     {
-        return (new MailMessage)
+        return new MailMessage()
             ->subject('Sua reserva foi cancelada')
             ->line('O restaurante precisou cancelar esta reserva:')
             ->line($this->reservation)
             ->line("Motivo: {$this->reason}")
-            ->line('O valor de R$ '.Money::toReais($this->refundCents).' já voltou para o seu saldo.')
-            ->action('Ver histórico', route('history'));
+            ->line('O valor de R$ ' . Money::toReais($this->refundCents) . ' já voltou para o seu saldo.')
+            ->action('Ver histórico', route('history.index'));
     }
 }

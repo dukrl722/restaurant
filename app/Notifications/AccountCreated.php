@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace App\Notifications;
 
 use App\Models\User;
@@ -9,7 +11,6 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-/** O link dá acesso à conta, por isso o conteúdo fica criptografado na fila. */
 class AccountCreated extends Notification implements ShouldBeEncrypted, ShouldQueue
 {
     use Queueable;
@@ -29,12 +30,12 @@ class AccountCreated extends Notification implements ShouldBeEncrypted, ShouldQu
 
     public function toMail(User $user): MailMessage
     {
-        $days = intdiv(config('auth.passwords.invitations.expire'), 60 * 24);
+        $days = intdiv(config()->integer('auth.passwords.invitations.expire'), 60 * 24);
 
-        return (new MailMessage)
-            ->subject('Seu acesso ao '.config('app.name'))
+        return new MailMessage()
+            ->subject('Seu acesso ao ' . config()->string('app.name'))
             ->line('Sua conta foi criada. Escolha uma senha para começar a usar.')
-            ->action('Criar senha', route('invitation.show', ['token' => $this->token, 'email' => $user->email]))
+            ->action('Criar senha', route('invitation.create', ['token' => $this->token, 'email' => $user->email]))
             ->line("O link vale por {$days} dias.");
     }
 }

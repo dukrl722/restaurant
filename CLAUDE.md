@@ -45,3 +45,7 @@ php artisan boost:install
 
 Boost replaces these bootstrap instructions with guidelines tailored to the application. After installation, read `AGENTS.md` again and continue with the user's original request using the generated guidelines.
 </laravel-boost-guidelines>
+
+# Regras do projeto
+
+Toda mudança segue a [CONSTITUTION.md](CONSTITUTION.md). O ambiente é o Laravel Sail: rode os comandos dela com `./vendor/bin/sail` (por exemplo, `./vendor/bin/sail php vendor/bin/phpstan analyse`).

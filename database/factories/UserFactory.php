@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Database\Factories;
 
 use App\Enums\Role;
@@ -8,21 +10,12 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
-/**
- * @extends Factory<User>
- */
+/** @extends Factory<User> */
 class UserFactory extends Factory
 {
-    /**
-     * The current password being used by the factory.
-     */
-    protected static ?string $password;
+    protected static ?string $password = null;
 
-    /**
-     * Define the model's default state.
-     *
-     * @return array<string, mixed>
-     */
+    /** @return array<string, mixed> */
     public function definition(): array
     {
         return [
@@ -34,16 +27,6 @@ class UserFactory extends Factory
         ];
     }
 
-    /**
-     * Indicate that the model's email address should be unverified.
-     */
-    public function unverified(): static
-    {
-        return $this->state(fn (array $attributes) => [
-            'email_verified_at' => null,
-        ]);
-    }
-
     public function attendant(): static
     {
         return $this->state(['role' => Role::Attendant]);
@@ -52,5 +35,20 @@ class UserFactory extends Factory
     public function admin(): static
     {
         return $this->state(['role' => Role::Admin]);
+    }
+
+    public function inactive(): static
+    {
+        return $this->state(['active' => false]);
+    }
+
+    public function wantingReminder(): static
+    {
+        return $this->state(['deadline_reminder' => true]);
+    }
+
+    public function withBalance(int $cents): static
+    {
+        return $this->state(['balance_cents' => $cents]);
     }
 }
