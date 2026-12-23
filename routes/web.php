@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\MealSettingController;
 use App\Http\Controllers\Admin\MenuController;
 use App\Http\Controllers\Admin\ReportController;
+use App\Http\Controllers\Admin\ReportExportController;
 use App\Http\Controllers\Admin\ReservationController as AdminReservationController;
 use App\Http\Controllers\Admin\TeamController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
@@ -70,6 +71,8 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::post('/reservas/{reservation}/cancelar', [AdminReservationController::class, 'cancel'])->name('reservations.cancel');
 
         Route::get('/relatorios', ReportController::class)->name('reports');
+        Route::get('/relatorios/vendas.csv', [ReportExportController::class, 'sales'])->name('reports.sales');
+        Route::get('/relatorios/saldo.csv', [ReportExportController::class, 'entries'])->name('reports.entries');
 
         Route::get('/precos', [MealSettingController::class, 'edit'])->name('settings.edit');
         Route::put('/precos', [MealSettingController::class, 'update'])->name('settings.update');

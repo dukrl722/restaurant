@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\EntryType;
 use App\Enums\Meal;
+use App\Http\Controllers\Admin\Concerns\ReadsPeriod;
 use App\Http\Controllers\Controller;
 use App\Models\BalanceEntry;
 use App\Models\Reservation;
@@ -12,14 +13,13 @@ use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
-use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
 /** Refeições contam no dia em que são servidas; créditos, no dia em que foram lançados. */
 class ReportController extends Controller
 {
-    private const MAX_DAYS = 366;
+    use ReadsPeriod;
 
     private const MAX_COMMENTS = 50;
 
@@ -74,30 +74,6 @@ class ReportController extends Controller
                 ->groupBy('dish_name')->orderByDesc('quantity')->orderBy('name')->limit(10)->toBase()->get()
                 ->map(fn ($dish) => ['name' => $dish->name, 'quantity' => (int) $dish->quantity]),
         ]);
-    }
-
-    /** @return array{CarbonImmutable, CarbonImmutable} */
-    private function period(Request $request): array
-    {
-        $data = $request->validate([
-            'de' => ['nullable', 'required_with:ate', 'date_format:Y-m-d'],
-            'ate' => ['nullable', 'required_with:de', 'date_format:Y-m-d', 'after_or_equal:de'],
-        ], [
-            'required_with' => 'Informe as duas datas.',
-            'date_format' => 'Data inválida.',
-            'after_or_equal' => 'A data final não pode ser anterior à inicial.',
-        ]);
-
-        if (! isset($data['de'])) {
-            return [CarbonImmutable::today()->startOfMonth(), CarbonImmutable::today()];
-        }
-
-        [$from, $to] = [CarbonImmutable::parse($data['de']), CarbonImmutable::parse($data['ate'])];
-        if ($from->diffInDays($to) >= self::MAX_DAYS) {
-            throw ValidationException::withMessages(['ate' => 'Escolha um período de até um ano.']);
-        }
-
-        return [$from, $to];
     }
 
     /** @return list<array{label: string, from: string, to: string}> */

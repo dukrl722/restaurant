@@ -21,6 +21,10 @@ const props = defineProps({
 });
 
 const base = '/administracao/relatorios';
+const files = [
+    { path: 'vendas.csv', label: 'Baixar vendas' },
+    { path: 'saldo.csv', label: 'Baixar movimentos de saldo' },
+];
 const from = ref(props.from);
 const to = ref(props.to);
 const apply = () => router.get(base, { de: from.value, ate: to.value }, { preserveScroll: true, preserveState: 'errors' });
@@ -143,6 +147,21 @@ const filled = computed(() => props.series.filter((item) => item.lunch + item.di
                 </template>
             </section>
         </template>
+        <section class="flex flex-col gap-3 rounded-xl border border-line bg-white p-5">
+            <h2 class="text-lg font-bold">Exportar para planilha</h2>
+            <p class="text-ink-soft">Arquivos CSV do período acima, para Excel ou Google Planilhas. Contêm nomes de clientes: compartilhe com cuidado.</p>
+            <div class="flex flex-wrap gap-3">
+                <a
+                    v-for="file in files"
+                    :key="file.path"
+                    :href="`${base}/${file.path}?de=${props.from}&ate=${props.to}`"
+                    download
+                    class="flex min-h-11 items-center rounded-[10px] border border-line-strong bg-white px-4 font-semibold hover:bg-ground"
+                >
+                    {{ file.label }}
+                </a>
+            </div>
+        </section>
         <p class="text-[15px] text-ink-soft">As refeições contam no dia em que são servidas e já descontam as canceladas. As não retiradas são as que ninguém marcou como servidas até o fim do dia. Os créditos contam no dia em que foram lançados.</p>
     </AppLayout>
 </template>

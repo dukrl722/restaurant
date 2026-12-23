@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\EntryType;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /** Extrato: uma linha por movimento, nunca alterada nem apagada. */
 #[Fillable(['user_id', 'reservation_id', 'created_by', 'type', 'amount_cents', 'balance_after_cents', 'title', 'detail'])]
@@ -15,6 +16,17 @@ class BalanceEntry extends Model
     protected function casts(): array
     {
         return ['type' => EntryType::class, 'amount_cents' => 'integer', 'balance_after_cents' => 'integer'];
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    /** Quem da administração lançou; vazio quando foi o próprio cliente ou o sistema. */
+    public function author(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
     }
 
     /** @return array<string, mixed> */
