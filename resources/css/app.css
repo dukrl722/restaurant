@@ -14,6 +14,10 @@
     --color-leaf-soft: #e0ede5;
     --color-sun: #f0b429;
     --color-danger: #a3261b;
+
+    /* Gráficos: par conferido para daltonismo. */
+    --color-lunch: #2a7f59;
+    --color-dinner: #e0a21c;
 }
 
 @layer base {

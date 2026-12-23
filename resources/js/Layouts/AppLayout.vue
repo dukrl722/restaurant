@@ -12,6 +12,7 @@ const links = computed(() =>
               { label: 'Reservas', href: '/administracao/reservas' },
               { label: 'Preços e horários', href: '/administracao/precos' },
               { label: 'Clientes', href: '/administracao/clientes' },
+              { label: 'Relatórios', href: '/administracao/relatorios' },
           ] : [
               { label: 'Reservar', href: '/reservar' },
               { label: 'Histórico', href: '/historico' },

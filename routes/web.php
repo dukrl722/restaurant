@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\MealSettingController;
 use App\Http\Controllers\Admin\MenuController;
+use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\ReservationController as AdminReservationController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\InvitationController;
@@ -47,6 +48,8 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::get('/reservas', [AdminReservationController::class, 'index'])->name('reservations');
         Route::post('/reservas/cancelar', [AdminReservationController::class, 'cancelMeal'])->name('reservations.cancel-meal');
         Route::post('/reservas/{reservation}/cancelar', [AdminReservationController::class, 'cancel'])->name('reservations.cancel');
+
+        Route::get('/relatorios', ReportController::class)->name('reports');
 
         Route::get('/precos', [MealSettingController::class, 'edit'])->name('settings.edit');
         Route::put('/precos', [MealSettingController::class, 'update'])->name('settings.update');
