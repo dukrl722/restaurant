@@ -46,7 +46,7 @@ Funciona com qualquer serviço que ofereça SMTP.
 ./vendor/bin/sail artisan mail:test voce@seudominio.com
 ```
 
-Os e-mails saem em segundo plano, com até 4 tentativas. Em produção, mantenha `php artisan queue:work` sempre rodando. Para ver e reenviar o que falhou: `php artisan queue:failed` e `php artisan queue:retry all`.
+Os e-mails saem em segundo plano, com até 4 tentativas. Em produção, mantenha `php artisan queue:work` sempre rodando e agende `php artisan schedule:run` a cada minuto, para os lembretes de prazo. Para ver e reenviar o que falhou: `php artisan queue:failed` e `php artisan queue:retry all`.
 
 ## Pendência
 

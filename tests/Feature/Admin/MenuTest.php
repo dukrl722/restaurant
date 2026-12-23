@@ -109,10 +109,11 @@ class MenuTest extends TestCase
     public function test_prices_deadlines_and_late_fee_are_saved(): void
     {
         $slots = [['time' => '12:00', 'seats' => 10], ['time' => '12:45', 'seats' => 5]];
-        $data = ['meals' => ['lunch' => ['price' => '23,90', 'deadline' => '09:30', 'late_fee' => '0', 'slots' => $slots], 'dinner' => ['price' => '28', 'deadline' => '15:00', 'late_fee' => '7,5', 'slots' => [['time' => '19:00', 'seats' => 8]]]]];
+        $data = ['alerts' => ['low_balance' => '40', 'reminder_hours' => 3], 'meals' => ['lunch' => ['price' => '23,90', 'deadline' => '09:30', 'late_fee' => '0', 'slots' => $slots], 'dinner' => ['price' => '28', 'deadline' => '15:00', 'late_fee' => '7,5', 'slots' => [['time' => '19:00', 'seats' => 8]]]]];
         $this->put('/administracao/precos', $data)->assertSessionHasNoErrors();
 
         $this->assertDatabaseHas('meal_settings', ['meal' => 'lunch', 'price_cents' => 2390, 'deadline' => '09:30', 'late_fee_cents' => 0]);
+        $this->assertDatabaseHas('alert_settings', ['low_balance_cents' => 4000, 'reminder_hours' => 3]);
         $this->assertDatabaseHas('meal_settings', ['meal' => 'dinner', 'price_cents' => 2800, 'late_fee_cents' => 750]);
         $this->get('/administracao/precos')->assertInertia(fn (Assert $page) => $page->where('meals.0.price', '23,90')->where('meals.1.late_fee', '7,50'));
 

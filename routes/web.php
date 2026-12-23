@@ -48,6 +48,7 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::post('/reservas', [ReservationController::class, 'store'])->name('reservations.store');
         Route::delete('/reservas/{reservation}', [ReservationController::class, 'destroy'])->name('reservations.destroy');
         Route::get('/historico', HistoryController::class)->name('history');
+        Route::put('/minha-conta/avisos', [AccountController::class, 'updateAlerts'])->name('account.alerts');
     });
 
     Route::middleware('staff')->prefix('administracao')->name('admin.')->group(function () {

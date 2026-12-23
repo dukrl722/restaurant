@@ -21,7 +21,7 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     /** Perfil, acesso e saldo ficam fora do Fillable para nunca virem de um formulário. */
-    protected $attributes = ['role' => 'customer', 'active' => true, 'balance_cents' => 0];
+    protected $attributes = ['role' => 'customer', 'active' => true, 'balance_cents' => 0, 'low_balance_alert' => true, 'deadline_reminder' => false];
 
     /**
      * Get the attributes that should be cast.
@@ -36,6 +36,9 @@ class User extends Authenticatable
             'role' => Role::class,
             'active' => 'boolean',
             'balance_cents' => 'integer',
+            'low_balance_alert' => 'boolean',
+            'deadline_reminder' => 'boolean',
+            'low_balance_notified_at' => 'datetime',
         ];
     }
 

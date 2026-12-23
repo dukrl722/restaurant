@@ -5,9 +5,10 @@ import SecondaryButton from '../../Components/SecondaryButton.vue';
 import TextField from '../../Components/TextField.vue';
 import AppLayout from '../../Layouts/AppLayout.vue';
 
-const props = defineProps({ meals: { type: Array, required: true } });
+const props = defineProps({ meals: { type: Array, required: true }, alerts: { type: Object, required: true } });
 
 const form = useForm({
+    alerts: { ...props.alerts },
     meals: Object.fromEntries(props.meals.map(({ key, price, deadline, late_fee, slots }) => [key, { price, deadline, late_fee, slots: slots.map((slot) => ({ time: slot.time, seats: String(slot.seats) })) }])),
 });
 const save = () => form.put('/administracao/precos', { preserveScroll: true, preserveState: 'errors' });
@@ -46,11 +47,25 @@ function summary({ price, deadline, late_fee }) {
                     <SecondaryButton class="self-start" @click="form.meals[meal.key].slots.push({ time: '', seats: '' })">Adicionar horário</SecondaryButton>
                 </fieldset>
             </section>
+            <section aria-labelledby="alerts-title" class="flex flex-col gap-4 rounded-xl border border-line bg-white p-6">
+                <h2 id="alerts-title" class="text-[22px] font-bold">Avisos por e-mail</h2>
+                <div class="flex flex-wrap gap-4">
+                    <TextField v-model="form.alerts.low_balance" label="Avisar saldo abaixo de (R$)" inputmode="decimal" required class-name="flex-[1_1_200px]" :error="form.errors['alerts.low_balance']" />
+                    <div class="flex flex-[1_1_200px] flex-col gap-2">
+                        <label for="reminder-hours" class="font-semibold">Lembrar do prazo</label>
+                        <select id="reminder-hours" v-model.number="form.alerts.reminder_hours" class="min-h-[52px] rounded-xl border border-line-strong bg-white px-3 text-[17px]">
+                            <option v-for="hours in 6" :key="hours" :value="hours">{{ hours }} {{ hours === 1 ? 'hora' : 'horas' }} antes</option>
+                        </select>
+                        <p v-if="form.errors['alerts.reminder_hours']" role="alert" class="text-danger">{{ form.errors['alerts.reminder_hours'] }}</p>
+                    </div>
+                </div>
+                <p class="text-ink-soft">Cada cliente liga ou desliga os avisos em “Minha conta”. O lembrete começa desligado. Use 0 no saldo para não avisar ninguém.</p>
+            </section>
             <div class="flex flex-wrap items-center gap-4">
                 <PrimaryButton :disabled="form.processing || !form.isDirty">Salvar</PrimaryButton>
                 <span v-if="form.isDirty" class="font-semibold">Alterações não salvas</span>
             </div>
-            <p class="text-[15px] text-ink-soft">As mudanças valem para novas reservas. As já feitas mantêm o valor e o horário.</p>
+            <p class="text-[15px] text-ink-soft">As mudanças de preço e horário valem para novas reservas. As já feitas mantêm o valor e o horário.</p>
         </form>
     </AppLayout>
 </template>
