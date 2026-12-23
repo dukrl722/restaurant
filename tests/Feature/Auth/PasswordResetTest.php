@@ -3,8 +3,10 @@
 namespace Tests\Feature\Auth;
 
 use App\Models\User;
-use Illuminate\Auth\Notifications\ResetPassword;
+use App\Notifications\AccountCreated;
+use App\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
@@ -52,5 +54,30 @@ class PasswordResetTest extends TestCase
         $this->post('/nova-senha', $data)->assertSessionHasErrors('email');
         $this->post('/nova-senha', [...$data, 'password' => 'curta', 'password_confirmation' => 'curta'])->assertSessionHasErrors('password');
         $this->assertTrue(Hash::check('password', $user->fresh()->password));
+    }
+
+    public function test_emails_wait_in_an_encrypted_queue(): void
+    {
+        config(['queue.default' => 'database']);
+        $user = User::factory()->create();
+
+        $this->post('/recuperar-senha', ['email' => $user->email])->assertSessionHasNoErrors();
+        $user->notify(new AccountCreated('token-do-convite'));
+
+        $payloads = DB::table('jobs')->pluck('payload');
+        $this->assertCount(2, $payloads);
+        $this->assertStringNotContainsString('token-do-convite', $payloads->implode(''));
+        $this->artisan('queue:work', ['--stop-when-empty' => true])->assertSuccessful();
+        $this->assertCount(2, app('mailer')->getSymfonyTransport()->messages());
+    }
+
+    public function test_mail_test_command(): void
+    {
+        $this->artisan('mail:test', ['email' => 'errado'])->assertFailed();
+        $this->artisan('mail:test', ['email' => 'alguem@example.com'])->assertSuccessful();
+        $this->assertCount(1, app('mailer')->getSymfonyTransport()->messages());
+
+        config(['mail.default' => 'smtp', 'mail.mailers.smtp.host' => '127.0.0.1', 'mail.mailers.smtp.port' => 1]);
+        $this->artisan('mail:test', ['email' => 'alguem@example.com'])->expectsOutputToContain('O envio falhou')->assertFailed();
     }
 }

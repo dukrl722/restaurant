@@ -3,11 +3,22 @@
 namespace App\Notifications;
 
 use App\Models\User;
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldBeEncrypted;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-class AccountCreated extends Notification
+/** O link dá acesso à conta, por isso o conteúdo fica criptografado na fila. */
+class AccountCreated extends Notification implements ShouldBeEncrypted, ShouldQueue
 {
+    use Queueable;
+
+    public int $tries = 4;
+
+    /** @var list<int> */
+    public array $backoff = [30, 120, 600];
+
     public function __construct(public string $token) {}
 
     /** @return list<string> */
