@@ -50,6 +50,8 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::get('/reservar/semana', [WeekReservationController::class, 'create'])->name('reservations.week');
         Route::post('/reservas/semana', [WeekReservationController::class, 'store'])->name('reservations.week.store');
         Route::post('/reservas', [ReservationController::class, 'store'])->name('reservations.store');
+        Route::get('/reservas/{reservation}/alterar', [ReservationController::class, 'edit'])->name('reservations.edit');
+        Route::put('/reservas/{reservation}', [ReservationController::class, 'update'])->name('reservations.update');
         Route::delete('/reservas/{reservation}', [ReservationController::class, 'destroy'])->name('reservations.destroy');
         Route::get('/creditos', [CreditRequestController::class, 'index'])->name('credits');
         Route::post('/creditos', [CreditRequestController::class, 'store'])->name('credits.store');

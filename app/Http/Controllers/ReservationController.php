@@ -8,6 +8,7 @@ use App\Models\MealSetting;
 use App\Models\Reservation;
 use App\Services\Availability;
 use App\Services\Booking;
+use App\Support\Money;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,6 +20,15 @@ use Inertia\Response;
 
 class ReservationController extends Controller
 {
+    private const RULES = [
+        'time' => ['required', 'date_format:H:i'],
+        'notes' => ['nullable', 'string', 'max:255'],
+        'total' => ['required', 'integer'],
+        'items' => ['required', 'array', 'max:'.Booking::MAX_MEALS],
+        'items.*.dish_id' => ['required', 'integer', 'distinct'],
+        'items.*.quantity' => ['required', 'integer', 'min:1', 'max:'.Booking::MAX_MEALS],
+    ];
+
     public function index(Request $request, Availability $availability, ?string $date = null): Response
     {
         $today = CarbonImmutable::today();
@@ -64,22 +74,50 @@ class ReservationController extends Controller
         $data = $request->validate([
             'date' => ['required', 'date_format:Y-m-d'],
             'meal' => ['required', Rule::enum(Meal::class)],
-            'time' => ['required', 'date_format:H:i'],
-            'notes' => ['nullable', 'string', 'max:255'],
-            'total' => ['required', 'integer'],
-            'items' => ['required', 'array', 'max:'.Booking::MAX_MEALS],
-            'items.*.dish_id' => ['required', 'integer', 'distinct'],
-            'items.*.quantity' => ['required', 'integer', 'min:1', 'max:'.Booking::MAX_MEALS],
+            ...self::RULES,
         ]);
-
-        $quantities = array_map('intval', array_column($data['items'], 'quantity', 'dish_id'));
-        if (array_sum($quantities) > Booking::MAX_MEALS) {
-            throw ValidationException::withMessages(['reservation' => 'São permitidas até '.Booking::MAX_MEALS.' refeições por reserva.']);
-        }
+        $quantities = $this->quantities($data['items']);
 
         $booking->reserve($request->user(), CarbonImmutable::parse($data['date']), Meal::from($data['meal']), $data['time'], $quantities, $data['notes'] ?? null, (int) $data['total']);
 
         return redirect()->route('reservations', $data['date'])->with('status', 'Reserva confirmada. O valor foi descontado do seu saldo.');
+    }
+
+    public function edit(Request $request, Reservation $reservation, Availability $availability): Response|RedirectResponse
+    {
+        abort_unless($reservation->user_id === $request->user()->id, 404);
+
+        $settings = MealSetting::all()->keyBy(fn (MealSetting $setting) => $setting->meal->value);
+        if (! $reservation->canBeCancelled($settings[$reservation->meal->value])) {
+            return redirect()->route('reservations')->withErrors(['reservation' => 'Esta reserva não pode mais ser alterada.']);
+        }
+
+        $meal = collect($availability->meals($reservation->date, $settings, collect()))->firstWhere('key', $reservation->meal->value);
+
+        return Inertia::render('ReservationEdit', [
+            'maxMeals' => Booking::MAX_MEALS,
+            'reservation' => [
+                ...$reservation->only('id', 'time', 'quantity', 'notes'),
+                'title' => $reservation->title(),
+                'total' => $reservation->total_cents,
+                'prices' => $reservation->mealPrices(),
+                'items' => $reservation->items->map->only('dish_id', 'dish_name', 'quantity'),
+            ],
+            'meal' => $meal,
+        ]);
+    }
+
+    public function update(Request $request, Reservation $reservation, Booking $booking): RedirectResponse
+    {
+        abort_unless($reservation->user_id === $request->user()->id, 404);
+        $data = $request->validate(self::RULES);
+        $difference = $booking->change($reservation, $data['time'], $this->quantities($data['items']), $data['notes'] ?? null, (int) $data['total'])->total_cents - $reservation->total_cents;
+
+        return redirect()->route('reservations', $reservation->date->toDateString())->with('status', 'Reserva alterada.'.match (true) {
+            $difference > 0 => ' Descontamos R$ '.Money::toReais($difference).' do seu saldo.',
+            $difference < 0 => ' Devolvemos R$ '.Money::toReais(-$difference).' ao seu saldo.',
+            default => '',
+        });
     }
 
     public function destroy(Request $request, Reservation $reservation, Booking $booking): RedirectResponse
@@ -88,5 +126,19 @@ class ReservationController extends Controller
         $booking->cancel($reservation);
 
         return back()->with('status', 'Reserva cancelada. O valor voltou para o seu saldo.');
+    }
+
+    /**
+     * @param  list<array{dish_id: int, quantity: int}>  $items
+     * @return array<int, int>
+     */
+    private function quantities(array $items): array
+    {
+        $quantities = array_map('intval', array_column($items, 'quantity', 'dish_id'));
+        if (array_sum($quantities) > Booking::MAX_MEALS) {
+            throw ValidationException::withMessages(['reservation' => 'São permitidas até '.Booking::MAX_MEALS.' refeições por reserva.']);
+        }
+
+        return $quantities;
     }
 }

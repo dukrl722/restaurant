@@ -32,7 +32,7 @@ class ReportExportController extends Controller
                 $r->user->name,
                 $r->summary(),
                 $r->quantity,
-                Money::toReais($r->unit_price_cents),
+                Money::toReais((int) round(array_sum($r->mealPrices()) / $r->quantity)),
                 Money::toReais($r->late_fee_cents * $r->quantity),
                 Money::toReais($r->total_cents),
                 match (true) {
@@ -43,7 +43,7 @@ class ReportExportController extends Controller
                 },
             ]);
 
-        return Csv::download($this->filename('vendas', $from, $to), ['Data', 'Refeição', 'Horário', 'Cliente', 'Pratos', 'Quantidade', 'Preço unitário (R$)', 'Acréscimo total (R$)', 'Valor total (R$)', 'Situação'], $rows);
+        return Csv::download($this->filename('vendas', $from, $to), ['Data', 'Refeição', 'Horário', 'Cliente', 'Pratos', 'Quantidade', 'Preço médio por refeição (R$)', 'Acréscimo total (R$)', 'Valor total (R$)', 'Situação'], $rows);
     }
 
     public function entries(Request $request): StreamedResponse

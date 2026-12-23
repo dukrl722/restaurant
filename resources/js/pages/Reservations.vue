@@ -1,7 +1,9 @@
 <script setup>
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { computed, reactive, ref } from 'vue';
+import DishPicker from '../Components/DishPicker.vue';
 import ReservationTabs from '../Components/ReservationTabs.vue';
+import TimePicker from '../Components/TimePicker.vue';
 import AppLayout from '../Layouts/AppLayout.vue';
 import { brl } from '../lib/money';
 
@@ -67,7 +69,7 @@ const cancel = (item) => {
 };
 
 const card = 'rounded-xl border border-line bg-white aria-[current=date]:border-leaf aria-[current=date]:bg-leaf aria-[current=date]:text-white aria-pressed:border-leaf aria-pressed:bg-leaf aria-pressed:text-white';
-const stepper = 'size-11 rounded-[10px] border border-line-strong bg-white text-[22px] disabled:border-line disabled:text-line-strong';
+const action = 'flex min-h-11 items-center justify-center rounded-[10px] border border-line-strong bg-white px-3.5 text-[15px] font-semibold';
 </script>
 
 <template>
@@ -122,43 +124,12 @@ const stepper = 'size-11 rounded-[10px] border border-line-strong bg-white text-
                 <template v-if="meal.dishes.length">
                     <section class="flex flex-col gap-2.5">
                         <h2 class="text-lg font-bold">Pratos <span class="text-[15px] font-normal text-ink-soft">(até {{ maxMeals }} refeições por reserva)</span></h2>
-                        <ul class="overflow-hidden rounded-xl border border-line bg-white">
-                            <li
-                                v-for="dish in meal.dishes"
-                                :key="dish.id"
-                                class="flex min-h-[84px] flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b border-line px-4.5 py-3.5 last:border-0"
-                                :class="{ 'bg-[#eaf3ee]': counts[dish.id] > 0 }"
-                            >
-                                <div class="flex flex-[1_1_200px] flex-col gap-0.5">
-                                    <span class="text-[17px] font-semibold">{{ dish.name }}</span>
-                                    <span class="text-[15px] text-ink-soft">{{ dish.description }}</span>
-                                </div>
-                                <div class="flex items-center gap-1.5">
-                                    <button type="button" :class="stepper" :aria-label="`Diminuir ${dish.name}`" :disabled="!counts[dish.id]" @click="change(dish, -1)">−</button>
-                                    <span aria-live="polite" class="w-8 text-center text-lg font-bold">{{ counts[dish.id] ?? 0 }}</span>
-                                    <button type="button" :class="stepper" :aria-label="`Aumentar ${dish.name}`" :disabled="quantity >= maxMeals" @click="change(dish, 1)">+</button>
-                                </div>
-                            </li>
-                        </ul>
+                        <DishPicker :dishes="meal.dishes" :counts="counts" :full="quantity >= maxMeals" @change="change" />
                     </section>
 
                     <section v-if="meal.slots.length" class="flex flex-col gap-2.5">
                         <h2 class="text-lg font-bold">Horário</h2>
-                        <div class="grid grid-cols-[repeat(auto-fill,minmax(120px,1fr))] gap-2">
-                            <button
-                                v-for="item in meal.slots"
-                                :key="item.time"
-                                type="button"
-                                :disabled="!item.left"
-                                :aria-pressed="item.time === slot?.time"
-                                class="flex min-h-[60px] flex-col items-center justify-center p-1.5"
-                                :class="item.left ? card : 'rounded-xl bg-[#e4e9e6] text-ink-soft'"
-                                @click="chosenTime = item.time"
-                            >
-                                <span class="text-[17px] font-semibold">{{ item.time }}</span>
-                                <span class="text-[13px]">{{ item.left ? `${item.left} ${item.left === 1 ? 'vaga' : 'vagas'}` : 'Lotado' }}</span>
-                            </button>
-                        </div>
+                        <TimePicker :slots="meal.slots" :selected="slot?.time" @select="chosenTime = $event" />
                     </section>
 
                     <section class="flex flex-col gap-2.5">
@@ -197,9 +168,12 @@ const stepper = 'size-11 rounded-[10px] border border-line-strong bg-white text-
                             <div class="font-semibold">{{ item.title }}</div>
                             <div class="text-[15px] text-ink-soft">{{ item.detail }}</div>
                         </div>
-                        <button v-if="item.canCancel" type="button" :disabled="sending" :aria-label="`Cancelar ${item.title}`" class="min-h-11 flex-none rounded-[10px] border border-line-strong bg-white px-3.5 text-[15px] font-semibold" @click="cancel(item)">Cancelar</button>
+                        <div v-if="item.canCancel" class="flex flex-none flex-col gap-2">
+                            <Link :href="`/reservas/${item.id}/alterar`" :aria-label="`Alterar ${item.title}`" :class="action">Alterar</Link>
+                            <button type="button" :disabled="sending" :aria-label="`Cancelar ${item.title}`" :class="action" @click="cancel(item)">Cancelar</button>
+                        </div>
                     </div>
-                    <p class="text-sm text-ink-soft">Ao cancelar dentro do prazo, o crédito volta para o saldo.</p>
+                    <p class="text-sm text-ink-soft">Dá para alterar ou cancelar dentro do prazo. Ao cancelar, o crédito volta para o saldo.</p>
                 </section>
             </aside>
         </div>
