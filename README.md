@@ -7,7 +7,7 @@ Créditos e reservas de almoço e janta. Laravel 13, PHP 8.6, Inertia 3, Vue 3, 
 O ambiente usa Laravel Sail; só o Docker é necessário. Na primeira vez, instale as dependências do PHP com um container temporário:
 
 ```bash
-docker run --rm -v "$(pwd):/app" -w /app composer:latest composer install --ignore-platform-reqs --no-scripts
+docker run --rm -u "$(id -u):$(id -g)" -v "$(pwd):/app" -w /app composer:latest composer install --ignore-platform-reqs --no-scripts
 cp .env.example .env
 ```
 
@@ -20,6 +20,10 @@ Depois:
 ./vendor/bin/sail npm ci
 ./vendor/bin/sail npm run build
 ```
+
+O primeiro `up` monta a imagem do PHP: leva alguns minutos e ocupa cerca de 2 GB. Antes de montar, o Docker pode mostrar `authorization failed` para `sail-8.6/app`; é só um aviso, porque essa imagem existe apenas na sua máquina.
+
+Se alguma porta já estiver em uso, troque `APP_PORT` (e a porta em `APP_URL`), `VITE_PORT` ou `FORWARD_DB_PORT` no `.env`. Para a caixa de e-mails, acrescente `FORWARD_MAILPIT_DASHBOARD_PORT`.
 
 O sistema abre em http://localhost:8000. Ao editar as telas, use `./vendor/bin/sail npm run dev` no lugar do `build`. Para parar, `./vendor/bin/sail stop`.
 
