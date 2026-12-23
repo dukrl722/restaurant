@@ -9,12 +9,12 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['user_id', 'date', 'meal', 'time', 'quantity', 'unit_price_cents', 'late_fee_cents', 'total_cents', 'notes', 'cancelled_at'])]
+#[Fillable(['user_id', 'date', 'meal', 'time', 'quantity', 'unit_price_cents', 'late_fee_cents', 'total_cents', 'notes', 'cancelled_at', 'served_at'])]
 class Reservation extends Model
 {
     protected function casts(): array
     {
-        return ['date' => 'immutable_date:Y-m-d', 'meal' => Meal::class, 'cancelled_at' => 'datetime'];
+        return ['date' => 'immutable_date:Y-m-d', 'meal' => Meal::class, 'cancelled_at' => 'datetime', 'served_at' => 'datetime'];
     }
 
     public function user(): BelongsTo
@@ -49,7 +49,7 @@ class Reservation extends Model
     /** Só dentro do prazo; reserva feita com acréscimo já nasce fora dele. */
     public function canBeCancelled(MealSetting $setting): bool
     {
-        return $this->cancelled_at === null && ! $setting->isLateFor($this->date) && ! $this->wasLate();
+        return $this->cancelled_at === null && $this->served_at === null && ! $setting->isLateFor($this->date) && ! $this->wasLate();
     }
 
     public function wasLate(): bool

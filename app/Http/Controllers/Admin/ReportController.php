@@ -50,6 +50,9 @@ class ReportController extends Controller
                 'creditEntries' => (int) ($entries->get(EntryType::Credit->value)?->entries ?? 0),
                 'withdrawn' => -(int) ($entries->get(EntryType::Adjustment->value)?->amount ?? 0),
                 'cancelled' => (int) Reservation::whereNotNull('cancelled_at')->whereBetween('date', $range)->sum('quantity'),
+                // O dia de hoje fica de fora: ainda pode haver gente para chegar.
+                'notCollected' => (int) Reservation::active()->whereNull('served_at')->whereBetween('date', $range)
+                    ->where('date', '<', CarbonImmutable::today()->toDateString())->sum('quantity'),
                 'openBalance' => (int) User::sum('balance_cents'),
             ],
             'grouping' => $this->isDaily($from, $to) ? 'day' : 'month',

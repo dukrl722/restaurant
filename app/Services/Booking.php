@@ -109,14 +109,14 @@ class Booking
      * Cancelamento pelo restaurante: não depende do prazo e avisa cada cliente.
      *
      * @param  list<int>  $ids
-     * @return int Quantas foram canceladas; as que o cliente já tinha cancelado ficam de fora.
+     * @return int Quantas foram canceladas; as já canceladas ou servidas ficam de fora.
      */
     public function cancelByAdmin(array $ids, string $reason, User $admin): int
     {
         $cancelled = DB::transaction(function () use ($ids, $reason, $admin) {
             // Clientes antes das reservas e sempre em ordem de id, para não travar com outras operações.
             $users = User::whereIn('id', Reservation::whereIn('id', $ids)->pluck('user_id'))->orderBy('id')->lockForUpdate()->get()->keyBy('id');
-            $reservations = Reservation::active()->whereIn('id', $ids)->orderBy('id')->lockForUpdate()->get();
+            $reservations = Reservation::active()->whereNull('served_at')->whereIn('id', $ids)->orderBy('id')->lockForUpdate()->get();
 
             foreach ($reservations as $reservation) {
                 $reservation->update(['cancelled_at' => now()]);
@@ -132,6 +132,23 @@ class Booking
         }
 
         return $cancelled->count();
+    }
+
+    /** A trava garante que dois atendentes não sirvam a mesma reserva. */
+    public function markServed(Reservation $reservation, bool $served): void
+    {
+        DB::transaction(function () use ($reservation, $served): void {
+            $current = Reservation::lockForUpdate()->findOrFail($reservation->id);
+
+            if ($current->cancelled_at) {
+                $this->fail("A reserva de {$current->user->name} foi cancelada.");
+            }
+            if ($served && $current->served_at) {
+                $this->fail("Atenção: a reserva de {$current->user->name} já foi servida às {$current->served_at->format('H:i')}.");
+            }
+
+            $current->update(['served_at' => $served ? now() : null]);
+        }, attempts: 3);
     }
 
     public function seatsTaken(string $day, Meal $meal, string $time): int

@@ -47,6 +47,7 @@ Route::middleware(['auth', 'active'])->group(function () {
 
         Route::get('/reservas', [AdminReservationController::class, 'index'])->name('reservations');
         Route::post('/reservas/cancelar', [AdminReservationController::class, 'cancelMeal'])->name('reservations.cancel-meal');
+        Route::put('/reservas/{reservation}/servida', [AdminReservationController::class, 'serve'])->name('reservations.serve');
         Route::post('/reservas/{reservation}/cancelar', [AdminReservationController::class, 'cancel'])->name('reservations.cancel');
 
         Route::get('/relatorios', ReportController::class)->name('reports');

@@ -194,7 +194,7 @@ class ReservationTest extends TestCase
         $this->assertSame(4000, $this->customer->fresh()->balance_cents);
 
         $this->post($url, ['reason' => 'Falta de energia'])->assertSessionHasNoErrors();
-        $this->post($url, ['reason' => 'De novo'])->assertSessionHas('status', 'Nenhuma reserva para cancelar: já estavam canceladas.');
+        $this->post($url, ['reason' => 'De novo'])->assertSessionHas('status', 'Nenhuma reserva para cancelar: já estavam canceladas ou servidas.');
 
         $this->assertSame(10000, $this->customer->fresh()->balance_cents);
         $this->assertDatabaseHas('balance_entries', ['type' => 'refund', 'amount_cents' => 6000, 'created_by' => $admin->id, 'detail' => 'Almoço, qui 24/12 às 12:00. Motivo: Falta de energia']);
@@ -226,5 +226,43 @@ class ReservationTest extends TestCase
         $this->travelTo('2026-12-25 08:00:00');
         $this->post('/administracao/reservas/cancelar', ['meal' => 'dinner'] + $data)->assertForbidden();
         $this->post('/administracao/reservas/'.Reservation::active()->sole()->id.'/cancelar', $data)->assertForbidden();
+    }
+
+    public function test_serving_a_reservation_once_and_undoing(): void
+    {
+        Notification::fake();
+        $this->post('/reservas', $this->payload());
+        $reservation = Reservation::sole();
+        $url = "/administracao/reservas/{$reservation->id}/servida";
+        $this->put($url, ['served' => true])->assertForbidden();
+        $admin = User::factory()->admin()->create();
+        $this->actingAs($admin)->put($url, ['served' => true])->assertSessionHasNoErrors();
+        $this->travelTo('2026-12-24 09:05:00');
+
+        $this->put($url, ['served' => true])->assertSessionHasErrors(['reservation' => "Atenção: a reserva de {$this->customer->name} já foi servida às 09:00."]);
+        $this->get('/administracao/reservas')->assertInertia(fn (Assert $page) => $page->where('canServe', true)->where('meals.0.served', 2)->where('meals.0.refund', 0)->where('meals.0.reservations.0.served', '09:00'));
+
+        // Servida não pode ser cancelada por ninguém, mesmo dentro do prazo.
+        $this->post("/administracao/reservas/{$reservation->id}/cancelar", ['reason' => 'x']);
+        $this->post('/administracao/reservas/cancelar', ['date' => '2026-12-24', 'meal' => 'lunch', 'reason' => 'x']);
+        $this->actingAs($this->customer->fresh())->delete("/reservas/{$reservation->id}")->assertSessionHasErrors('reservation');
+        $this->assertSame(5600, $this->customer->fresh()->balance_cents);
+        Notification::assertNothingSent();
+
+        $this->actingAs($admin)->put($url, ['served' => false])->assertSessionHasNoErrors();
+        $this->assertNull($reservation->fresh()->served_at);
+        $this->post("/administracao/reservas/{$reservation->id}/cancelar", ['reason' => 'x'])->assertSessionHasNoErrors();
+        $this->put($url, ['served' => true])->assertSessionHasErrors('reservation');
+        $this->put($url, ['served' => 'talvez'])->assertSessionHasErrors('served');
+    }
+
+    public function test_future_reservations_cannot_be_served(): void
+    {
+        $dish = Dish::create(['date' => '2026-12-25', 'meal' => 'lunch', 'name' => 'Peixe']);
+        $this->post('/reservas', $this->payload(['date' => '2026-12-25', 'total' => 2200, 'items' => [['dish_id' => $dish->id, 'quantity' => 1]]]))->assertSessionHasNoErrors();
+        $this->actingAs(User::factory()->admin()->create());
+
+        $this->put('/administracao/reservas/'.Reservation::sole()->id.'/servida', ['served' => true])->assertForbidden();
+        $this->get('/administracao/reservas?data=2026-12-25')->assertInertia(fn (Assert $page) => $page->where('canServe', false));
     }
 }

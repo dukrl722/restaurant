@@ -48,7 +48,9 @@ class ReportTest extends TestCase
         $this->sale('2026-11-30', 'lunch', ['Frango' => 4]);
         $this->sale('2026-12-24', 'lunch', ['Frango' => 4]);
 
-        $this->get(self::URL)->assertInertia(fn (Assert $page) => $page->component('Admin/Reports')
+        Reservation::where('date', '2026-12-01')->where('meal', 'dinner')->update(['served_at' => now()]);
+
+        $this->get(self::URL)->assertInertia(fn (Assert $page) => $page->component('Admin/Reports')->where('totals.notCollected', 3)
             ->where('from', '2026-12-01')->where('to', '2026-12-23')->where('grouping', 'day')
             ->where('totals.meals', 7)->where('totals.revenue', 15400)->where('totals.lateFees', 800)->where('totals.cancelled', 4)
             ->has('series', 23)->where('series.0', ['key' => '2026-12-01', 'short' => '01/12', 'label' => 'ter 01/12', 'lunch' => 3, 'dinner' => 1, 'revenue' => 9400])

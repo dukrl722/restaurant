@@ -26,7 +26,7 @@ const plural = (count, one, many) => `${number(count)} ${count === 1 ? one : man
 const tiles = computed(() => {
     const t = props.totals;
     return [
-        { label: 'Refeições vendidas', value: number(t.meals), note: t.cancelled ? `${plural(t.cancelled, 'cancelada', 'canceladas')} no período` : 'Nenhuma cancelada' },
+        { label: 'Refeições vendidas', value: number(t.meals), note: `${plural(t.notCollected, 'não retirada', 'não retiradas')}, ${plural(t.cancelled, 'cancelada', 'canceladas')}` },
         { label: 'Valor das refeições', value: brl(t.revenue), note: t.lateFees ? `Inclui ${brl(t.lateFees)} de acréscimo fora do prazo` : 'Sem acréscimos fora do prazo' },
         { label: 'Créditos adicionados', value: brl(t.credits), note: plural(t.creditEntries, 'lançamento', 'lançamentos') + (t.withdrawn ? `, ${brl(t.withdrawn)} retirados` : '') },
         { label: 'Saldo dos clientes hoje', value: brl(t.openBalance), note: 'Créditos ainda não usados' },
@@ -109,6 +109,6 @@ const filled = computed(() => props.series.filter((item) => item.lunch + item.di
                 </ol>
             </section>
         </template>
-        <p class="text-[15px] text-ink-soft">As refeições contam no dia em que são servidas e já descontam as canceladas. Os créditos contam no dia em que foram lançados.</p>
+        <p class="text-[15px] text-ink-soft">As refeições contam no dia em que são servidas e já descontam as canceladas. As não retiradas são as que ninguém marcou como servidas até o fim do dia. Os créditos contam no dia em que foram lançados.</p>
     </AppLayout>
 </template>

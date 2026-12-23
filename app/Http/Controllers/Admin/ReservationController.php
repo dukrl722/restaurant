@@ -27,6 +27,7 @@ class ReservationController extends Controller
             'date' => $day->toDateString(),
             'dateLabel' => $day->locale('pt_BR')->isoFormat('dddd, D [de] MMMM'),
             'canCancel' => ! $day->isBefore(CarbonImmutable::today()),
+            'canServe' => ! $day->isAfter(CarbonImmutable::today()),
             'meals' => array_map(function (Meal $meal) use ($reservations) {
                 $list = $reservations->where('meal', $meal)->values();
 
@@ -34,14 +35,23 @@ class ReservationController extends Controller
                     'key' => $meal->value,
                     'name' => $meal->label(),
                     'total' => $list->sum('quantity'),
-                    'refund' => $list->sum('total_cents'),
+                    'served' => $list->whereNotNull('served_at')->sum('quantity'),
+                    'refund' => $list->whereNull('served_at')->sum('total_cents'),
                     'dishes' => $list->flatMap->items->groupBy('dish_name')->map(fn ($items, $name) => ['name' => $name, 'quantity' => $items->sum('quantity')])->values(),
                     'reservations' => $list->map(fn (Reservation $r) => [
-                        'id' => $r->id, 'time' => $r->time, 'customer' => $r->user->name, 'items' => $r->summary(), 'notes' => $r->notes, 'refund' => $r->total_cents,
+                        'id' => $r->id, 'time' => $r->time, 'customer' => $r->user->name, 'items' => $r->summary(), 'notes' => $r->notes, 'refund' => $r->total_cents, 'served' => $r->served_at?->format('H:i'),
                     ]),
                 ];
             }, Meal::cases()),
         ]);
+    }
+
+    public function serve(Request $request, Reservation $reservation, Booking $booking): RedirectResponse
+    {
+        abort_if($reservation->date->isAfter(CarbonImmutable::today()), 403, 'Só é possível servir reservas de hoje ou de dias passados.');
+        $booking->markServed($reservation, $request->validate(['served' => ['required', 'boolean']])['served']);
+
+        return back();
     }
 
     public function cancel(Request $request, Reservation $reservation, Booking $booking): RedirectResponse
@@ -66,7 +76,7 @@ class ReservationController extends Controller
         $count = $booking->cancelByAdmin($ids, $reason, $request->user());
 
         return back()->with('status', match ($count) {
-            0 => 'Nenhuma reserva para cancelar: já estavam canceladas.',
+            0 => 'Nenhuma reserva para cancelar: já estavam canceladas ou servidas.',
             1 => 'Reserva cancelada. O valor voltou para o saldo do cliente, que será avisado por e-mail.',
             default => "{$count} reservas canceladas. Os valores voltaram para o saldo dos clientes, que serão avisados por e-mail.",
         });
