@@ -1,0 +1,59 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\Meal;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+#[Fillable(['user_id', 'date', 'meal', 'time', 'quantity', 'unit_price_cents', 'late_fee_cents', 'total_cents', 'notes', 'cancelled_at'])]
+class Reservation extends Model
+{
+    protected function casts(): array
+    {
+        return ['date' => 'immutable_date:Y-m-d', 'meal' => Meal::class, 'cancelled_at' => 'datetime'];
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function items(): HasMany
+    {
+        return $this->hasMany(ReservationItem::class);
+    }
+
+    public function scopeActive(Builder $query): void
+    {
+        $query->whereNull('cancelled_at');
+    }
+
+    /** Ex.: "Janta, seg 28/12 às 19:00". */
+    public function title(): string
+    {
+        $week = rtrim($this->date->locale('pt_BR')->isoFormat('ddd'), '.');
+
+        return "{$this->meal->label()}, {$week} {$this->date->format('d/m')} às {$this->time}";
+    }
+
+    /** Ex.: "1× Risoto, 2× Sopa". */
+    public function summary(): string
+    {
+        return $this->items->map(fn (ReservationItem $item) => "{$item->quantity}× {$item->dish_name}")->join(', ');
+    }
+
+    /** Só dentro do prazo; reserva feita com acréscimo já nasce fora dele. */
+    public function canBeCancelled(MealSetting $setting): bool
+    {
+        return $this->cancelled_at === null && ! $setting->isLateFor($this->date) && ! $this->wasLate();
+    }
+
+    public function wasLate(): bool
+    {
+        return $this->late_fee_cents > 0;
+    }
+}

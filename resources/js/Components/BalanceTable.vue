@@ -1,0 +1,33 @@
+<script setup>
+import { brl, signedBrl } from '../lib/money';
+
+defineProps({ entries: { type: Array, required: true } });
+</script>
+
+<template>
+    <div class="overflow-x-auto rounded-xl border border-line bg-white">
+        <table class="w-full min-w-[720px] text-left tabular-nums">
+            <thead class="border-b border-line text-sm text-ink-soft">
+                <tr>
+                    <th scope="col" class="px-5 py-3 font-semibold">Data</th>
+                    <th scope="col" class="px-5 py-3 font-semibold">Tipo</th>
+                    <th scope="col" class="px-5 py-3 font-semibold">Descrição</th>
+                    <th scope="col" class="px-5 py-3 text-right font-semibold">Valor</th>
+                    <th scope="col" class="px-5 py-3 text-right font-semibold">Saldo</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr v-for="entry in entries" :key="entry.id" class="border-b border-line align-top last:border-0">
+                    <td class="px-5 py-3.5 whitespace-nowrap">{{ entry.date }}</td>
+                    <td class="px-5 py-3.5 font-semibold">{{ entry.type }}</td>
+                    <td class="px-5 py-3.5">
+                        <div>{{ entry.title }}</div>
+                        <div v-if="entry.detail" class="text-[15px] text-ink-soft">{{ entry.detail }}</div>
+                    </td>
+                    <td class="px-5 py-3.5 text-right font-bold whitespace-nowrap" :class="{ 'text-leaf': entry.amount > 0 }">{{ signedBrl(entry.amount) }}</td>
+                    <td class="px-5 py-3.5 text-right whitespace-nowrap">{{ brl(entry.balance) }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</template>

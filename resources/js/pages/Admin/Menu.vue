@@ -1,0 +1,111 @@
+<script setup>
+import { Link, router, useForm } from '@inertiajs/vue3';
+import { onBeforeUnmount } from 'vue';
+import PrimaryButton from '../../Components/PrimaryButton.vue';
+import SecondaryButton from '../../Components/SecondaryButton.vue';
+import TextField from '../../Components/TextField.vue';
+import AppLayout from '../../Layouts/AppLayout.vue';
+
+const props = defineProps({
+    date: { type: String, required: true },
+    dateLabel: { type: String, required: true },
+    meal: { type: String, required: true },
+    meals: { type: Array, required: true },
+    days: { type: Array, required: true },
+    previousWeek: { type: String, required: true },
+    nextWeek: { type: String, required: true },
+    closed: { type: Boolean, required: true },
+    editable: { type: Boolean, required: true },
+    dishes: { type: Array, required: true },
+    dayReserved: { type: Number, required: true },
+});
+
+const base = '/administracao/cardapio';
+let nextKey = 0;
+const row = (dish = {}) => ({ key: nextKey++, id: dish.id ?? null, name: dish.name ?? '', description: dish.description ?? '', reserved: dish.reserved ?? 0 });
+const form = useForm({ dishes: props.dishes.map(row) });
+
+const save = () => form.put(`${base}/${props.date}/${props.meal}`, { preserveScroll: true, preserveState: 'errors' });
+const toggleDay = () => router.put(`/administracao/dias/${props.date}`, { closed: !props.closed }, { preserveScroll: true });
+
+// Trocar de dia com alterações pendentes descartaria o que foi digitado.
+const stopGuard = router.on('before', ({ detail: { visit } }) => {
+    if (visit.method === 'get' && !visit.prefetch && form.isDirty) {
+        return window.confirm('Há alterações não publicadas. Sair sem publicar?');
+    }
+});
+onBeforeUnmount(stopGuard);
+</script>
+
+<template>
+    <AppLayout title="Cardápio">
+        <div class="flex flex-col gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <h2 class="text-lg font-bold first-letter:uppercase">{{ dateLabel }}</h2>
+                <div class="flex gap-2">
+                    <Link :href="`${base}/${previousWeek}/${meal}`" class="flex min-h-11 items-center rounded-lg px-3 font-semibold text-leaf">Semana anterior</Link>
+                    <Link :href="`${base}/${nextWeek}/${meal}`" class="flex min-h-11 items-center rounded-lg px-3 font-semibold text-leaf">Próxima semana</Link>
+                </div>
+            </div>
+            <div class="grid grid-cols-[repeat(auto-fit,minmax(104px,1fr))] gap-2">
+                <Link
+                    v-for="day in days"
+                    :key="day.date"
+                    :href="`${base}/${day.date}/${meal}`"
+                    :aria-current="day.date === date ? 'date' : undefined"
+                    class="flex min-h-[88px] flex-col items-center justify-center rounded-xl border border-line bg-white p-2 aria-[current=date]:border-leaf aria-[current=date]:bg-leaf aria-[current=date]:text-white"
+                >
+                    <span class="text-sm">{{ day.week }}</span>
+                    <span class="font-display text-[26px] leading-[1.1] font-bold">{{ day.number }}</span>
+                    <span class="text-[13px]">{{ day.tag }}</span>
+                </Link>
+            </div>
+        </div>
+
+        <div class="flex flex-wrap justify-between gap-3">
+            <div class="flex gap-2">
+                <Link
+                    v-for="item in meals"
+                    :key="item.key"
+                    :href="`${base}/${date}/${item.key}`"
+                    :aria-current="item.key === meal ? 'true' : undefined"
+                    class="flex min-h-11 items-center rounded-[10px] border border-line bg-white px-5 font-semibold aria-[current=true]:border-leaf aria-[current=true]:bg-leaf aria-[current=true]:text-white"
+                >
+                    {{ item.name }}
+                </Link>
+            </div>
+            <SecondaryButton v-if="editable" :disabled="!closed && dayReserved > 0" @click="toggleDay">{{ closed ? 'Abrir este dia' : dayReserved > 0 ? 'Dia com reservas, não pode fechar' : 'Fechar este dia' }}</SecondaryButton>
+        </div>
+
+        <p v-if="$page.props.errors.day" role="alert" class="text-danger">{{ $page.props.errors.day }}</p>
+        <p v-if="closed" class="rounded-xl border border-line bg-white p-6">O restaurante está fechado neste dia. Ninguém consegue reservar.</p>
+
+        <template v-else-if="!editable">
+            <p class="text-ink-soft">Dias passados não podem ser alterados.</p>
+            <ul v-if="dishes.length" class="rounded-xl border border-line bg-white px-5">
+                <li v-for="dish in dishes" :key="dish.id" class="border-b border-line py-4 last:border-0">
+                    <div class="font-semibold">{{ dish.name }}</div>
+                    <div class="text-ink-soft">{{ dish.description }}</div>
+                </li>
+            </ul>
+            <p v-else>Este dia não teve cardápio.</p>
+        </template>
+
+        <form v-else class="flex flex-col gap-4" @submit.prevent="save">
+            <p v-if="!form.dishes.length" class="rounded-xl border border-line bg-white p-6">Nenhum prato. Sem cardápio, ninguém consegue reservar esta refeição.</p>
+            <div v-for="(dish, index) in form.dishes" :key="dish.key" class="flex flex-wrap items-start gap-4 rounded-xl border border-line bg-white p-4">
+                <TextField v-model="dish.name" label="Prato" required :readonly="dish.reserved > 0" maxlength="120" class-name="flex-[2_1_220px]" :error="form.errors[`dishes.${index}.name`]" />
+                <TextField v-model="dish.description" label="Descrição" maxlength="255" class-name="flex-[3_1_280px]" :error="form.errors[`dishes.${index}.description`]" />
+                <div class="mt-8 flex min-h-[52px] w-20 flex-col justify-center"><strong class="text-xl leading-none">{{ dish.reserved }}</strong><span class="text-sm text-ink-soft">{{ dish.reserved === 1 ? 'reserva' : 'reservas' }}</span></div>
+                <SecondaryButton class="mt-8 min-h-[52px]" :disabled="dish.reserved > 0" :aria-label="`Remover ${dish.name || 'prato'}`" @click="form.dishes.splice(index, 1)">Remover</SecondaryButton>
+            </div>
+            <p v-if="form.dishes.some((dish) => dish.reserved > 0)" class="text-[15px] text-ink-soft">Pratos com reservas não podem ser removidos nem mudar de nome.</p>
+            <p v-if="form.errors.dishes" role="alert" class="text-danger">{{ form.errors.dishes }}</p>
+            <div class="flex flex-wrap items-center gap-3">
+                <SecondaryButton class="min-h-[54px]" @click="form.dishes.push(row())">Adicionar prato</SecondaryButton>
+                <PrimaryButton :disabled="form.processing || !form.isDirty">Publicar cardápio</PrimaryButton>
+                <span v-if="form.isDirty" class="font-semibold">Alterações não publicadas</span>
+            </div>
+        </form>
+    </AppLayout>
+</template>

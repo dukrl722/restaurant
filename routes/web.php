@@ -1,0 +1,60 @@
+<?php
+
+use App\Http\Controllers\Admin\CustomerController;
+use App\Http\Controllers\Admin\MealSettingController;
+use App\Http\Controllers\Admin\MenuController;
+use App\Http\Controllers\Admin\ReservationController as AdminReservationController;
+use App\Http\Controllers\Auth\ForgotPasswordController;
+use App\Http\Controllers\Auth\InvitationController;
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\ResetPasswordController;
+use App\Http\Controllers\HistoryController;
+use App\Http\Controllers\ReservationController;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+
+Route::middleware('guest')->group(function () {
+    Route::get('/entrar', [LoginController::class, 'create'])->name('login');
+    Route::post('/entrar', [LoginController::class, 'store']);
+
+    Route::get('/recuperar-senha', [ForgotPasswordController::class, 'create'])->name('password.request');
+    Route::post('/recuperar-senha', [ForgotPasswordController::class, 'store'])->middleware('throttle:6,1')->name('password.email');
+    Route::get('/nova-senha/{token}', [ResetPasswordController::class, 'create'])->name('password.reset');
+    Route::post('/nova-senha', [ResetPasswordController::class, 'store'])->middleware('throttle:6,1')->name('password.update');
+    Route::get('/convite/{token}', [InvitationController::class, 'create'])->name('invitation.show');
+    Route::post('/convite', [InvitationController::class, 'store'])->middleware('throttle:6,1')->name('invitation.accept');
+});
+
+Route::middleware(['auth', 'active'])->group(function () {
+    Route::get('/', fn (Request $request) => redirect()->route($request->user()->isAdmin() ? 'admin.menu' : 'reservations'))->name('home');
+    Route::post('/sair', [LoginController::class, 'destroy'])->name('logout');
+
+    Route::middleware('customer')->group(function () {
+        Route::get('/reservar/{date?}', [ReservationController::class, 'index'])->where('date', '\d{4}-\d{2}-\d{2}')->name('reservations');
+        Route::post('/reservas', [ReservationController::class, 'store'])->name('reservations.store');
+        Route::delete('/reservas/{reservation}', [ReservationController::class, 'destroy'])->name('reservations.destroy');
+        Route::get('/historico', HistoryController::class)->name('history');
+    });
+
+    Route::middleware('admin')->prefix('administracao')->name('admin.')->group(function () {
+        Route::where(['date' => '\d{4}-\d{2}-\d{2}'])->group(function () {
+            Route::get('/cardapio/{date?}/{meal?}', [MenuController::class, 'edit'])->name('menu');
+            Route::put('/cardapio/{date}/{meal}', [MenuController::class, 'update'])->name('menu.update');
+            Route::put('/dias/{date}', [MenuController::class, 'setClosed'])->name('days.update');
+        });
+
+        Route::get('/reservas', AdminReservationController::class)->name('reservations');
+
+        Route::get('/precos', [MealSettingController::class, 'edit'])->name('settings.edit');
+        Route::put('/precos', [MealSettingController::class, 'update'])->name('settings.update');
+
+        Route::get('/clientes', [CustomerController::class, 'index'])->name('customers.index');
+        Route::get('/clientes/novo', [CustomerController::class, 'create'])->name('customers.create');
+        Route::post('/clientes', [CustomerController::class, 'store'])->name('customers.store');
+        Route::get('/clientes/{customer}', [CustomerController::class, 'edit'])->name('customers.edit');
+        Route::put('/clientes/{customer}', [CustomerController::class, 'update'])->name('customers.update');
+        Route::put('/clientes/{customer}/acesso', [CustomerController::class, 'setActive'])->name('customers.active');
+        Route::post('/clientes/{customer}/saldo', [CustomerController::class, 'adjustBalance'])->name('customers.balance');
+        Route::post('/clientes/{customer}/convite', [CustomerController::class, 'invite'])->middleware('throttle:20,1')->name('customers.invite');
+    });
+});
