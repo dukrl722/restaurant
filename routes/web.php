@@ -1,11 +1,13 @@
 <?php
 
+use App\Enums\Role;
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\MealSettingController;
 use App\Http\Controllers\Admin\MenuController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\ReservationController as AdminReservationController;
+use App\Http\Controllers\Admin\TeamController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\InvitationController;
 use App\Http\Controllers\Auth\LoginController;
@@ -29,7 +31,11 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware(['auth', 'active'])->group(function () {
-    Route::get('/', fn (Request $request) => redirect()->route($request->user()->isAdmin() ? 'admin.menu' : 'reservations'))->name('home');
+    Route::get('/', fn (Request $request) => redirect()->route(match ($request->user()->role) {
+        Role::Admin => 'admin.menu',
+        Role::Attendant => 'admin.reservations',
+        Role::Customer => 'reservations',
+    }))->name('home');
     Route::post('/sair', [LoginController::class, 'destroy'])->name('logout');
 
     Route::get('/minha-conta', [AccountController::class, 'edit'])->name('account');
@@ -44,6 +50,11 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::get('/historico', HistoryController::class)->name('history');
     });
 
+    Route::middleware('staff')->prefix('administracao')->name('admin.')->group(function () {
+        Route::get('/reservas', [AdminReservationController::class, 'index'])->name('reservations');
+        Route::put('/reservas/{reservation}/servida', [AdminReservationController::class, 'serve'])->name('reservations.serve');
+    });
+
     Route::middleware('admin')->prefix('administracao')->name('admin.')->group(function () {
         Route::where(['date' => '\d{4}-\d{2}-\d{2}'])->group(function () {
             Route::get('/cardapio/{date?}/{meal?}', [MenuController::class, 'edit'])->name('menu');
@@ -52,15 +63,21 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::put('/dias/{date}', [MenuController::class, 'setClosed'])->name('days.update');
         });
 
-        Route::get('/reservas', [AdminReservationController::class, 'index'])->name('reservations');
         Route::post('/reservas/cancelar', [AdminReservationController::class, 'cancelMeal'])->name('reservations.cancel-meal');
-        Route::put('/reservas/{reservation}/servida', [AdminReservationController::class, 'serve'])->name('reservations.serve');
         Route::post('/reservas/{reservation}/cancelar', [AdminReservationController::class, 'cancel'])->name('reservations.cancel');
 
         Route::get('/relatorios', ReportController::class)->name('reports');
 
         Route::get('/precos', [MealSettingController::class, 'edit'])->name('settings.edit');
         Route::put('/precos', [MealSettingController::class, 'update'])->name('settings.update');
+
+        Route::get('/equipe', [TeamController::class, 'index'])->name('team.index');
+        Route::get('/equipe/novo', [TeamController::class, 'create'])->name('team.create');
+        Route::post('/equipe', [TeamController::class, 'store'])->name('team.store');
+        Route::get('/equipe/{member}', [TeamController::class, 'edit'])->name('team.edit');
+        Route::put('/equipe/{member}', [TeamController::class, 'update'])->name('team.update');
+        Route::put('/equipe/{member}/acesso', [TeamController::class, 'setActive'])->name('team.active');
+        Route::post('/equipe/{member}/convite', [TeamController::class, 'invite'])->middleware('throttle:20,1')->name('team.invite');
 
         Route::get('/clientes', [CustomerController::class, 'index'])->name('customers.index');
         Route::get('/clientes/novo', [CustomerController::class, 'create'])->name('customers.create');

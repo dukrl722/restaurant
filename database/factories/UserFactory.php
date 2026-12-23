@@ -44,6 +44,11 @@ class UserFactory extends Factory
         ]);
     }
 
+    public function attendant(): static
+    {
+        return $this->state(['role' => Role::Attendant]);
+    }
+
     public function admin(): static
     {
         return $this->state(['role' => Role::Admin]);

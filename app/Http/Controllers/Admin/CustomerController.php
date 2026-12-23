@@ -109,9 +109,9 @@ class CustomerController extends Controller
         $customer->notify(new AccountCreated(Password::broker('invitations')->createToken($customer)));
     }
 
-    /** Contas de administração não são alteradas por esta tela. */
+    /** Contas da equipe não são alteradas por esta tela. */
     private function ensureCustomer(User $user): void
     {
-        abort_if($user->isAdmin(), 404);
+        abort_unless($user->isCustomer(), 404);
     }
 }

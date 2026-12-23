@@ -10,7 +10,7 @@ class EnsureUserIsCustomer
 {
     public function handle(Request $request, Closure $next): Response
     {
-        abort_if($request->user()->isAdmin(), 403);
+        abort_unless($request->user()->isCustomer(), 403);
 
         return $next($request);
     }

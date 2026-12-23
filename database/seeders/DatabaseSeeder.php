@@ -9,7 +9,7 @@ use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    /** Contas de teste. A senha das duas é "password", definida em UserFactory. */
+    /** Contas de teste. A senha de todas é "password", definida em UserFactory. */
     public function run(): void
     {
         if (! app()->environment('local', 'testing')) {
@@ -19,6 +19,7 @@ class DatabaseSeeder extends Seeder
         }
 
         User::factory()->admin()->create(['name' => 'Administração', 'email' => 'admin@example.com']);
+        User::factory()->attendant()->create(['name' => 'Atendente de teste', 'email' => 'atendente@example.com']);
         $customer = User::factory()->create(['name' => 'Cliente de teste', 'email' => 'cliente@example.com']);
         app(Wallet::class)->post($customer, EntryType::Credit, 10000, 'Créditos adicionados', 'Saldo de teste');
 

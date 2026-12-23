@@ -7,18 +7,26 @@ defineProps({ title: { type: String, required: true } });
 
 const page = usePage();
 const links = computed(() =>
-    page.props.auth.user.isAdmin ? [
-              { label: 'Cardápio', href: '/administracao/cardapio' },
-              { label: 'Reservas', href: '/administracao/reservas' },
-              { label: 'Preços e horários', href: '/administracao/precos' },
-              { label: 'Clientes', href: '/administracao/clientes' },
-              { label: 'Relatórios', href: '/administracao/relatorios' },
-              { label: 'Minha conta', href: '/minha-conta' },
-          ] : [
-              { label: 'Reservar', href: '/reservar' },
-              { label: 'Histórico', href: '/historico' },
-              { label: 'Minha conta', href: '/minha-conta' },
-          ],
+    ({
+        attendant: [
+            { label: 'Reservas', href: '/administracao/reservas' },
+            { label: 'Minha conta', href: '/minha-conta' },
+        ],
+        admin: [
+            { label: 'Cardápio', href: '/administracao/cardapio' },
+            { label: 'Reservas', href: '/administracao/reservas' },
+            { label: 'Preços e horários', href: '/administracao/precos' },
+            { label: 'Clientes', href: '/administracao/clientes' },
+            { label: 'Equipe', href: '/administracao/equipe' },
+            { label: 'Relatórios', href: '/administracao/relatorios' },
+            { label: 'Minha conta', href: '/minha-conta' },
+        ],
+        customer: [
+            { label: 'Reservar', href: '/reservar' },
+            { label: 'Histórico', href: '/historico' },
+            { label: 'Minha conta', href: '/minha-conta' },
+        ],
+    })[page.props.auth.user.role],
 );
 </script>
 
@@ -40,7 +48,7 @@ const links = computed(() =>
                 <Link href="/sair" method="post" as="button" class="min-h-11 rounded-lg px-3.5 font-medium text-ink-soft">Sair</Link>
             </nav>
             <div class="flex items-baseline gap-2 text-ink-soft">
-                <template v-if="page.props.auth.user.isAdmin">{{ page.props.auth.user.name }}</template>
+                <template v-if="page.props.auth.user.role !== 'customer'">{{ page.props.auth.user.name }}</template>
                 <template v-else>Saldo <strong class="text-xl text-ink tabular-nums">{{ brl(page.props.auth.user.balance) }}</strong></template>
             </div>
         </div>

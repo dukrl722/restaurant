@@ -21,14 +21,16 @@ class ReservationController extends Controller
         $data = $request->validate(['data' => ['nullable', 'date_format:Y-m-d']]);
         $day = isset($data['data']) ? CarbonImmutable::parse($data['data']) : CarbonImmutable::today();
 
+        // Valores e cancelamento são só da administração.
+        $isAdmin = $request->user()->isAdmin();
         $reservations = Reservation::active()->with(['items', 'user'])->where('date', $day->toDateString())->orderBy('time')->orderBy('id')->get();
 
         return Inertia::render('Admin/Reservations', [
             'date' => $day->toDateString(),
             'dateLabel' => $day->locale('pt_BR')->isoFormat('dddd, D [de] MMMM'),
-            'canCancel' => ! $day->isBefore(CarbonImmutable::today()),
+            'canCancel' => $isAdmin && ! $day->isBefore(CarbonImmutable::today()),
             'canServe' => ! $day->isAfter(CarbonImmutable::today()),
-            'meals' => array_map(function (Meal $meal) use ($reservations) {
+            'meals' => array_map(function (Meal $meal) use ($reservations, $isAdmin) {
                 $list = $reservations->where('meal', $meal)->values();
 
                 return [
@@ -36,10 +38,10 @@ class ReservationController extends Controller
                     'name' => $meal->label(),
                     'total' => $list->sum('quantity'),
                     'served' => $list->whereNotNull('served_at')->sum('quantity'),
-                    'refund' => $list->whereNull('served_at')->sum('total_cents'),
+                    'refund' => $isAdmin ? $list->whereNull('served_at')->sum('total_cents') : null,
                     'dishes' => $list->flatMap->items->groupBy('dish_name')->map(fn ($items, $name) => ['name' => $name, 'quantity' => $items->sum('quantity')])->values(),
                     'reservations' => $list->map(fn (Reservation $r) => [
-                        'id' => $r->id, 'time' => $r->time, 'customer' => $r->user->name, 'items' => $r->summary(), 'notes' => $r->notes, 'refund' => $r->total_cents, 'served' => $r->served_at?->format('H:i'),
+                        'id' => $r->id, 'time' => $r->time, 'customer' => $r->user->name, 'items' => $r->summary(), 'notes' => $r->notes, 'refund' => $isAdmin ? $r->total_cents : null, 'served' => $r->served_at?->format('H:i'),
                     ]),
                 ];
             }, Meal::cases()),

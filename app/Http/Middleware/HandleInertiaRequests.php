@@ -18,7 +18,7 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'appName' => config('app.name'),
             'auth' => [
-                'user' => $user ? ['name' => $user->name, 'isAdmin' => $user->isAdmin(), 'balance' => $user->balance_cents] : null,
+                'user' => $user ? ['name' => $user->name, 'role' => $user->role, 'balance' => $user->balance_cents] : null,
             ],
             'status' => fn () => $request->session()->get('status'),
         ];

@@ -6,7 +6,7 @@ import AppLayout from '../Layouts/AppLayout.vue';
 
 defineProps({ name: { type: String, required: true }, email: { type: String, required: true } });
 
-const isAdmin = usePage().props.auth.user.isAdmin;
+const isAdmin = usePage().props.auth.user.role === 'admin';
 const form = useForm({ current_password: '', password: '', password_confirmation: '' });
 const submit = () => form.put('/minha-conta/senha', { preserveScroll: true, preserveState: 'errors', onError: () => form.reset() });
 </script>
