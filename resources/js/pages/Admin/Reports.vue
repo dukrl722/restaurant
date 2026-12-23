@@ -3,6 +3,7 @@ import { Link, router } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import MealsChart from '../../Components/MealsChart.vue';
 import SecondaryButton from '../../Components/SecondaryButton.vue';
+import Stars from '../../Components/Stars.vue';
 import TextField from '../../Components/TextField.vue';
 import AppLayout from '../../Layouts/AppLayout.vue';
 import { brl, number } from '../../lib/money';
@@ -15,6 +16,8 @@ const props = defineProps({
     grouping: { type: String, required: true },
     series: { type: Array, required: true },
     dishes: { type: Array, required: true },
+    ratings: { type: Array, required: true },
+    comments: { type: Array, required: true },
 });
 
 const base = '/administracao/relatorios';
@@ -32,6 +35,7 @@ const tiles = computed(() => {
         { label: 'Saldo dos clientes hoje', value: brl(t.openBalance), note: 'Créditos ainda não usados' },
     ];
 });
+const oneDecimal = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const filled = computed(() => props.series.filter((item) => item.lunch + item.dinner > 0));
 </script>
 
@@ -107,6 +111,36 @@ const filled = computed(() => props.series.filter((item) => item.lunch + item.di
                         </span>
                     </li>
                 </ol>
+            </section>
+
+            <section class="flex flex-col gap-4 rounded-xl border border-line bg-white p-5">
+                <h2 class="text-lg font-bold">Avaliação dos pratos</h2>
+                <p v-if="!ratings.length" class="text-ink-soft">Nenhuma avaliação neste período.</p>
+                <table v-else class="w-full max-w-[640px] text-left tabular-nums">
+                    <thead class="border-b border-line text-sm text-ink-soft">
+                        <tr>
+                            <th scope="col" class="py-2.5 pr-4 font-semibold">Prato</th>
+                            <th scope="col" class="px-4 py-2.5 text-right font-semibold">Nota média</th>
+                            <th scope="col" class="py-2.5 pl-4 text-right font-semibold">Avaliações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr v-for="dish in ratings" :key="dish.name" class="border-b border-line last:border-0">
+                            <th scope="row" class="py-2.5 pr-4 font-normal">{{ dish.name }}</th>
+                            <td class="px-4 py-2.5 text-right font-semibold whitespace-nowrap">{{ oneDecimal.format(dish.average) }} <span aria-hidden="true" class="text-leaf">★</span></td>
+                            <td class="py-2.5 pl-4 text-right">{{ number(dish.count) }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <template v-if="comments.length">
+                    <h3 class="font-semibold">Comentários</h3>
+                    <ul class="flex max-h-[480px] max-w-[640px] flex-col gap-4 overflow-y-auto" tabindex="0" aria-label="Comentários">
+                        <li v-for="(item, index) in comments" :key="index">
+                            <p class="flex flex-wrap gap-x-3 text-[15px] text-ink-soft"><span>{{ item.dish }}</span><Stars :rating="item.rating" /></p>
+                            <p class="break-words">{{ item.comment }}</p>
+                        </li>
+                    </ul>
+                </template>
             </section>
         </template>
         <p class="text-[15px] text-ink-soft">As refeições contam no dia em que são servidas e já descontam as canceladas. As não retiradas são as que ninguém marcou como servidas até o fim do dia. Os créditos contam no dia em que foram lançados.</p>

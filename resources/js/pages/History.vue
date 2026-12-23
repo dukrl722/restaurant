@@ -1,6 +1,7 @@
 <script setup>
 import { Link } from '@inertiajs/vue3';
 import BalanceTable from '../Components/BalanceTable.vue';
+import DishRating from '../Components/DishRating.vue';
 import Pagination from '../Components/Pagination.vue';
 import AppLayout from '../Layouts/AppLayout.vue';
 
@@ -8,11 +9,19 @@ defineProps({
     type: { type: String, default: null },
     types: { type: Array, required: true },
     entries: { type: Object, required: true },
+    ratings: { type: Array, required: true },
 });
 </script>
 
 <template>
     <AppLayout title="Histórico">
+        <section v-if="ratings.length" aria-labelledby="ratings-title" class="max-w-[720px] rounded-xl border border-line bg-white px-5 pt-5 pb-1">
+            <h2 id="ratings-title" class="text-lg font-bold">O que você achou?</h2>
+            <p class="text-[15px] text-ink-soft">Avalie em até 7 dias. O restaurante vê a nota e o comentário sem o seu nome.</p>
+            <ul>
+                <DishRating v-for="item in ratings" :key="item.id" :item="item" />
+            </ul>
+        </section>
         <nav aria-label="Filtrar por tipo" class="flex flex-wrap gap-2">
             <Link
                 v-for="item in [{ key: null, name: 'Todos' }, ...types]"

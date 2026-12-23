@@ -59,7 +59,7 @@ class TeamTest extends TestCase
         $reservation = $this->reservation();
         foreach ($restricted as $route) {
             $this->assertNotContains($route->getName(), $allowed);
-            $url = strtr($route->uri(), ['{date}' => '2026-12-24', '{date?}' => '2026-12-24', '{meal}' => 'lunch', '{meal?}' => 'lunch', '{reservation}' => $reservation->id, '{customer}' => $reservation->user_id, '{member}' => $this->admin->id]);
+            $url = strtr($route->uri(), ['{date}' => '2026-12-24', '{date?}' => '2026-12-24', '{meal}' => 'lunch', '{meal?}' => 'lunch', '{reservation}' => $reservation->id, '{customer}' => $reservation->user_id, '{item}' => $reservation->items()->value('id'), '{member}' => $this->admin->id]);
             $this->call($route->methods()[0], '/'.$url)->assertForbidden();
         }
     }

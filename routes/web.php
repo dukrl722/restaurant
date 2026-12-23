@@ -13,6 +13,7 @@ use App\Http\Controllers\Auth\InvitationController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\HistoryController;
+use App\Http\Controllers\RatingController;
 use App\Http\Controllers\ReservationController;
 use App\Http\Controllers\WeekReservationController;
 use Illuminate\Http\Request;
@@ -48,6 +49,7 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::post('/reservas', [ReservationController::class, 'store'])->name('reservations.store');
         Route::delete('/reservas/{reservation}', [ReservationController::class, 'destroy'])->name('reservations.destroy');
         Route::get('/historico', HistoryController::class)->name('history');
+        Route::put('/avaliacoes/{item}', [RatingController::class, 'update'])->name('ratings.update');
         Route::put('/minha-conta/avisos', [AccountController::class, 'updateAlerts'])->name('account.alerts');
     });
 

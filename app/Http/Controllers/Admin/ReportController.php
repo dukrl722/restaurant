@@ -21,6 +21,8 @@ class ReportController extends Controller
 {
     private const MAX_DAYS = 366;
 
+    private const MAX_COMMENTS = 50;
+
     /** Acima disso, o gráfico agrupa por mês. */
     private const MAX_DAILY = 62;
 
@@ -38,7 +40,16 @@ class ReportController extends Controller
             ->selectRaw('type, count(*) as entries, sum(amount_cents) as amount')
             ->groupBy('type')->toBase()->get()->keyBy('type');
 
+        $rated = ReservationItem::whereNotNull('rating')
+            ->whereHas('reservation', fn ($query) => $query->active()->whereNotNull('served_at')->whereBetween('date', $range));
+
         return Inertia::render('Admin/Reports', [
+            'ratings' => (clone $rated)->selectRaw('dish_name as name, avg(rating) as average, count(*) as count')
+                ->groupBy('dish_name')->orderByDesc('average')->orderByDesc('count')->orderBy('name')->toBase()->get()
+                ->map(fn ($dish) => ['name' => $dish->name, 'average' => round((float) $dish->average, 1), 'count' => (int) $dish->count]),
+            // Sem nome nem data. Não é anonimato total: um período de um dia, cruzado com as reservas, ainda pode indicar o autor.
+            'comments' => (clone $rated)->whereNotNull('comment')->latest('id')->limit(self::MAX_COMMENTS)->get()
+                ->map(fn (ReservationItem $item) => ['dish' => $item->dish_name, ...$item->only('rating', 'comment')]),
             'from' => $range[0],
             'to' => $range[1],
             'presets' => $this->presets(),
