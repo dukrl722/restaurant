@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\MealSettingController;
 use App\Http\Controllers\Admin\MenuController;
@@ -29,6 +30,9 @@ Route::middleware('guest')->group(function () {
 Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/', fn (Request $request) => redirect()->route($request->user()->isAdmin() ? 'admin.menu' : 'reservations'))->name('home');
     Route::post('/sair', [LoginController::class, 'destroy'])->name('logout');
+
+    Route::get('/minha-conta', [AccountController::class, 'edit'])->name('account');
+    Route::put('/minha-conta/senha', [AccountController::class, 'updatePassword'])->middleware('throttle:6,1')->name('account.password');
 
     Route::middleware('customer')->group(function () {
         Route::get('/reservar/{date?}', [ReservationController::class, 'index'])->where('date', '\d{4}-\d{2}-\d{2}')->name('reservations');

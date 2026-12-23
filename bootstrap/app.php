@@ -16,6 +16,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Quando a senha muda, as sessões abertas com a antiga são encerradas.
+        $middleware->authenticateSessions();
         $middleware->web(append: [HandleInertiaRequests::class]);
         $middleware->alias(['active' => EnsureUserIsActive::class, 'admin' => EnsureUserIsAdmin::class, 'customer' => EnsureUserIsCustomer::class]);
         $middleware->redirectGuestsTo(fn () => route('login'));

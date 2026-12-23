@@ -13,9 +13,11 @@ const links = computed(() =>
               { label: 'Preços e horários', href: '/administracao/precos' },
               { label: 'Clientes', href: '/administracao/clientes' },
               { label: 'Relatórios', href: '/administracao/relatorios' },
+              { label: 'Minha conta', href: '/minha-conta' },
           ] : [
               { label: 'Reservar', href: '/reservar' },
               { label: 'Histórico', href: '/historico' },
+              { label: 'Minha conta', href: '/minha-conta' },
           ],
 );
 </script>
