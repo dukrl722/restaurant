@@ -51,7 +51,7 @@ class DeadlineReminder extends Notification implements ShouldQueue
             ->line($late);
 
         if ($user->balance_cents < $setting->price_cents) {
-            $mail->line('Atenção: seu saldo é de R$ '.Money::toReais($user->balance_cents).', e a refeição custa R$ '.Money::toReais($setting->price_cents).'. Fale com a administração para adicionar créditos.');
+            $mail->line('Atenção: seu saldo é de R$ '.Money::toReais($user->balance_cents).', e a refeição custa R$ '.Money::toReais($setting->price_cents).'. Adicione créditos antes de reservar.');
         }
 
         return $mail

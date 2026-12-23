@@ -36,8 +36,7 @@ class LowBalance extends Notification implements ShouldQueue
         return (new MailMessage)
             ->subject('Seu saldo está baixo')
             ->line('Seu saldo atual é de R$ '.Money::toReais($user->balance_cents).'.')
-            ->line('Para adicionar créditos, fale com a administração do restaurante.')
-            ->action('Ver histórico', route('history'))
+            ->action('Adicionar créditos', route('credits'))
             ->line('Para não receber mais este aviso, desligue em "Minha conta".');
     }
 }

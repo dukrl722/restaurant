@@ -2,6 +2,7 @@
 
 use App\Enums\Role;
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\Admin\CreditRequestController as AdminCreditRequestController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\MealSettingController;
 use App\Http\Controllers\Admin\MenuController;
@@ -13,6 +14,7 @@ use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\InvitationController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\ResetPasswordController;
+use App\Http\Controllers\CreditRequestController;
 use App\Http\Controllers\HistoryController;
 use App\Http\Controllers\RatingController;
 use App\Http\Controllers\ReservationController;
@@ -49,6 +51,9 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::post('/reservas/semana', [WeekReservationController::class, 'store'])->name('reservations.week.store');
         Route::post('/reservas', [ReservationController::class, 'store'])->name('reservations.store');
         Route::delete('/reservas/{reservation}', [ReservationController::class, 'destroy'])->name('reservations.destroy');
+        Route::get('/creditos', [CreditRequestController::class, 'index'])->name('credits');
+        Route::post('/creditos', [CreditRequestController::class, 'store'])->name('credits.store');
+        Route::delete('/creditos/{credit}', [CreditRequestController::class, 'destroy'])->name('credits.destroy');
         Route::get('/historico', HistoryController::class)->name('history');
         Route::put('/avaliacoes/{item}', [RatingController::class, 'update'])->name('ratings.update');
         Route::put('/minha-conta/avisos', [AccountController::class, 'updateAlerts'])->name('account.alerts');
@@ -84,6 +89,11 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::put('/equipe/{member}', [TeamController::class, 'update'])->name('team.update');
         Route::put('/equipe/{member}/acesso', [TeamController::class, 'setActive'])->name('team.active');
         Route::post('/equipe/{member}/convite', [TeamController::class, 'invite'])->middleware('throttle:20,1')->name('team.invite');
+
+        Route::get('/creditos', [AdminCreditRequestController::class, 'index'])->name('credits');
+        Route::put('/creditos/instrucoes', [AdminCreditRequestController::class, 'updateInstructions'])->name('credits.instructions');
+        Route::post('/creditos/{credit}/confirmar', [AdminCreditRequestController::class, 'approve'])->name('credits.approve');
+        Route::post('/creditos/{credit}/recusar', [AdminCreditRequestController::class, 'reject'])->name('credits.reject');
 
         Route::get('/clientes', [CustomerController::class, 'index'])->name('customers.index');
         Route::get('/clientes/novo', [CustomerController::class, 'create'])->name('customers.create');

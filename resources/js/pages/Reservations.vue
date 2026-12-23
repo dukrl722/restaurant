@@ -42,7 +42,7 @@ const blocker = computed(() => {
     if (!slot.value) return 'Não há mais vagas nesta refeição.';
     if (!quantity.value) return 'Escolha pelo menos um prato para reservar.';
     if (quantity.value > slot.value.left) return `Só há ${slot.value.left} ${slot.value.left === 1 ? 'vaga' : 'vagas'} às ${slot.value.time}. Escolha outro horário.`;
-    if (missing.value > 0) return `Saldo insuficiente. Faltam ${brl(missing.value)}. Fale com a administração para adicionar créditos.`;
+    if (missing.value > 0) return `Saldo insuficiente. Faltam ${brl(missing.value)}. Adicione mais em “Créditos”.`;
     return null;
 });
 

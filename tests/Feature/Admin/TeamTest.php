@@ -3,6 +3,7 @@
 namespace Tests\Feature\Admin;
 
 use App\Enums\Role;
+use App\Models\CreditRequest;
 use App\Models\Reservation;
 use App\Models\User;
 use App\Notifications\AccountCreated;
@@ -59,7 +60,7 @@ class TeamTest extends TestCase
         $reservation = $this->reservation();
         foreach ($restricted as $route) {
             $this->assertNotContains($route->getName(), $allowed);
-            $url = strtr($route->uri(), ['{date}' => '2026-12-24', '{date?}' => '2026-12-24', '{meal}' => 'lunch', '{meal?}' => 'lunch', '{reservation}' => $reservation->id, '{customer}' => $reservation->user_id, '{item}' => $reservation->items()->value('id'), '{member}' => $this->admin->id]);
+            $url = strtr($route->uri(), ['{date}' => '2026-12-24', '{date?}' => '2026-12-24', '{meal}' => 'lunch', '{meal?}' => 'lunch', '{reservation}' => $reservation->id, '{credit}' => CreditRequest::firstOrCreate(['user_id' => $reservation->user_id, 'amount_cents' => 100])->id, '{customer}' => $reservation->user_id, '{item}' => $reservation->items()->value('id'), '{member}' => $this->admin->id]);
             $this->call($route->methods()[0], '/'.$url)->assertForbidden();
         }
     }

@@ -1,5 +1,5 @@
 <script setup>
-import { router, usePage } from '@inertiajs/vue3';
+import { Link, router, usePage } from '@inertiajs/vue3';
 import { computed, reactive, ref } from 'vue';
 import ReservationTabs from '../Components/ReservationTabs.vue';
 import AppLayout from '../Layouts/AppLayout.vue';
@@ -176,7 +176,7 @@ const book = () => {
                 </div>
                 <p v-else-if="generalError" role="alert" class="rounded-xl bg-white px-4 py-3 font-semibold text-danger">{{ generalError }}</p>
                 <p v-if="!chosen.length" aria-live="polite">Escolha pelo menos um prato para reservar.</p>
-                <p v-else-if="missing > 0" aria-live="polite">Saldo insuficiente. Faltam {{ brl(missing) }}. Remova algum dia ou fale com a administração para adicionar créditos.</p>
+                <p v-else-if="missing > 0" aria-live="polite">Saldo insuficiente. Faltam {{ brl(missing) }}. Remova algum dia ou <Link href="/creditos" class="font-semibold underline">adicione créditos</Link>.</p>
                 <button v-else type="button" :disabled="sending" class="min-h-[52px] rounded-xl bg-sun text-[17px] font-bold text-ink disabled:opacity-60" @click="book">
                     {{ chosen.length === 1 ? 'Confirmar reserva' : `Confirmar ${chosen.length} reservas` }}
                 </button>

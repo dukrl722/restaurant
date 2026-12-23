@@ -17,12 +17,14 @@ const links = computed(() =>
             { label: 'Reservas', href: '/administracao/reservas' },
             { label: 'Preços e horários', href: '/administracao/precos' },
             { label: 'Clientes', href: '/administracao/clientes' },
+            { label: 'Créditos', href: '/administracao/creditos', count: page.props.auth.user.pendingCredits },
             { label: 'Equipe', href: '/administracao/equipe' },
             { label: 'Relatórios', href: '/administracao/relatorios' },
             { label: 'Minha conta', href: '/minha-conta' },
         ],
         customer: [
             { label: 'Reservar', href: '/reservar' },
+            { label: 'Créditos', href: '/creditos' },
             { label: 'Histórico', href: '/historico' },
             { label: 'Minha conta', href: '/minha-conta' },
         ],
@@ -33,7 +35,7 @@ const links = computed(() =>
 <template>
     <Head :title="title" />
     <header class="border-b border-line bg-white">
-        <div class="mx-auto flex max-w-[1160px] flex-wrap items-center justify-between gap-x-8 gap-y-3 px-6 py-3">
+        <div class="mx-auto flex max-w-[1160px] flex-wrap items-center justify-between gap-x-6 gap-y-3 px-6 py-3">
             <div class="font-display text-xl font-bold">{{ $page.props.appName }}</div>
             <nav aria-label="Principal" class="flex flex-wrap gap-1">
                 <Link
@@ -41,11 +43,11 @@ const links = computed(() =>
                     :key="link.href"
                     :href="link.href"
                     :aria-current="page.url.startsWith(link.href) ? 'page' : undefined"
-                    class="flex min-h-11 items-center rounded-lg px-3.5 font-medium text-ink-soft aria-[current=page]:bg-leaf-soft aria-[current=page]:font-semibold aria-[current=page]:text-leaf-dark"
+                    class="relative flex min-h-11 items-center rounded-lg px-2.5 font-medium text-ink-soft aria-[current=page]:bg-leaf-soft aria-[current=page]:font-semibold aria-[current=page]:text-leaf-dark"
                 >
-                    {{ link.label }}
+                    {{ link.label }}<span v-if="link.count" class="ml-1.5 rounded-full bg-sun px-2 text-sm font-bold text-ink">{{ link.count }}<span class="sr-only"> aguardando</span></span>
                 </Link>
-                <Link href="/sair" method="post" as="button" class="min-h-11 rounded-lg px-3.5 font-medium text-ink-soft">Sair</Link>
+                <Link href="/sair" method="post" as="button" class="min-h-11 rounded-lg px-2.5 font-medium text-ink-soft">Sair</Link>
             </nav>
             <div class="flex items-baseline gap-2 text-ink-soft">
                 <template v-if="page.props.auth.user.role !== 'customer'">{{ page.props.auth.user.name }}</template>
