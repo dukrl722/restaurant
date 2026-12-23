@@ -25,7 +25,7 @@ const form = useForm({ busca: props.search });
         <p v-if="!customers.data.length" class="rounded-xl border border-line bg-white p-6">
             {{ search ? 'Nenhum cliente encontrado para essa busca.' : 'Nenhum cliente cadastrado.' }}
         </p>
-        <div v-else class="overflow-x-auto rounded-xl border border-line bg-white">
+        <div v-else class="relative overflow-x-auto rounded-xl border border-line bg-white">
             <table class="w-full min-w-[620px] text-left">
                 <thead class="border-b border-line text-sm text-ink-soft">
                     <tr>

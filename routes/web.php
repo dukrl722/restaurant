@@ -44,7 +44,9 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::put('/dias/{date}', [MenuController::class, 'setClosed'])->name('days.update');
         });
 
-        Route::get('/reservas', AdminReservationController::class)->name('reservations');
+        Route::get('/reservas', [AdminReservationController::class, 'index'])->name('reservations');
+        Route::post('/reservas/cancelar', [AdminReservationController::class, 'cancelMeal'])->name('reservations.cancel-meal');
+        Route::post('/reservas/{reservation}/cancelar', [AdminReservationController::class, 'cancel'])->name('reservations.cancel');
 
         Route::get('/precos', [MealSettingController::class, 'edit'])->name('settings.edit');
         Route::put('/precos', [MealSettingController::class, 'update'])->name('settings.update');

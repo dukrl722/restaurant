@@ -8,9 +8,11 @@ use App\Models\Dish;
 use App\Models\Reservation;
 use App\Models\TimeSlot;
 use App\Models\User;
+use App\Notifications\ReservationCancelled;
 use App\Services\Wallet;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
@@ -177,5 +179,52 @@ class ReservationTest extends TestCase
 
         $this->assertSame(15000, $this->customer->fresh()->balance_cents);
         $this->assertDatabaseHas('balance_entries', ['type' => 'adjustment', 'amount_cents' => -50, 'created_by' => $admin->id, 'detail' => 'Erro']);
+    }
+
+    public function test_admin_cancels_one_reservation_even_after_the_deadline(): void
+    {
+        Notification::fake();
+        $this->travelTo('2026-12-24 10:30:00');
+        $this->post('/reservas', $this->payload(['total' => 6000]));
+        $url = '/administracao/reservas/'.Reservation::sole()->id.'/cancelar';
+        $this->post($url, ['reason' => 'x'])->assertForbidden();
+
+        $admin = User::factory()->admin()->create();
+        $this->actingAs($admin)->post($url, ['reason' => ''])->assertSessionHasErrors('reason');
+        $this->assertSame(4000, $this->customer->fresh()->balance_cents);
+
+        $this->post($url, ['reason' => 'Falta de energia'])->assertSessionHasNoErrors();
+        $this->post($url, ['reason' => 'De novo'])->assertSessionHas('status', 'Nenhuma reserva para cancelar: já estavam canceladas.');
+
+        $this->assertSame(10000, $this->customer->fresh()->balance_cents);
+        $this->assertDatabaseHas('balance_entries', ['type' => 'refund', 'amount_cents' => 6000, 'created_by' => $admin->id, 'detail' => 'Almoço, qui 24/12 às 12:00. Motivo: Falta de energia']);
+        Notification::assertSentToTimes($this->customer, ReservationCancelled::class, 1);
+        $mail = (new ReservationCancelled('Almoço, qui 24/12 às 12:00', 6000, 'Falta de energia'))->toMail($this->customer)->render();
+        $this->assertStringContainsString('Motivo: Falta de energia', $mail);
+        $this->assertStringContainsString('R$ 60,00', $mail);
+    }
+
+    public function test_admin_cancels_a_whole_meal_and_only_that_meal(): void
+    {
+        Notification::fake();
+        $soup = Dish::create(['date' => '2026-12-24', 'meal' => 'dinner', 'name' => 'Sopa']);
+        $this->post('/reservas', $this->payload());
+        $other = $this->customerWith(10000);
+        $this->actingAs($other)->post('/reservas', $this->payload());
+        $this->post('/reservas', $this->payload(['meal' => 'dinner', 'time' => '19:00', 'total' => 2600, 'items' => [['dish_id' => $soup->id, 'quantity' => 1]]]))->assertSessionHasNoErrors();
+
+        $this->actingAs(User::factory()->admin()->create());
+        $data = ['date' => '2026-12-24', 'meal' => 'lunch', 'reason' => 'Falta de gás'];
+        $this->post('/administracao/reservas/cancelar', ['meal' => 'brunch'] + $data)->assertSessionHasErrors('meal');
+        $this->post('/administracao/reservas/cancelar', $data)->assertSessionHasNoErrors();
+
+        $this->assertSame([10000, 7400], [$this->customer->fresh()->balance_cents, $other->fresh()->balance_cents]);
+        $this->assertSame(['dinner'], Reservation::active()->get()->pluck('meal.value')->all());
+        Notification::assertCount(2);
+        $this->put('/administracao/cardapio/2026-12-24/lunch', ['dishes' => []])->assertSessionHasNoErrors();
+
+        $this->travelTo('2026-12-25 08:00:00');
+        $this->post('/administracao/reservas/cancelar', ['meal' => 'dinner'] + $data)->assertForbidden();
+        $this->post('/administracao/reservas/'.Reservation::active()->sole()->id.'/cancelar', $data)->assertForbidden();
     }
 }

@@ -5,7 +5,7 @@ defineProps({ entries: { type: Array, required: true } });
 </script>
 
 <template>
-    <div class="overflow-x-auto rounded-xl border border-line bg-white">
+    <div class="relative overflow-x-auto rounded-xl border border-line bg-white">
         <table class="w-full min-w-[720px] text-left tabular-nums">
             <thead class="border-b border-line text-sm text-ink-soft">
                 <tr>

@@ -9,6 +9,7 @@ use App\Models\MealSetting;
 use App\Models\Reservation;
 use App\Models\TimeSlot;
 use App\Models\User;
+use App\Notifications\ReservationCancelled;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -102,6 +103,35 @@ class Booking
             $current->update(['cancelled_at' => now()]);
             $this->wallet->post($user, EntryType::Refund, $current->total_cents, 'Reserva cancelada', $current->title(), $current);
         }, attempts: 3);
+    }
+
+    /**
+     * Cancelamento pelo restaurante: não depende do prazo e avisa cada cliente.
+     *
+     * @param  list<int>  $ids
+     * @return int Quantas foram canceladas; as que o cliente já tinha cancelado ficam de fora.
+     */
+    public function cancelByAdmin(array $ids, string $reason, User $admin): int
+    {
+        $cancelled = DB::transaction(function () use ($ids, $reason, $admin) {
+            // Clientes antes das reservas e sempre em ordem de id, para não travar com outras operações.
+            $users = User::whereIn('id', Reservation::whereIn('id', $ids)->pluck('user_id'))->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+            $reservations = Reservation::active()->whereIn('id', $ids)->orderBy('id')->lockForUpdate()->get();
+
+            foreach ($reservations as $reservation) {
+                $reservation->update(['cancelled_at' => now()]);
+                $this->wallet->post($users[$reservation->user_id], EntryType::Refund, $reservation->total_cents, 'Reserva cancelada pelo restaurante', "{$reservation->title()}. Motivo: {$reason}", $reservation, $admin);
+                $reservation->setRelation('user', $users[$reservation->user_id]);
+            }
+
+            return $reservations;
+        }, attempts: 3);
+
+        foreach ($cancelled as $reservation) {
+            $reservation->user->notify(new ReservationCancelled($reservation->title(), $reservation->total_cents, $reason));
+        }
+
+        return $cancelled->count();
     }
 
     public function seatsTaken(string $day, Meal $meal, string $time): int
