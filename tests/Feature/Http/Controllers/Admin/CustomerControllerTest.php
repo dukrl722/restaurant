@@ -2,6 +2,7 @@
 
 declare(strict_types = 1);
 
+use App\Enums\CustomerCategory;
 use App\Enums\Role;
 use App\Models\User;
 use App\Notifications\AccountCreated;
@@ -14,10 +15,10 @@ beforeEach(function (): void {
 
 test('new customer is invited and never gets another role', function (): void {
     Notification::fake();
-    $this->post(route('admin.customers.store'), ['name' => 'Ana', 'email' => 'ana@example.com', 'role' => 'admin'])->assertSessionHasNoErrors();
+    $this->post(route('admin.customers.store'), ['name' => 'Ana', 'email' => 'ana@example.com', 'category' => 'visitor', 'role' => 'admin'])->assertSessionHasNoErrors();
 
     $customer = User::query()->firstWhere('email', 'ana@example.com');
-    expect($customer->role)->toBe(Role::Customer);
+    expect($customer->role)->toBe(Role::Customer)->and($customer->category)->toBe(CustomerCategory::Visitor);
     Notification::assertSentTo($customer, AccountCreated::class);
 });
 
@@ -25,10 +26,16 @@ test('email must be unique except for the same customer', function (): void {
     [$customer, $other] = User::factory(2)->create();
     $url                = route('admin.customers.update', $customer);
 
-    $this->post(route('admin.customers.store'), ['name' => 'X', 'email' => $customer->email])->assertSessionHasErrors('email');
-    $this->put($url, ['name' => 'Novo nome', 'email' => $other->email])->assertSessionHasErrors('email');
-    $this->put($url, ['name' => 'Novo nome', 'email' => $customer->email])->assertSessionHasNoErrors();
-    expect($customer->fresh()->name)->toBe('Novo nome');
+    $this->post(route('admin.customers.store'), ['name' => 'X', 'email' => $customer->email, 'category' => 'student'])->assertSessionHasErrors('email');
+    $this->put($url, ['name' => 'Novo nome', 'email' => $other->email, 'category' => 'student'])->assertSessionHasErrors('email');
+    $this->put($url, ['name' => 'Novo nome', 'email' => $customer->email, 'category' => 'employee'])->assertSessionHasNoErrors();
+    expect($customer->fresh()->only('name', 'category'))->toBe(['name' => 'Novo nome', 'category' => CustomerCategory::Employee]);
+});
+
+test('category must be one of the known ones', function (): void {
+    foreach ([[], ['category' => 'director']] as $category) {
+        $this->post(route('admin.customers.store'), ['name' => 'Ana', 'email' => 'ana@example.com', ...$category])->assertSessionHasErrors('category');
+    }
 });
 
 test('search lists only matching customers', function (): void {

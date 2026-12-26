@@ -1,5 +1,11 @@
 export type Role = 'customer' | 'attendant' | 'admin'
 export type MealKey = 'lunch' | 'dinner'
+export type CategoryKey = 'student' | 'employee' | 'visitor'
+
+export interface Category {
+    value: CategoryKey
+    name: string
+}
 
 export interface AuthUser {
     name: string

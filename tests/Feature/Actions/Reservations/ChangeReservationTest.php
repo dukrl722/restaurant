@@ -48,10 +48,10 @@ test('dish, time and notes change without touching the balance', function (): vo
 });
 
 test('only added meals pay the new price, and they leave first', function (): void {
-    MealSetting::query()->where('meal', 'lunch')->update(['price_cents' => 2500]);
+    MealSetting::query()->where('meal', 'lunch')->update(['prices_cents->student' => 2500]);
     ($this->change)(1, 1, 4400)->assertSessionHasErrors('reservation');
     ($this->change)(1, 1, 4700)->assertSessionHasNoErrors();
-    MealSetting::query()->where('meal', 'lunch')->update(['price_cents' => 3000]);
+    MealSetting::query()->where('meal', 'lunch')->update(['prices_cents->student' => 3000]);
     ($this->change)(2, 1, 7700)->assertSessionHasNoErrors();
     expect($this->reservation->fresh()->mealPrices())->toBe([2200, 2500, 3000])->and($this->customer->fresh()->balance_cents)->toBe(2300);
 
@@ -79,7 +79,7 @@ test('invalid changes keep the original', function (): void {
     ($this->assertRejected)(($this->change)(0, 0, 0), 'items');
     ($this->assertRejected)(($this->change)(3, 2, 11000));
     ($this->assertRejected)(($this->change)(1, 0, 2200, ['items' => [['dish_id' => $other->id, 'quantity' => 1]]]));
-    MealSetting::query()->where('meal', 'lunch')->update(['price_cents' => 9000]);
+    MealSetting::query()->where('meal', 'lunch')->update(['prices_cents->student' => 9000]);
     ($this->assertRejected)(($this->change)(2, 0, 11200), 'balance');
     DB::table('closed_days')->insert(['date' => '2026-12-24']);
     ($this->assertRejected)(($this->change)(0, 1, 2200));

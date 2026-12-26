@@ -4,6 +4,7 @@ declare(strict_types = 1);
 
 use App\Models\BalanceEntry;
 use App\Models\Dish;
+use App\Models\MealSetting;
 use App\Models\Reservation;
 use App\Models\TimeSlot;
 use App\Models\User;
@@ -51,6 +52,21 @@ test('late reservation costs more', function (): void {
     ($this->reserve)(['total' => 6000])->assertSessionHasNoErrors();
 
     expect(Reservation::query()->sole()->late_fee_cents)->toBe(800)->and($this->customer->fresh()->balance_cents)->toBe(4000);
+});
+
+test('each category sees and pays its own price', function (): void {
+    MealSetting::query()->where('meal', 'lunch')->firstOrFail()->update(['prices_cents' => ['student' => 500, 'employee' => 1200, 'visitor' => 2200]]);
+
+    foreach (['student' => 500, 'employee' => 1200, 'visitor' => 2200] as $category => $price) {
+        $customer = User::factory()->withBalance(10000)->create(['category' => $category]);
+        $this->flushSession()->actingAs($customer);
+
+        $this->get(route('reservations.index', ['date' => '2026-12-24']))->assertInertia(fn(Assert $page) => $page->where('meals.0.price', $price));
+        $this->get(route('reservations.week.create'))->assertInertia(fn(Assert $page) => $page->where('days.0.meals.0.price', $price));
+        ($this->reserve)(['total' => $price * 2 + 1])->assertSessionHasErrors('reservation');
+        ($this->reserve)(['total' => $price * 2])->assertSessionHasNoErrors();
+        expect($customer->fresh()->balance_cents)->toBe(10000 - $price * 2);
+    }
 });
 
 test('invalid reservations change nothing', function (): void {

@@ -14,11 +14,11 @@ class MealSettingFactory extends Factory
     /** @return array<string, mixed> */
     public function definition(): array
     {
-        return ['meal' => Meal::Lunch, 'price_cents' => 2200, 'deadline' => '10:00', 'late_fee_cents' => 800];
+        return ['meal' => Meal::Lunch, 'prices_cents' => ['student' => 2200, 'employee' => 2200, 'visitor' => 2200], 'deadline' => '10:00', 'late_fee_cents' => 800];
     }
 
     public function dinner(): static
     {
-        return $this->state(['meal' => Meal::Dinner, 'price_cents' => 2600, 'deadline' => '16:00']);
+        return $this->state(['meal' => Meal::Dinner, 'prices_cents' => ['student' => 2600, 'employee' => 2600, 'visitor' => 2600], 'deadline' => '16:00']);
     }
 }

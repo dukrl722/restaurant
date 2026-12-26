@@ -5,6 +5,7 @@ declare(strict_types = 1);
 namespace App\Http\Controllers\Admin;
 
 use App\Actions\Team\SendInvitation;
+use App\Enums\CustomerCategory;
 use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreCustomerRequest;
@@ -30,13 +31,13 @@ class CustomerController extends Controller
                 ->when($search !== '', fn($query) => $query->whereAny(['name', 'email'], 'like', '%' . addcslashes($search, '%_\\') . '%'))
                 ->orderBy('name')->orderBy('id')
                 ->paginate(20)->withQueryString()
-                ->through(fn(User $user): array => $user->only('id', 'name', 'email', 'active', 'balance_cents')),
+                ->through(fn(User $user): array => [...$user->only('id', 'name', 'email', 'active', 'balance_cents'), 'category' => $user->category->label()]),
         ]);
     }
 
     public function create(): Response
     {
-        return Inertia::render('Admin/CustomerForm', ['customer' => null]);
+        return Inertia::render('Admin/CustomerForm', ['customer' => null, 'categories' => CustomerCategory::options()]);
     }
 
     public function store(StoreCustomerRequest $request, SendInvitation $sendInvitation): RedirectResponse
@@ -50,8 +51,9 @@ class CustomerController extends Controller
     public function edit(User $customer): Response
     {
         return Inertia::render('Admin/CustomerForm', [
-            'customer' => [...$customer->only('id', 'name', 'email', 'active'), 'balance' => $customer->balance_cents],
-            'entries'  => $customer->balanceEntries()->latest('id')->limit(10)->get()->map(fn(BalanceEntry $entry): array => $entry->toRow()),
+            'customer'   => [...$customer->only('id', 'name', 'email', 'active', 'category'), 'balance' => $customer->balance_cents],
+            'categories' => CustomerCategory::options(),
+            'entries'    => $customer->balanceEntries()->latest('id')->limit(10)->get()->map(fn(BalanceEntry $entry): array => $entry->toRow()),
         ]);
     }
 

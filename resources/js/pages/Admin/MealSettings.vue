@@ -6,10 +6,10 @@ import SecondaryButton from '../../Components/SecondaryButton.vue'
 import TextField from '../../Components/TextField.vue'
 import AppLayout from '../../Layouts/AppLayout.vue'
 import { t, tc } from '../../lib/i18n'
-import type { MealKey } from '../../types'
+import type { Category, CategoryKey, MealKey } from '../../types'
 
 interface MealPrices {
-    price: string
+    prices: Record<CategoryKey, string>
     deadline: string
     late_fee: string
 }
@@ -19,6 +19,7 @@ interface MealForm extends MealPrices {
 }
 
 const props = defineProps<{
+    categories: Category[]
     meals: (MealPrices & { key: MealKey; name: string; slots: { time: string; seats: number }[] })[]
     alerts: { low_balance: string; reminder_hours: number }
 }>()
@@ -26,9 +27,14 @@ const props = defineProps<{
 let nextKey = 0
 const slotRow = (time = '', seats = '') => ({ key: nextKey++, time, seats })
 const mealForms = Object.fromEntries(
-    props.meals.map(({ key, price, deadline, late_fee, slots }) => [
+    props.meals.map(({ key, prices, deadline, late_fee, slots }) => [
         key,
-        { price, deadline, late_fee, slots: slots.map((slot) => slotRow(slot.time, String(slot.seats))) },
+        {
+            prices: { ...prices },
+            deadline,
+            late_fee,
+            slots: slots.map((slot) => slotRow(slot.time, String(slot.seats))),
+        },
     ]),
 ) as Record<MealKey, MealForm>
 
@@ -49,20 +55,17 @@ const save = () =>
 const currency = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
 const toNumber = (text: string) => (/^\d+([.,]\d{1,2})?$/.test(text) ? Number(text.replace(',', '.')) : null)
 
-function summary({ price, deadline, late_fee }: MealPrices) {
-    const base = toNumber(price)
+function summary({ prices, deadline, late_fee }: MealPrices) {
     const fee = toNumber(late_fee)
-    if (!base || fee === null || !deadline) {
+    if (fee === null || !deadline || Object.values(prices).some((price) => !toNumber(price))) {
         return t('Fill in the deadline and amounts like 8,00. Use 0 for no late fee.')
     }
-    if (fee === 0) {
-        return t('The customer pays :price at any time.', { price: currency.format(base) })
-    }
-    return t('The customer pays :price until :deadline and :late after that.', {
-        price: currency.format(base),
-        deadline,
-        late: currency.format(base + fee),
-    })
+    return fee === 0
+        ? t('Each category pays its price at any time.')
+        : t('Each category pays its price until :deadline and :fee more after that.', {
+              deadline,
+              fee: currency.format(fee),
+          })
 }
 </script>
 
@@ -76,15 +79,20 @@ function summary({ price, deadline, late_fee }: MealPrices) {
                 class="flex flex-col gap-4 rounded-xl border border-line bg-surface p-6"
             >
                 <h2 class="text-[22px] font-bold">{{ meal.name }}</h2>
-                <div class="flex flex-wrap gap-4">
+                <fieldset class="flex flex-wrap gap-4">
+                    <legend class="float-left mb-3 w-full text-lg font-bold">{{ t('Price per meal (R$)') }}</legend>
                     <TextField
-                        v-model="form.meals[meal.key].price"
-                        :label="t('Price per meal (R$)')"
+                        v-for="category in categories"
+                        :key="category.value"
+                        v-model="form.meals[meal.key].prices[category.value]"
+                        :label="category.name"
                         inputmode="decimal"
                         required
-                        class-name="flex-[1_1_200px]"
-                        :error="errorOf(`meals.${meal.key}.price`)"
+                        class-name="flex-[1_1_160px]"
+                        :error="errorOf(`meals.${meal.key}.prices.${category.value}`)"
                     />
+                </fieldset>
+                <div class="flex flex-wrap gap-4">
                     <TextField
                         v-model="form.meals[meal.key].deadline"
                         :label="t('Reserve until')"

@@ -44,7 +44,7 @@ class ChangeReservation
             $dishes = $this->resolveOrderedDishes->handle($day, $current->meal, $quantities);
             $this->ensureSeats($current, $slot, $time, $quantity);
 
-            $prices = array_pad(array_slice($current->mealPrices(), 0, $quantity), $quantity, $setting->price_cents);
+            $prices = array_pad(array_slice($current->mealPrices(), 0, $quantity), $quantity, $setting->priceFor($user->category));
             $total  = array_sum($prices);
 
             if ($total !== $expectedTotal) {

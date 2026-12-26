@@ -34,7 +34,7 @@ class WeekReservationController extends Controller
             'days' => $days->map(fn(Dish $dish): array => [
                 'date'  => $dish->date->toDateString(),
                 'label' => DateLabel::format($dish->date, 'short'),
-                'meals' => $listMealAvailability->handle($dish->date, $upcoming),
+                'meals' => $listMealAvailability->handle($dish->date, $upcoming, $user->category),
             ]),
         ]);
     }

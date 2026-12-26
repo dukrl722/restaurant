@@ -5,6 +5,7 @@ declare(strict_types = 1);
 namespace App\Http\Controllers\Admin;
 
 use App\Actions\Settings\UpdateMealSettings;
+use App\Enums\CustomerCategory;
 use App\Enums\Meal;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\UpdateMealSettingsRequest;
@@ -24,11 +25,12 @@ class MealSettingController extends Controller
         $settings = MealSetting::byMeal();
 
         return Inertia::render('Admin/MealSettings', [
-            'alerts' => ['low_balance' => Money::toReais($alerts->low_balance_cents), 'reminder_hours' => $alerts->reminder_hours],
-            'meals'  => array_map(fn(Meal $meal): array => [
+            'categories' => CustomerCategory::options(),
+            'alerts'     => ['low_balance' => Money::toReais($alerts->low_balance_cents), 'reminder_hours' => $alerts->reminder_hours],
+            'meals'      => array_map(fn(Meal $meal): array => [
                 'key'      => $meal->value,
                 'name'     => $meal->label(),
-                'price'    => Money::toReais($settings[$meal->value]->price_cents),
+                'prices'   => array_map(Money::toReais(...), $settings[$meal->value]->prices_cents),
                 'deadline' => $settings[$meal->value]->deadline,
                 'late_fee' => Money::toReais($settings[$meal->value]->late_fee_cents),
                 'slots'    => TimeSlot::query()->where('meal', $meal)->orderBy('time')->get(['time', 'seats']),

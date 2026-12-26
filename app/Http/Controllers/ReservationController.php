@@ -49,7 +49,7 @@ class ReservationController extends Controller
             'maxMeals' => Reservation::MAX_MEALS,
             'date'     => $selected,
             'days'     => $days->map(fn(string $day): array => $this->dayRow(CarbonImmutable::parse($day), $closed->contains($day))),
-            'meals'    => $selected ? $listMealAvailability->handle(CarbonImmutable::parse($selected), $upcoming) : [],
+            'meals'    => $selected ? $listMealAvailability->handle(CarbonImmutable::parse($selected), $upcoming, $user->category) : [],
             'upcoming' => $upcoming->map(fn(Reservation $r): array => [
                 'id'        => $r->id,
                 'title'     => $r->title(),
@@ -83,7 +83,7 @@ class ReservationController extends Controller
                 'prices' => $reservation->mealPrices(),
                 'items'  => $reservation->items->map(fn(ReservationItem $item): array => $item->only('dish_id', 'dish_name', 'quantity')),
             ],
-            'meal' => collect($listMealAvailability->handle($reservation->date, collect()))->firstWhere('key', $reservation->meal->value),
+            'meal' => collect($listMealAvailability->handle($reservation->date, collect(), $reservation->user->category))->firstWhere('key', $reservation->meal->value),
         ]);
     }
 

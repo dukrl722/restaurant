@@ -10,7 +10,14 @@ import { brl } from '../../lib/money'
 import type { Paginated } from '../../types'
 
 const props = defineProps<{
-    customers: Paginated<{ id: number; name: string; email: string; active: boolean; balance_cents: number }>
+    customers: Paginated<{
+        id: number
+        name: string
+        email: string
+        active: boolean
+        category: string
+        balance_cents: number
+    }>
     search: string
 }>()
 
@@ -41,11 +48,12 @@ const form = useForm({ search: props.search })
             {{ search ? t('No customers found for this search.') : t('No customers added.') }}
         </p>
         <div v-else class="relative overflow-x-auto rounded-xl border border-line bg-surface">
-            <table class="w-full min-w-[740px] text-left">
+            <table class="w-full min-w-[860px] text-left">
                 <thead class="border-b border-line text-sm text-ink-soft">
                     <tr>
                         <th scope="col" class="px-5 py-3 font-semibold">{{ t('Name') }}</th>
                         <th scope="col" class="px-5 py-3 font-semibold">{{ t('Email') }}</th>
+                        <th scope="col" class="px-5 py-3 font-semibold">{{ t('Category') }}</th>
                         <th scope="col" class="px-5 py-3 font-semibold">{{ t('Access') }}</th>
                         <th scope="col" class="px-5 py-3 text-right font-semibold">{{ t('Balance') }}</th>
                         <th scope="col" class="px-5 py-3"><span class="sr-only">{{ t('Actions') }}</span></th>
@@ -59,6 +67,7 @@ const form = useForm({ search: props.search })
                     >
                         <th scope="row" class="px-5 py-2 font-semibold">{{ customer.name }}</th>
                         <td class="px-5 py-2">{{ customer.email }}</td>
+                        <td class="px-5 py-2">{{ customer.category }}</td>
                         <td class="px-5 py-2" :class="{ 'font-semibold text-danger': !customer.active }">
                             {{ customer.active ? t('Active') : t('Deactivated') }}
                         </td>

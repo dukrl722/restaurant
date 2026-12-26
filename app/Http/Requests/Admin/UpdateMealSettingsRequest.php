@@ -4,6 +4,7 @@ declare(strict_types = 1);
 
 namespace App\Http\Requests\Admin;
 
+use App\Enums\CustomerCategory;
 use App\Enums\Meal;
 use App\Support\Money;
 use Illuminate\Foundation\Http\FormRequest;
@@ -19,7 +20,10 @@ class UpdateMealSettingsRequest extends FormRequest
         ];
 
         foreach (Meal::cases() as $meal) {
-            $rules["meals.{$meal->value}.price"]         = ['required', 'string', 'regex:' . Money::PATTERN, 'not_regex:/^0+([.,]0+)?$/'];
+            foreach (CustomerCategory::cases() as $category) {
+                $rules["meals.{$meal->value}.prices.{$category->value}"] = ['required', 'string', 'regex:' . Money::PATTERN, 'not_regex:/^0+([.,]0+)?$/'];
+            }
+
             $rules["meals.{$meal->value}.deadline"]      = ['required', 'date_format:H:i'];
             $rules["meals.{$meal->value}.late_fee"]      = ['required', 'string', 'regex:' . Money::PATTERN];
             $rules["meals.{$meal->value}.slots"]         = ['required', 'array', 'list', 'max:20'];
@@ -34,12 +38,12 @@ class UpdateMealSettingsRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'alerts.low_balance.regex' => __('Enter an amount like 30,00, or 0 to turn the alert off.'),
-            'alerts.reminder_hours.*'  => __('Choose from 1 to 6 hours.'),
-            'meals.*.price.regex'      => __('Enter an amount like 22,00.'),
-            'meals.*.price.not_regex'  => __('The price must be greater than zero.'),
-            'meals.*.slots.required'   => __('Add at least one time.'),
-            'meals.*.late_fee.regex'   => __('Enter an amount like 8,00, or 0 for no charge.'),
+            'alerts.low_balance.regex'   => __('Enter an amount like 30,00, or 0 to turn the alert off.'),
+            'alerts.reminder_hours.*'    => __('Choose from 1 to 6 hours.'),
+            'meals.*.prices.*.regex'     => __('Enter an amount like 22,00.'),
+            'meals.*.prices.*.not_regex' => __('The price must be greater than zero.'),
+            'meals.*.slots.required'     => __('Add at least one time.'),
+            'meals.*.late_fee.regex'     => __('Enter an amount like 8,00, or 0 for no charge.'),
         ];
     }
 }

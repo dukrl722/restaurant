@@ -4,6 +4,7 @@ declare(strict_types = 1);
 
 namespace App\Actions\Reservations;
 
+use App\Enums\CustomerCategory;
 use App\Enums\Meal;
 use App\Models\Dish;
 use App\Models\MealSetting;
@@ -18,7 +19,7 @@ class ListMealAvailability
      * @param  Collection<int, Reservation>  $upcoming
      * @return list<array{key: string, name: string, deadline: string, late: bool, lateFee: int, price: int, reserved: bool, dishes: list<array{id: int, name: string, description: string|null}>, slots: list<array{time: string, left: int}>}>
      */
-    public function handle(CarbonImmutable $day, Collection $upcoming): array
+    public function handle(CarbonImmutable $day, Collection $upcoming, CustomerCategory $category): array
     {
         $date         = $day->toDateString();
         $settings     = MealSetting::byMeal();
@@ -26,7 +27,7 @@ class ListMealAvailability
         $slots        = TimeSlot::query()->orderBy('time')->get();
         $reservations = Reservation::query()->active()->where('date', $date)->get(['id', 'meal', 'time', 'quantity']);
 
-        return array_map(function (Meal $meal) use ($day, $date, $settings, $dishes, $slots, $reservations, $upcoming): array {
+        return array_map(function (Meal $meal) use ($day, $date, $settings, $dishes, $slots, $reservations, $upcoming, $category): array {
             $setting = $settings[$meal->value];
             $late    = $setting->isLateFor($day);
 
@@ -36,7 +37,7 @@ class ListMealAvailability
                 'deadline' => $setting->deadline,
                 'late'     => $late,
                 'lateFee'  => $setting->late_fee_cents,
-                'price'    => $setting->price_cents + ($late ? $setting->late_fee_cents : 0),
+                'price'    => $setting->priceFor($category) + ($late ? $setting->late_fee_cents : 0),
                 'reserved' => $upcoming->contains(fn(Reservation $r): bool => $r->meal === $meal && $r->date->toDateString() === $date),
                 'dishes'   => array_values($dishes->where('meal', $meal)->map(fn(Dish $dish): array => ['id' => $dish->id, 'name' => $dish->name, 'description' => $dish->description])->all()),
                 'slots'    => array_values($slots->where('meal', $meal)

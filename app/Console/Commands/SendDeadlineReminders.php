@@ -5,6 +5,7 @@ declare(strict_types = 1);
 namespace App\Console\Commands;
 
 use App\Actions\Reservations\ListMealAvailability;
+use App\Enums\CustomerCategory;
 use App\Enums\Meal;
 use App\Enums\Role;
 use App\Models\AlertSetting;
@@ -33,7 +34,7 @@ class SendDeadlineReminders extends Command
 
         $hours = AlertSetting::current()->reminder_hours;
 
-        foreach ($listMealAvailability->handle($today, collect()) as $meal) {
+        foreach ($listMealAvailability->handle($today, collect(), CustomerCategory::Student) as $meal) {
             $deadline = $today->setTimeFromTimeString($meal['deadline']);
             $open     = $now->isBefore($deadline) && !$now->isBefore($deadline->subHours($hours));
 

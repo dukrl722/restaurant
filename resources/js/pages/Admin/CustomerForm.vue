@@ -9,16 +9,28 @@ import TextField from '../../Components/TextField.vue'
 import AppLayout from '../../Layouts/AppLayout.vue'
 import { t } from '../../lib/i18n'
 import { brl } from '../../lib/money'
-import type { BalanceEntry } from '../../types'
+import type { BalanceEntry, Category, CategoryKey } from '../../types'
 
 const props = defineProps<{
-    customer: { id: number; name: string; email: string; active: boolean; balance: number } | null
+    customer: {
+        id: number
+        name: string
+        email: string
+        active: boolean
+        category: CategoryKey
+        balance: number
+    } | null
+    categories: Category[]
     entries?: BalanceEntry[]
 }>()
 
 const base = '/admin/customers'
 const customerUrl = `${base}/${props.customer?.id}`
-const form = useForm({ name: props.customer?.name ?? '', email: props.customer?.email ?? '' })
+const form = useForm({
+    name: props.customer?.name ?? '',
+    email: props.customer?.email ?? '',
+    category: props.customer?.category ?? '',
+})
 const save = () => (props.customer ? form.put(customerUrl) : form.post(base))
 
 const balance = useForm({ operation: 'add', amount: '', reason: '' })
@@ -50,6 +62,23 @@ const saveBalance = () =>
                 autocomplete="off"
                 :error="form.errors.email"
             />
+            <div class="flex flex-col gap-2">
+                <label for="category" class="font-semibold">{{ t('Category') }}</label>
+                <select
+                    id="category"
+                    v-model="form.category"
+                    required
+                    aria-describedby="category-help"
+                    class="min-h-[52px] rounded-xl border border-line-strong bg-surface px-3 text-[17px]"
+                >
+                    <option value="" disabled>{{ t('Choose') }}</option>
+                    <option v-for="item in categories" :key="item.value" :value="item.value">{{ item.name }}</option>
+                </select>
+                <p id="category-help" class="text-[15px] text-ink-soft">
+                    {{ t('It sets the price of new reservations. Existing ones keep their price.') }}
+                </p>
+                <p v-if="form.errors.category" role="alert" class="text-danger">{{ form.errors.category }}</p>
+            </div>
             <p v-if="!customer" class="text-ink-soft">
                 {{ t('The customer gets an email to choose their own password. The link is valid for 7 days.') }}
             </p>

@@ -41,6 +41,7 @@ class DeadlineReminder extends Notification implements ShouldQueue
     public function toMail(User $user): MailMessage
     {
         $setting = $this->setting();
+        $price   = $setting->priceFor($user->category);
         $lunch   = $this->meal === Meal::Lunch;
         $time    = ['time' => $setting->deadline];
         $late    = $setting->late_fee_cents > 0
@@ -52,8 +53,8 @@ class DeadlineReminder extends Notification implements ShouldQueue
             ->line($lunch ? __('You have not reserved today\'s lunch yet. The deadline is :time.', $time) : __('You have not reserved today\'s dinner yet. The deadline is :time.', $time))
             ->line($late);
 
-        if ($user->balance_cents < $setting->price_cents) {
-            $mail->line(__('Attention: your balance is R$ :balance, and the meal costs R$ :price. Contact the administration to add credits before reserving.', ['balance' => Money::toReais($user->balance_cents), 'price' => Money::toReais($setting->price_cents)]));
+        if ($user->balance_cents < $price) {
+            $mail->line(__('Attention: your balance is R$ :balance, and the meal costs R$ :price. Contact the administration to add credits before reserving.', ['balance' => Money::toReais($user->balance_cents), 'price' => Money::toReais($price)]));
         }
 
         return $mail

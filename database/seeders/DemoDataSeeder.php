@@ -12,6 +12,7 @@ use App\Actions\Reservations\CancelReservationsByRestaurant;
 use App\Actions\Reservations\RateReservationItem;
 use App\Actions\Reservations\ReserveMeal;
 use App\Actions\Reservations\ServeReservation;
+use App\Enums\CustomerCategory;
 use App\Enums\EntryType;
 use App\Enums\Meal;
 use App\Enums\Role;
@@ -32,6 +33,11 @@ class DemoDataSeeder extends Seeder
     private const array CUSTOMERS = [
         'Ana Souza', 'Bruno Lima', 'Carla Mendes', 'Diego Rocha', 'Elisa Martins',
         'Fábio Nunes', 'Gabriela Alves', 'Henrique Dias', 'Isabela Castro', 'João Pereira',
+    ];
+
+    private const array CATEGORIES = [
+        CustomerCategory::Student, CustomerCategory::Student, CustomerCategory::Employee, CustomerCategory::Student, CustomerCategory::Visitor,
+        CustomerCategory::Student, CustomerCategory::Student, CustomerCategory::Employee, CustomerCategory::Student, CustomerCategory::Visitor,
     ];
 
     private const array NOTES = ['Alergia a amendoim', 'Sem cebola, por favor', 'Intolerância a lactose', 'Pouco sal'];
@@ -119,11 +125,11 @@ class DemoDataSeeder extends Seeder
     /** @return list<User> */
     private function createCustomers(): array
     {
-        return array_map(function (string $name): User {
+        return array_map(function (string $name, CustomerCategory $category): User {
             $email = str($name)->ascii()->lower()->replace(' ', '.')->append('@example.com')->toString();
 
-            return User::factory()->create(['name' => $name, 'email' => $email, 'locale' => 'pt_BR']);
-        }, self::CUSTOMERS);
+            return User::factory()->create(['name' => $name, 'email' => $email, 'locale' => 'pt_BR', 'category' => $category]);
+        }, self::CUSTOMERS, self::CATEGORIES);
     }
 
     /** @param  list<User>  $customers */
@@ -238,7 +244,7 @@ class DemoDataSeeder extends Seeder
     {
         $setting = MealSetting::query()->where('meal', $meal)->firstOrFail();
         $dishes  = Dish::query()->where('date', $day->toDateString())->where('meal', $meal)->orderBy('position')->pluck('id');
-        $price   = $setting->price_cents + ($setting->isLateFor($day) ? $setting->late_fee_cents : 0);
+        $price   = $setting->priceFor($customer->category) + ($setting->isLateFor($day) ? $setting->late_fee_cents : 0);
         $notes   = $seed % 9 === 0 ? self::NOTES[$seed % count(self::NOTES)] : null;
 
         return $this->reserveMeal->handle($customer, $day, $meal, self::TIMES[$meal->value][$seed % 4], [$dishes[$seed % $dishes->count()] => $quantity], $notes, $price * $quantity);

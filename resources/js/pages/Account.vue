@@ -11,6 +11,7 @@ import { brl } from '../lib/money'
 const props = defineProps<{
     name: string
     email: string
+    category: string | null
     alerts: {
         low_balance_alert: boolean
         deadline_reminder: boolean
@@ -37,8 +38,9 @@ const saveAlerts = () => alertsForm.put('/account/alerts', { preserveScroll: tru
             <section class="flex flex-col gap-1 rounded-xl border border-line bg-surface p-6">
                 <h2 class="text-lg font-bold">{{ name }}</h2>
                 <p class="break-words text-ink-soft">{{ email }}</p>
+                <p v-if="category">{{ t('Category: :category', { category }) }}</p>
                 <p v-if="!isAdmin" class="mt-2 text-[15px] text-ink-soft">
-                    {{ t('To correct your name or email, contact the administration.') }}
+                    {{ t('To correct your details, contact the administration.') }}
                 </p>
             </section>
             <form

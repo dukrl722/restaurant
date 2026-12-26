@@ -4,6 +4,7 @@ declare(strict_types = 1);
 
 namespace App\Models;
 
+use App\Enums\CustomerCategory;
 use App\Enums\Role;
 use App\Notifications\ResetPassword;
 use Database\Factories\UserFactory;
@@ -25,6 +26,7 @@ use SensitiveParameter;
  * @property Carbon|null $email_verified_at
  * @property string $password
  * @property Role $role
+ * @property CustomerCategory $category
  * @property bool $active
  * @property int $balance_cents
  * @property string|null $remember_token
@@ -37,7 +39,7 @@ use SensitiveParameter;
  * @property-read Collection<int, Reservation> $reservations
  * @property-read Collection<int, BalanceEntry> $balanceEntries
  */
-#[Fillable(['name', 'email', 'password'])]
+#[Fillable(['name', 'email', 'password', 'category'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements HasLocalePreference
 {
@@ -46,7 +48,7 @@ class User extends Authenticatable implements HasLocalePreference
     use Notifiable;
 
     #[\Override]
-    protected $attributes = ['role' => 'customer', 'active' => true, 'balance_cents' => 0, 'low_balance_alert' => true, 'deadline_reminder' => false];
+    protected $attributes = ['role' => 'customer', 'category' => 'student', 'active' => true, 'balance_cents' => 0, 'low_balance_alert' => true, 'deadline_reminder' => false];
 
     /** @return array<string, string> */
     protected function casts(): array
@@ -55,6 +57,7 @@ class User extends Authenticatable implements HasLocalePreference
             'email_verified_at'       => 'datetime',
             'password'                => 'hashed',
             'role'                    => Role::class,
+            'category'                => CustomerCategory::class,
             'active'                  => 'boolean',
             'balance_cents'           => 'integer',
             'low_balance_alert'       => 'boolean',

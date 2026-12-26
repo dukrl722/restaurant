@@ -39,7 +39,7 @@ class ReserveMeals
             $settings = MealSetting::query()->orderBy('id')->sharedLock()->get()->keyBy(fn(MealSetting $setting): string => $setting->meal->value);
             $slots    = $this->lockSlots($orders);
 
-            $plans = $this->planAll($user, $orders, $settings->all(), $slots);
+            $plans = $this->planAll($locked, $orders, $settings->all(), $slots);
             $total = array_sum(array_map(fn(array $plan): int => $plan['data']['total_cents'], $plans));
 
             if ($total !== $expectedTotal) {
@@ -145,6 +145,7 @@ class ReserveMeals
             $this->fail(__('There are not enough seats at this time.'));
         }
 
+        $price   = $setting->priceFor($user->category);
         $lateFee = $setting->isLateFor($date) ? $setting->late_fee_cents : 0;
 
         return [
@@ -153,9 +154,9 @@ class ReserveMeals
                 'meal'             => $meal,
                 'time'             => $time,
                 'quantity'         => $quantity,
-                'unit_price_cents' => $setting->price_cents,
+                'unit_price_cents' => $price,
                 'late_fee_cents'   => $lateFee,
-                'total_cents'      => ($setting->price_cents + $lateFee) * $quantity,
+                'total_cents'      => ($price + $lateFee) * $quantity,
             ],
             'items' => $dishes,
         ];
