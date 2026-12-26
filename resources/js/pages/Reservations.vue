@@ -16,6 +16,7 @@ interface Upcoming {
     id: number
     title: string
     detail: string
+    total: number
     canCancel: boolean
 }
 
@@ -116,13 +117,19 @@ const book = () => {
         { ...options, onError: () => confirmation.value?.close() },
     )
 }
-const cancel = (item: Upcoming) => {
-    if (
-        globalThis.confirm(
-            t('Cancel the reservation for :title? The amount goes back to your balance.', { title: item.title }),
+const cancellation = ref<InstanceType<typeof ReservationConfirmation> | null>(null)
+const target = ref<Upcoming | null>(null)
+const askCancellation = (item: Upcoming) => {
+    target.value = item
+    cancellation.value?.open()
+}
+const cancel = () => {
+    if (target.value) {
+        router.post(
+            `/reservas/${target.value.id}/cancelamento`,
+            {},
+            { ...options, onError: () => cancellation.value?.close() },
         )
-    ) {
-        router.post(`/reservas/${item.id}/cancelamento`, {}, options)
     }
 }
 
@@ -311,7 +318,7 @@ const action =
                                 :disabled="sending"
                                 :aria-label="t('Cancel :name', { name: item.title })"
                                 :class="action"
-                                @click="cancel(item)"
+                                @click="askCancellation(item)"
                             >
                                 {{ t('Cancel') }}
                             </button>
@@ -349,6 +356,23 @@ const action =
                 <p v-if="notes.trim()" class="break-words text-ink-soft">
                     {{ t('Notes: :notes', { notes: notes.trim() }) }}
                 </p>
+            </div>
+        </ReservationConfirmation>
+
+        <ReservationConfirmation
+            ref="cancellation"
+            :title="t('Cancel this reservation?')"
+            :confirm-label="t('Yes, cancel')"
+            :amount-label="t('Goes back to your balance')"
+            :amount="target?.total ?? 0"
+            :balance-label="t('Balance after cancelling')"
+            :balance-after="balance + (target?.total ?? 0)"
+            :sending="sending"
+            @confirm="cancel"
+        >
+            <div>
+                <p class="font-semibold">{{ target?.title }}</p>
+                <p>{{ target?.detail }}</p>
             </div>
         </ReservationConfirmation>
     </AppLayout>

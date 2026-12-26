@@ -54,6 +54,7 @@ class ReservationController extends Controller
                 'id'        => $r->id,
                 'title'     => $r->title(),
                 'detail'    => $r->wasLate() ? __(':dishes (late reservation)', ['dishes' => $r->summary()]) : $r->summary(),
+                'total'     => $r->total_cents,
                 'canCancel' => $r->isOpenForCustomer($settings[$r->meal->value]),
             ]),
         ]);
