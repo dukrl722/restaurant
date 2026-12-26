@@ -3,6 +3,7 @@ import { Link, useForm, usePage } from '@inertiajs/vue3'
 import { computed, reactive, ref } from 'vue'
 
 import DishPicker from '../Components/DishPicker.vue'
+import ReservationConfirmation from '../Components/ReservationConfirmation.vue'
 import TimePicker from '../Components/TimePicker.vue'
 import AppLayout from '../Layouts/AppLayout.vue'
 import { useUser } from '../lib/auth'
@@ -94,6 +95,7 @@ const blocker = computed(() => {
 })
 
 const form = useForm({})
+const confirmation = ref<InstanceType<typeof ReservationConfirmation> | null>(null)
 const save = () =>
     form
         .transform(() => ({
@@ -102,7 +104,11 @@ const save = () =>
             total: total.value,
             items: picked.value.map((dish) => ({ dish_id: dish.id, quantity: dish.quantity })),
         }))
-        .put(`/reservas/${props.reservation.id}`, { preserveScroll: true, preserveState: 'errors' })
+        .put(`/reservas/${props.reservation.id}`, {
+            preserveScroll: true,
+            preserveState: 'errors',
+            onError: () => confirmation.value?.close(),
+        })
 </script>
 
 <template>
@@ -182,7 +188,7 @@ const save = () =>
                     type="button"
                     :disabled="form.processing"
                     class="min-h-[52px] rounded-xl bg-sun text-[17px] font-bold text-on-sun disabled:opacity-60"
-                    @click="save"
+                    @click="confirmation?.open()"
                 >
                     {{ t('Confirm change') }}
                 </button>
@@ -191,5 +197,26 @@ const save = () =>
                 }}</Link>
             </section>
         </div>
+
+        <ReservationConfirmation
+            ref="confirmation"
+            :title="t('Change this reservation?')"
+            :confirm-label="t('Yes, change')"
+            :amount-label="difference < 0 ? t('Goes back to your balance') : t('Charged to your balance now')"
+            :amount="Math.abs(difference)"
+            :balance-label="t('Balance after the change')"
+            :balance-after="balance - difference"
+            :sending="form.processing"
+            @confirm="save"
+        >
+            <div>
+                <p class="font-semibold">{{ reservation.title }}</p>
+                <p v-if="slot.time !== reservation.time">{{ t('New time: :time', { time: slot.time }) }}</p>
+                <p v-for="dish in picked" :key="dish.id">{{ dish.quantity }}× {{ dish.name }}</p>
+                <p v-if="notes.trim()" class="break-words text-ink-soft">
+                    {{ t('Notes: :notes', { notes: notes.trim() }) }}
+                </p>
+            </div>
+        </ReservationConfirmation>
     </AppLayout>
 </template>

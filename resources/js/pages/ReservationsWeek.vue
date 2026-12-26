@@ -316,7 +316,10 @@ const book = () => {
         <ReservationConfirmation
             ref="confirmation"
             :title="tc('Make this reservation?|Make these :count reservations?', chosen.length)"
-            :total="total"
+            :confirm-label="t('Yes, reserve')"
+            :amount-label="t('Charged to your balance now')"
+            :amount="total"
+            :balance-label="t('Balance after reserving')"
             :balance-after="-missing"
             :warning="hasLate ? t('There is a reservation after the deadline, which cannot be cancelled.') : null"
             :sending="sending"

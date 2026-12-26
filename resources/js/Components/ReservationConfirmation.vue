@@ -6,7 +6,16 @@ import { brl } from '../lib/money'
 import PrimaryButton from './PrimaryButton.vue'
 import SecondaryButton from './SecondaryButton.vue'
 
-defineProps<{ title: string; total: number; balanceAfter: number; warning: string | null; sending: boolean }>()
+defineProps<{
+    title: string
+    confirmLabel: string
+    amountLabel: string
+    amount: number
+    balanceLabel: string
+    balanceAfter: number
+    warning?: string | null
+    sending: boolean
+}>()
 const emit = defineEmits<{ confirm: [] }>()
 
 const dialog = ref<HTMLDialogElement | null>(null)
@@ -24,10 +33,10 @@ defineExpose({ open: () => dialog.value?.showModal(), close: () => dialog.value?
             <slot />
             <div class="flex flex-col gap-1.5 border-t border-line pt-4 tabular-nums">
                 <div class="flex justify-between gap-4 text-lg font-bold">
-                    <span>{{ t('Charged to your balance now') }}</span><span>{{ brl(total) }}</span>
+                    <span>{{ amountLabel }}</span><span>{{ brl(amount) }}</span>
                 </div>
                 <div class="flex justify-between gap-4 text-ink-soft">
-                    <span>{{ t('Balance after reserving') }}</span><span>{{ brl(balanceAfter) }}</span>
+                    <span>{{ balanceLabel }}</span><span>{{ brl(balanceAfter) }}</span>
                 </div>
             </div>
             <p v-if="warning" class="font-semibold text-danger">{{ warning }}</p>
@@ -35,7 +44,7 @@ defineExpose({ open: () => dialog.value?.showModal(), close: () => dialog.value?
                 <SecondaryButton class="min-h-[54px]" :disabled="sending" @click="dialog?.close()">{{
                     t('Back')
                 }}</SecondaryButton>
-                <PrimaryButton :disabled="sending">{{ t('Yes, reserve') }}</PrimaryButton>
+                <PrimaryButton :disabled="sending">{{ confirmLabel }}</PrimaryButton>
             </div>
         </form>
     </dialog>
