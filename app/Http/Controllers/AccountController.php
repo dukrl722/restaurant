@@ -18,8 +18,9 @@ class AccountController extends Controller
 
         return Inertia::render('Account', [
             ...$user->only('name', 'email'),
-            'category' => $user->isCustomer() ? $user->category->label() : null,
-            'alerts'   => $user->isCustomer() ? [
+            'category'     => $user->isCustomer() ? $user->category->label() : null,
+            'registration' => $user->registration,
+            'alerts'       => $user->isCustomer() ? [
                 ...$user->only('low_balance_alert', 'deadline_reminder'),
                 'low_balance_cents' => $settings->low_balance_cents,
                 'reminder_hours'    => $settings->reminder_hours,

@@ -12,6 +12,7 @@ const props = defineProps<{
     name: string
     email: string
     category: string | null
+    registration: string | null
     alerts: {
         low_balance_alert: boolean
         deadline_reminder: boolean
@@ -39,6 +40,7 @@ const saveAlerts = () => alertsForm.put('/account/alerts', { preserveScroll: tru
                 <h2 class="text-lg font-bold">{{ name }}</h2>
                 <p class="break-words text-ink-soft">{{ email }}</p>
                 <p v-if="category">{{ t('Category: :category', { category }) }}</p>
+                <p v-if="registration">{{ t('Registration number: :number', { number: registration }) }}</p>
                 <p v-if="!isAdmin" class="mt-2 text-[15px] text-ink-soft">
                     {{ t('To correct your details, contact the administration.') }}
                 </p>

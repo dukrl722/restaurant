@@ -16,6 +16,7 @@ const props = defineProps<{
         email: string
         active: boolean
         category: string
+        registration: string | null
         balance_cents: number
     }>
     search: string
@@ -31,7 +32,7 @@ const form = useForm({ search: props.search })
             <form role="search" class="flex flex-[0_1_460px] items-end gap-2" @submit.prevent="form.get(base)">
                 <TextField
                     v-model="form.search"
-                    :label="t('Search by name or email')"
+                    :label="t('Search by name, email or registration number')"
                     type="search"
                     class-name="flex-1"
                 />
@@ -48,10 +49,11 @@ const form = useForm({ search: props.search })
             {{ search ? t('No customers found for this search.') : t('No customers added.') }}
         </p>
         <div v-else class="relative overflow-x-auto rounded-xl border border-line bg-surface">
-            <table class="w-full min-w-[860px] text-left">
+            <table class="w-full min-w-[980px] text-left">
                 <thead class="border-b border-line text-sm text-ink-soft">
                     <tr>
                         <th scope="col" class="px-5 py-3 font-semibold">{{ t('Name') }}</th>
+                        <th scope="col" class="px-5 py-3 font-semibold">{{ t('Registration number') }}</th>
                         <th scope="col" class="px-5 py-3 font-semibold">{{ t('Email') }}</th>
                         <th scope="col" class="px-5 py-3 font-semibold">{{ t('Category') }}</th>
                         <th scope="col" class="px-5 py-3 font-semibold">{{ t('Access') }}</th>
@@ -66,6 +68,7 @@ const form = useForm({ search: props.search })
                         class="border-b border-line last:border-0"
                     >
                         <th scope="row" class="px-5 py-2 font-semibold">{{ customer.name }}</th>
+                        <td class="px-5 py-2 tabular-nums">{{ customer.registration }}</td>
                         <td class="px-5 py-2">{{ customer.email }}</td>
                         <td class="px-5 py-2">{{ customer.category }}</td>
                         <td class="px-5 py-2" :class="{ 'font-semibold text-danger': !customer.active }">

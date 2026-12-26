@@ -28,10 +28,10 @@ class CustomerController extends Controller
             'search'    => $search,
             'customers' => User::query()
                 ->where('role', Role::Customer)
-                ->when($search !== '', fn($query) => $query->whereAny(['name', 'email'], 'like', '%' . addcslashes($search, '%_\\') . '%'))
+                ->when($search !== '', fn($query) => $query->whereAny(['name', 'email', 'registration'], 'like', '%' . addcslashes($search, '%_\\') . '%'))
                 ->orderBy('name')->orderBy('id')
                 ->paginate(20)->withQueryString()
-                ->through(fn(User $user): array => [...$user->only('id', 'name', 'email', 'active', 'balance_cents'), 'category' => $user->category->label()]),
+                ->through(fn(User $user): array => [...$user->only('id', 'name', 'email', 'registration', 'active', 'balance_cents'), 'category' => $user->category->label()]),
         ]);
     }
 
@@ -51,7 +51,7 @@ class CustomerController extends Controller
     public function edit(User $customer): Response
     {
         return Inertia::render('Admin/CustomerForm', [
-            'customer'   => [...$customer->only('id', 'name', 'email', 'active', 'category'), 'balance' => $customer->balance_cents],
+            'customer'   => [...$customer->only('id', 'name', 'email', 'active', 'category', 'registration'), 'balance' => $customer->balance_cents],
             'categories' => CustomerCategory::options(),
             'entries'    => $customer->balanceEntries()->latest('id')->limit(10)->get()->map(fn(BalanceEntry $entry): array => $entry->toRow()),
         ]);

@@ -49,13 +49,14 @@ class ReservationController extends Controller
             'dishes' => $reservations->toBase()->flatMap(fn(Reservation $r) => $r->items->all())->groupBy('dish_name')
                 ->map(fn($items, $name): array => ['name' => $name, 'quantity' => $items->sum(fn(ReservationItem $item): int => $item->quantity)])->values(),
             'reservations' => $reservations->map(fn(Reservation $r): array => [
-                'id'       => $r->id,
-                'time'     => $r->time,
-                'customer' => $r->user->name,
-                'items'    => $r->summary(),
-                'notes'    => $r->notes,
-                'refund'   => $showMoney ? $r->total_cents : null,
-                'served'   => $r->served_at?->format('H:i'),
+                'id'           => $r->id,
+                'time'         => $r->time,
+                'customer'     => $r->user->name,
+                'registration' => $r->user->registration,
+                'items'        => $r->summary(),
+                'notes'        => $r->notes,
+                'refund'       => $showMoney ? $r->total_cents : null,
+                'served'       => $r->served_at?->format('H:i'),
             ]),
         ];
     }

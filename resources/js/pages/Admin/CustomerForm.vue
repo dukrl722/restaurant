@@ -18,6 +18,7 @@ const props = defineProps<{
         email: string
         active: boolean
         category: CategoryKey
+        registration: string | null
         balance: number
     } | null
     categories: Category[]
@@ -30,6 +31,7 @@ const form = useForm({
     name: props.customer?.name ?? '',
     email: props.customer?.email ?? '',
     category: props.customer?.category ?? '',
+    registration: props.customer?.registration ?? '',
 })
 const save = () => (props.customer ? form.put(customerUrl) : form.post(base))
 
@@ -79,6 +81,14 @@ const saveBalance = () =>
                 </p>
                 <p v-if="form.errors.category" role="alert" class="text-danger">{{ form.errors.category }}</p>
             </div>
+            <TextField
+                v-model="form.registration"
+                :label="form.category === 'visitor' ? t('Registration number (optional)') : t('Registration number')"
+                :required="form.category !== 'visitor'"
+                maxlength="30"
+                autocomplete="off"
+                :error="form.errors.registration"
+            />
             <p v-if="!customer" class="text-ink-soft">
                 {{ t('The customer gets an email to choose their own password. The link is valid for 7 days.') }}
             </p>

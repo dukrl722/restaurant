@@ -27,6 +27,7 @@ use SensitiveParameter;
  * @property string $password
  * @property Role $role
  * @property CustomerCategory $category
+ * @property string|null $registration
  * @property bool $active
  * @property int $balance_cents
  * @property string|null $remember_token
@@ -39,7 +40,7 @@ use SensitiveParameter;
  * @property-read Collection<int, Reservation> $reservations
  * @property-read Collection<int, BalanceEntry> $balanceEntries
  */
-#[Fillable(['name', 'email', 'password', 'category'])]
+#[Fillable(['name', 'email', 'password', 'category', 'registration'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements HasLocalePreference
 {

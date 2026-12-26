@@ -14,6 +14,7 @@ interface DayReservation {
     id: number
     time: string
     customer: string
+    registration: string | null
     items: string
     notes: string | null
     refund: number | null
@@ -180,6 +181,9 @@ const submit = () => {
                             <tr v-for="item in visible(meal)" :key="item.id" class="border-b border-line last:border-0">
                                 <td class="px-5 py-3 max-sm:max-w-[150px]">
                                     <div class="font-semibold">{{ item.customer }}</div>
+                                    <div v-if="item.registration" class="text-[15px]">
+                                        {{ t('Registration number: :number', { number: item.registration }) }}
+                                    </div>
                                     <div class="text-ink-soft">{{ item.time }}</div>
                                 </td>
                                 <td v-if="canServe" class="px-5 py-1.5 whitespace-nowrap">

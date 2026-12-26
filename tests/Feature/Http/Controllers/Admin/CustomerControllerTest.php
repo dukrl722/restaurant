@@ -28,7 +28,7 @@ test('email must be unique except for the same customer', function (): void {
 
     $this->post(route('admin.customers.store'), ['name' => 'X', 'email' => $customer->email, 'category' => 'student'])->assertSessionHasErrors('email');
     $this->put($url, ['name' => 'Novo nome', 'email' => $other->email, 'category' => 'student'])->assertSessionHasErrors('email');
-    $this->put($url, ['name' => 'Novo nome', 'email' => $customer->email, 'category' => 'employee'])->assertSessionHasNoErrors();
+    $this->put($url, ['name' => 'Novo nome', 'email' => $customer->email, 'category' => 'employee', 'registration' => 'S-10'])->assertSessionHasNoErrors();
     expect($customer->fresh()->only('name', 'category'))->toBe(['name' => 'Novo nome', 'category' => CustomerCategory::Employee]);
 });
 
@@ -38,11 +38,32 @@ test('category must be one of the known ones', function (): void {
     }
 });
 
+test('registration number is unique and only visitors go without it', function (): void {
+    $taken = User::factory()->create(['registration' => '20260001']);
+    $data  = ['name' => 'Ana', 'email' => 'ana@example.com', 'category' => 'student'];
+
+    foreach ([null, '20260001', '2026 0002', str_repeat('1', 31)] as $registration) {
+        $this->post(route('admin.customers.store'), [...$data, 'registration' => $registration])->assertSessionHasErrors('registration');
+    }
+
+    $this->post(route('admin.customers.store'), [...$data, 'registration' => '0012/26-A'])->assertSessionHasNoErrors();
+    expect(User::query()->firstWhere('email', 'ana@example.com')->registration)->toBe('0012/26-A');
+
+    foreach (['bia@example.com', 'caio@example.com'] as $email) {
+        $this->post(route('admin.customers.store'), ['name' => 'Visita', 'email' => $email, 'category' => 'visitor'])->assertSessionHasNoErrors();
+    }
+
+    $this->put(route('admin.customers.update', $taken), ['name' => 'Novo nome', 'email' => $taken->email, 'category' => 'student', 'registration' => '20260001'])->assertSessionHasNoErrors();
+});
+
 test('search lists only matching customers', function (): void {
-    $match = User::factory()->create(['name' => 'Beatriz Lima', 'email' => 'bia@example.com']);
+    $match = User::factory()->create(['name' => 'Beatriz Lima', 'email' => 'bia@example.com', 'registration' => '20260077']);
     User::factory()->create(['name' => 'Carlos', 'email' => 'carlos@example.com']);
 
-    $this->get(route('admin.customers.index', ['search' => 'lima']))->assertInertia(fn(Assert $page) => $page->has('customers.data', 1)->where('customers.data.0.id', $match->id));
+    foreach (['lima', '0077'] as $search) {
+        $this->get(route('admin.customers.index', ['search' => $search]))->assertInertia(fn(Assert $page) => $page->has('customers.data', 1)->where('customers.data.0.id', $match->id));
+    }
+
     $this->get(route('admin.customers.index'))->assertInertia(fn(Assert $page) => $page->has('customers.data', 2));
     $this->get(route('admin.customers.index', ['search' => '%']))->assertInertia(fn(Assert $page) => $page->has('customers.data', 0));
 });

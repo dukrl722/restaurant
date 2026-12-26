@@ -125,11 +125,11 @@ class DemoDataSeeder extends Seeder
     /** @return list<User> */
     private function createCustomers(): array
     {
-        return array_map(function (string $name, CustomerCategory $category): User {
+        return array_map(function (string $name, CustomerCategory $category, int $number): User {
             $email = str($name)->ascii()->lower()->replace(' ', '.')->append('@example.com')->toString();
 
-            return User::factory()->create(['name' => $name, 'email' => $email, 'locale' => 'pt_BR', 'category' => $category]);
-        }, self::CUSTOMERS, self::CATEGORIES);
+            return User::factory()->create(['name' => $name, 'email' => $email, 'locale' => 'pt_BR', 'category' => $category, 'registration' => $category === CustomerCategory::Visitor ? null : '2026' . str_pad((string) $number, 4, '0', STR_PAD_LEFT)]);
+        }, self::CUSTOMERS, self::CATEGORIES, range(1, count(self::CUSTOMERS)));
     }
 
     /** @param  list<User>  $customers */
