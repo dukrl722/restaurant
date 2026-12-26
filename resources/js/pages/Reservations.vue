@@ -3,6 +3,7 @@ import { Link, router, usePage } from '@inertiajs/vue3'
 import { computed, reactive, ref } from 'vue'
 
 import DishPicker from '../Components/DishPicker.vue'
+import ReservationConfirmation from '../Components/ReservationConfirmation.vue'
 import ReservationTabs from '../Components/ReservationTabs.vue'
 import TimePicker from '../Components/TimePicker.vue'
 import AppLayout from '../Layouts/AppLayout.vue'
@@ -91,6 +92,7 @@ const blocker = computed(() => {
 
 const notes = ref('')
 const sending = ref(false)
+const confirmation = ref<InstanceType<typeof ReservationConfirmation> | null>(null)
 const options = {
     preserveScroll: true,
     preserveState: 'errors' as const,
@@ -111,7 +113,7 @@ const book = () => {
             total: total.value,
             items: picked.value.map((dish) => ({ dish_id: dish.id, quantity: dish.quantity })),
         },
-        options,
+        { ...options, onError: () => confirmation.value?.close() },
     )
 }
 const cancel = (item: Upcoming) => {
@@ -279,7 +281,7 @@ const action =
                         type="button"
                         :disabled="sending"
                         class="min-h-[52px] rounded-xl bg-sun text-[17px] font-bold text-on-sun disabled:opacity-60"
-                        @click="book"
+                        @click="confirmation?.open()"
                     >
                         {{ t('Confirm reservation') }}
                     </button>
@@ -325,5 +327,26 @@ const action =
                 </section>
             </aside>
         </div>
+
+        <ReservationConfirmation
+            v-if="meal && day && slot"
+            ref="confirmation"
+            :title="t('Make this reservation?')"
+            :total="total"
+            :balance-after="-missing"
+            :warning="meal.late ? t('This reservation cannot be cancelled.') : null"
+            :sending="sending"
+            @confirm="book"
+        >
+            <div>
+                <p class="font-semibold">
+                    {{ t(':meal, :day at :time', { meal: meal.name, day: day.label, time: slot.time }) }}
+                </p>
+                <p v-for="dish in picked" :key="dish.id">{{ dish.quantity }}× {{ dish.name }}</p>
+                <p v-if="notes.trim()" class="break-words text-ink-soft">
+                    {{ t('Notes: :notes', { notes: notes.trim() }) }}
+                </p>
+            </div>
+        </ReservationConfirmation>
     </AppLayout>
 </template>

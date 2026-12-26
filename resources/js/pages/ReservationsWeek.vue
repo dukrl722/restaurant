@@ -2,6 +2,7 @@
 import { router, usePage } from '@inertiajs/vue3'
 import { computed, reactive, ref } from 'vue'
 
+import ReservationConfirmation from '../Components/ReservationConfirmation.vue'
 import ReservationTabs from '../Components/ReservationTabs.vue'
 import AppLayout from '../Layouts/AppLayout.vue'
 import { useUser } from '../lib/auth'
@@ -84,6 +85,7 @@ const hasLate = computed(() => chosen.value.some((item) => item.meal.late))
 
 const notes = ref('')
 const sending = ref(false)
+const confirmation = ref<InstanceType<typeof ReservationConfirmation> | null>(null)
 const failed = ref<Record<string, string>>({})
 const problems = ref<{ key: string; title: string; message: string }[]>([])
 const generalError = computed(() => {
@@ -112,6 +114,7 @@ const book = () => {
             onStart: () => (sending.value = true),
             onFinish: () => (sending.value = false),
             onError: (errors) => {
+                confirmation.value?.close()
                 failed.value = Object.fromEntries(
                     sent.map((item, index) => [item.key, errors[`orders.${index}`]]).filter(([, message]) => message),
                 )
@@ -303,11 +306,34 @@ const book = () => {
                     type="button"
                     :disabled="sending"
                     class="min-h-[52px] rounded-xl bg-sun text-[17px] font-bold text-on-sun disabled:opacity-60"
-                    @click="book"
+                    @click="confirmation?.open()"
                 >
                     {{ tc('Confirm reservation|Confirm :count reservations', chosen.length) }}
                 </button>
             </section>
         </div>
+
+        <ReservationConfirmation
+            ref="confirmation"
+            :title="tc('Make this reservation?|Make these :count reservations?', chosen.length)"
+            :total="total"
+            :balance-after="-missing"
+            :warning="hasLate ? t('There is a reservation after the deadline, which cannot be cancelled.') : null"
+            :sending="sending"
+            @confirm="book"
+        >
+            <ul class="flex flex-col gap-2.5">
+                <li v-for="item in chosen" :key="item.key">
+                    <p class="font-semibold">
+                        <span class="inline-block first-letter:uppercase">{{ item.day.label }}</span>,
+                        {{ t(':meal at :time', { meal: item.meal.name.toLowerCase(), time: item.time }) }}
+                    </p>
+                    <p>{{ item.dish.name }}</p>
+                </li>
+            </ul>
+            <p v-if="notes.trim()" class="break-words text-ink-soft">
+                {{ t('Notes: :notes', { notes: notes.trim() }) }}
+            </p>
+        </ReservationConfirmation>
     </AppLayout>
 </template>
