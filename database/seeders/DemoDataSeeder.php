@@ -245,7 +245,7 @@ class DemoDataSeeder extends Seeder
     {
         $setting = MealSetting::query()->where('meal', $meal)->firstOrFail();
         $dishes  = Dish::query()->where('date', $day->toDateString())->where('meal', $meal)->orderBy('position')->pluck('id');
-        $price   = $setting->priceFor($customer->category) + ($setting->isLateFor($day) ? $setting->late_fee_cents : 0);
+        $price   = $setting->priceFor($customer->category) + ($setting->isLateFor($day) ? $setting->lateFeeFor($customer->category) : 0);
         $notes   = $seed % 9 === 0 ? self::NOTES[$seed % count(self::NOTES)] : null;
 
         return $this->reserveMeal->handle($customer, $day, $meal, self::TIMES[$meal->value][$seed % 4], $dishes[$seed % $dishes->count()], $notes, $price);

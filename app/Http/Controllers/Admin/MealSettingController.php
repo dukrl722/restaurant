@@ -28,12 +28,12 @@ class MealSettingController extends Controller
             'categories' => CustomerCategory::options(),
             'alerts'     => ['low_balance' => Money::toReais($alerts->low_balance_cents), 'reminder_hours' => $alerts->reminder_hours],
             'meals'      => array_map(fn(Meal $meal): array => [
-                'key'      => $meal->value,
-                'name'     => $meal->label(),
-                'prices'   => array_map(Money::toReais(...), $settings[$meal->value]->prices_cents),
-                'deadline' => $settings[$meal->value]->deadline,
-                'late_fee' => Money::toReais($settings[$meal->value]->late_fee_cents),
-                'slots'    => TimeSlot::query()->where('meal', $meal)->orderBy('time')->get(['time', 'seats']),
+                'key'       => $meal->value,
+                'name'      => $meal->label(),
+                'prices'    => array_map(Money::toReais(...), $settings[$meal->value]->prices_cents),
+                'deadline'  => $settings[$meal->value]->deadline,
+                'late_fees' => array_map(Money::toReais(...), $settings[$meal->value]->late_fees_cents),
+                'slots'     => TimeSlot::query()->where('meal', $meal)->orderBy('time')->get(['time', 'seats']),
             ], Meal::cases()),
         ]);
     }

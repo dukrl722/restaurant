@@ -15,7 +15,7 @@ class UpdateMealSettings
 {
     /**
      * @param  array{low_balance: string, reminder_hours: int|string}  $alerts
-     * @param  array<string, array{prices: array<string, string>, deadline: string, late_fee: string, slots: list<array{time: string, seats: int|string}>}>  $meals
+     * @param  array<string, array{prices: array<string, string>, deadline: string, late_fees: array<string, string>, slots: list<array{time: string, seats: int|string}>}>  $meals
      */
     public function handle(array $alerts, array $meals): void
     {
@@ -28,9 +28,9 @@ class UpdateMealSettings
             foreach (Meal::cases() as $meal) {
                 $values = $meals[$meal->value];
                 MealSetting::query()->where('meal', $meal)->lockForUpdate()->firstOrFail()->update([
-                    'prices_cents'   => array_map(Money::toCents(...), $values['prices']),
-                    'deadline'       => $values['deadline'],
-                    'late_fee_cents' => Money::toCents($values['late_fee']),
+                    'prices_cents'    => array_map(Money::toCents(...), $values['prices']),
+                    'deadline'        => $values['deadline'],
+                    'late_fees_cents' => array_map(Money::toCents(...), $values['late_fees']),
                 ]);
 
                 TimeSlot::query()->where('meal', $meal)->whereNotIn('time', array_column($values['slots'], 'time'))->delete();

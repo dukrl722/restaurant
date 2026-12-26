@@ -21,11 +21,11 @@ class UpdateMealSettingsRequest extends FormRequest
 
         foreach (Meal::cases() as $meal) {
             foreach (CustomerCategory::cases() as $category) {
-                $rules["meals.{$meal->value}.prices.{$category->value}"] = ['required', 'string', 'regex:' . Money::PATTERN, 'not_regex:/^0+([.,]0+)?$/'];
+                $rules["meals.{$meal->value}.prices.{$category->value}"]    = ['required', 'string', 'regex:' . Money::PATTERN, 'not_regex:/^0+([.,]0+)?$/'];
+                $rules["meals.{$meal->value}.late_fees.{$category->value}"] = ['required', 'string', 'regex:' . Money::PATTERN];
             }
 
             $rules["meals.{$meal->value}.deadline"]      = ['required', 'date_format:H:i'];
-            $rules["meals.{$meal->value}.late_fee"]      = ['required', 'string', 'regex:' . Money::PATTERN];
             $rules["meals.{$meal->value}.slots"]         = ['required', 'array', 'list', 'max:20'];
             $rules["meals.{$meal->value}.slots.*.time"]  = ['required', 'date_format:H:i', 'distinct'];
             $rules["meals.{$meal->value}.slots.*.seats"] = ['required', 'integer', 'min:0', 'max:1000'];
@@ -43,7 +43,7 @@ class UpdateMealSettingsRequest extends FormRequest
             'meals.*.prices.*.regex'     => __('Enter an amount like 22,00.'),
             'meals.*.prices.*.not_regex' => __('The price must be greater than zero.'),
             'meals.*.slots.required'     => __('Add at least one time.'),
-            'meals.*.late_fee.regex'     => __('Enter an amount like 8,00, or 0 for no charge.'),
+            'meals.*.late_fees.*.regex'  => __('Enter an amount like 8,00, or 0 for no charge.'),
         ];
     }
 }

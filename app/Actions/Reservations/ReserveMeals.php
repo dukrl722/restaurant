@@ -145,7 +145,7 @@ class ReserveMeals
         }
 
         $price   = $setting->priceFor($user->category);
-        $lateFee = $setting->isLateFor($date) ? $setting->late_fee_cents : 0;
+        $lateFee = $setting->isLateFor($date) ? $setting->lateFeeFor($user->category) : 0;
 
         return [
             'data' => [

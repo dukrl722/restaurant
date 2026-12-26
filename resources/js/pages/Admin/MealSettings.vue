@@ -11,7 +11,7 @@ import type { Category, CategoryKey, MealKey } from '../../types'
 interface MealPrices {
     prices: Record<CategoryKey, string>
     deadline: string
-    late_fee: string
+    late_fees: Record<CategoryKey, string>
 }
 
 interface MealForm extends MealPrices {
@@ -27,12 +27,12 @@ const props = defineProps<{
 let nextKey = 0
 const slotRow = (time = '', seats = '') => ({ key: nextKey++, time, seats })
 const mealForms = Object.fromEntries(
-    props.meals.map(({ key, prices, deadline, late_fee, slots }) => [
+    props.meals.map(({ key, prices, deadline, late_fees, slots }) => [
         key,
         {
             prices: { ...prices },
             deadline,
-            late_fee,
+            late_fees: { ...late_fees },
             slots: slots.map((slot) => slotRow(slot.time, String(slot.seats))),
         },
     ]),
@@ -55,17 +55,22 @@ const save = () =>
 const currency = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
 const toNumber = (text: string) => (/^\d+([.,]\d{1,2})?$/.test(text) ? Number(text.replace(',', '.')) : null)
 
-function summary({ prices, deadline, late_fee }: MealPrices) {
-    const fee = toNumber(late_fee)
-    if (fee === null || !deadline || Object.values(prices).some((price) => !toNumber(price))) {
+function summary({ prices, deadline, late_fees }: MealPrices) {
+    const rows = props.categories.map(({ value, name }) => ({
+        name,
+        price: toNumber(prices[value]),
+        fee: toNumber(late_fees[value]),
+    }))
+    if (!deadline || rows.some(({ price, fee }) => !price || fee === null)) {
         return t('Fill in the deadline and amounts like 8,00. Use 0 for no late fee.')
     }
-    return fee === 0
-        ? t('Each category pays its price at any time.')
-        : t('Each category pays its price until :deadline and :fee more after that.', {
-              deadline,
-              fee: currency.format(fee),
-          })
+    if (rows.every(({ fee }) => fee === 0)) {
+        return t('Each category pays its price at any time.')
+    }
+    return t('Each category pays its price until :deadline. After that: :prices.', {
+        deadline,
+        prices: rows.map(({ name, price, fee }) => `${name} ${currency.format((price ?? 0) + (fee ?? 0))}`).join(', '),
+    })
 }
 </script>
 
@@ -92,24 +97,29 @@ function summary({ prices, deadline, late_fee }: MealPrices) {
                         :error="errorOf(`meals.${meal.key}.prices.${category.value}`)"
                     />
                 </fieldset>
-                <div class="flex flex-wrap gap-4">
+                <TextField
+                    v-model="form.meals[meal.key].deadline"
+                    :label="t('Reserve until')"
+                    type="time"
+                    required
+                    class-name="max-w-[320px]"
+                    :error="errorOf(`meals.${meal.key}.deadline`)"
+                />
+                <fieldset class="flex flex-wrap gap-4">
+                    <legend class="float-left mb-3 w-full text-lg font-bold">
+                        {{ t('Late fee, added to the price after that time (R$)') }}
+                    </legend>
                     <TextField
-                        v-model="form.meals[meal.key].deadline"
-                        :label="t('Reserve until')"
-                        type="time"
-                        required
-                        class-name="flex-[1_1_200px]"
-                        :error="errorOf(`meals.${meal.key}.deadline`)"
-                    />
-                    <TextField
-                        v-model="form.meals[meal.key].late_fee"
-                        :label="t('Late fee (R$)')"
+                        v-for="category in categories"
+                        :key="category.value"
+                        v-model="form.meals[meal.key].late_fees[category.value]"
+                        :label="category.name"
                         inputmode="decimal"
                         required
-                        class-name="flex-[1_1_200px]"
-                        :error="errorOf(`meals.${meal.key}.late_fee`)"
+                        class-name="flex-[1_1_160px]"
+                        :error="errorOf(`meals.${meal.key}.late_fees.${category.value}`)"
                     />
-                </div>
+                </fieldset>
                 <p aria-live="polite" class="text-ink-soft">{{ summary(form.meals[meal.key]) }}</p>
                 <fieldset class="flex flex-col gap-3 border-t border-line pt-4">
                     <legend class="float-left mb-3 text-lg font-bold">{{ t('Times and seats') }}</legend>

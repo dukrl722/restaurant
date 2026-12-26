@@ -14,7 +14,7 @@ class MealSettingFactory extends Factory
     /** @return array<string, mixed> */
     public function definition(): array
     {
-        return ['meal' => Meal::Lunch, 'prices_cents' => ['student' => 2200, 'employee' => 2200, 'visitor' => 2200], 'deadline' => '10:00', 'late_fee_cents' => 800];
+        return ['meal' => Meal::Lunch, 'prices_cents' => ['student' => 2200, 'employee' => 2200, 'visitor' => 2200], 'deadline' => '10:00', 'late_fees_cents' => ['student' => 800, 'employee' => 800, 'visitor' => 800]];
     }
 
     public function dinner(): static

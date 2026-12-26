@@ -36,8 +36,8 @@ class ListMealAvailability
                 'name'     => $meal->label(),
                 'deadline' => $setting->deadline,
                 'late'     => $late,
-                'lateFee'  => $setting->late_fee_cents,
-                'price'    => $setting->priceFor($category) + ($late ? $setting->late_fee_cents : 0),
+                'lateFee'  => $setting->lateFeeFor($category),
+                'price'    => $setting->priceFor($category) + ($late ? $setting->lateFeeFor($category) : 0),
                 'reserved' => $upcoming->contains(fn(Reservation $r): bool => $r->meal === $meal && $r->date->toDateString() === $date),
                 'dishes'   => array_values($dishes->where('meal', $meal)->map(fn(Dish $dish): array => ['id' => $dish->id, 'name' => $dish->name, 'description' => $dish->description])->all()),
                 'slots'    => array_values($slots->where('meal', $meal)

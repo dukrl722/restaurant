@@ -68,6 +68,20 @@ test('each category sees and pays its own price', function (): void {
     }
 });
 
+test('each category pays its own late fee', function (): void {
+    MealSetting::query()->where('meal', 'lunch')->firstOrFail()->update(['late_fees_cents' => ['student' => 0, 'employee' => 300, 'visitor' => 800]]);
+    $this->travelTo('2026-12-24 10:00:01');
+
+    foreach (['student' => 0, 'employee' => 300, 'visitor' => 800] as $category => $fee) {
+        $customer = User::factory()->withBalance(10000)->create(['category' => $category]);
+        $this->flushSession()->actingAs($customer);
+
+        $this->get(route('reservations.index', ['date' => '2026-12-24']))->assertInertia(fn(Assert $page) => $page->where('meals.0.price', 2200 + $fee)->where('meals.0.lateFee', $fee));
+        ($this->reserve)(['total' => 2200 + $fee])->assertSessionHasNoErrors();
+        expect($customer->fresh()->balance_cents)->toBe(7800 - $fee);
+    }
+});
+
 test('invalid reservations change nothing', function (): void {
     $dinner = Dish::factory()->dinner()->create(['date' => '2026-12-24']);
 

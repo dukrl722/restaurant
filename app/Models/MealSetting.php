@@ -18,11 +18,11 @@ use Illuminate\Support\Carbon;
  * @property Meal $meal
  * @property array<string, int> $prices_cents
  * @property string $deadline
- * @property int $late_fee_cents
+ * @property array<string, int> $late_fees_cents
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['prices_cents', 'deadline', 'late_fee_cents'])]
+#[Fillable(['prices_cents', 'deadline', 'late_fees_cents'])]
 class MealSetting extends Model
 {
     /** @use HasFactory<MealSettingFactory> */
@@ -31,7 +31,7 @@ class MealSetting extends Model
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['meal' => Meal::class, 'prices_cents' => 'array', 'late_fee_cents' => 'integer'];
+        return ['meal' => Meal::class, 'prices_cents' => 'array', 'late_fees_cents' => 'array'];
     }
 
     /** @return array<string, self> */
@@ -43,6 +43,11 @@ class MealSetting extends Model
     public function priceFor(CustomerCategory $category): int
     {
         return $this->prices_cents[$category->value];
+    }
+
+    public function lateFeeFor(CustomerCategory $category): int
+    {
+        return $this->late_fees_cents[$category->value];
     }
 
     public function isLateFor(CarbonImmutable $day): bool

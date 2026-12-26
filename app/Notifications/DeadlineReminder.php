@@ -44,8 +44,8 @@ class DeadlineReminder extends Notification implements ShouldQueue
         $price   = $setting->priceFor($user->category);
         $lunch   = $this->meal === Meal::Lunch;
         $time    = ['time' => $setting->deadline];
-        $late    = $setting->late_fee_cents > 0
-            ? __('After that time, the meal costs R$ :fee more and the reservation cannot be cancelled.', ['fee' => Money::toReais($setting->late_fee_cents)])
+        $late    = $setting->lateFeeFor($user->category) > 0
+            ? __('After that time, the meal costs R$ :fee more and the reservation cannot be cancelled.', ['fee' => Money::toReais($setting->lateFeeFor($user->category))])
             : __('After that time, the reservation cannot be cancelled.');
 
         $mail = new MailMessage()
