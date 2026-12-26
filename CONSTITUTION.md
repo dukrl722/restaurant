@@ -1,7 +1,11 @@
 <!--
 Sync Impact Report
 ==================
-Version change: 1.15.0 -> 2.0.0
+Version change: 2.0.0 -> 2.0.1
+Rationale: the package manager is pnpm again, as in 1.15.0. Commands updated
+in the gates table and the workflow; no rule changed.
+
+1.15.0 -> 2.0.0
 Rationale: adopted by the Restaurante project, which keeps Vue. Principle IV
 redefined from React to Vue (MAJOR); stack, gates and workflow name the tools
 in use: vue-tsc, oxfmt and oxlint with their own config files, and npm.
@@ -532,9 +536,9 @@ baseline or loosen a gate to make code pass without approval.
 | Rector | `vendor/bin/rector --dry-run` | `rector.php` | Syntax of the PHP version in `composer.json`, dead code, code quality sets, Laravel set. Run `vendor/bin/rector` to apply |
 | Larastan | `vendor/bin/phpstan analyse` | `phpstan.neon` | Level 7 over `app/`, `config/`, `database/`, `routes/`, `bootstrap/app.php`. Type everything; no baseline growth |
 | Arch tests | `php artisan test --compact tests/Unit/ArchTest.php` | `tests/Unit/ArchTest.php` | No debug calls (`dd`, `dump`, `ray`, `exit`), `env()` only in `config/`, Models do not use `Http`, Actions do not use Controllers, no controller-to-controller calls, `Controller` suffix, Middleware has `handle` |
-| oxfmt | `npm run format` | `.oxfmtrc.json` | No semicolons, single quotes, 4 spaces, width 120, sorted imports, sorted Tailwind classes. |
-| oxlint | `npm run lint` | `.oxlintrc.json` | Correctness rules, vue, import, unicorn, `curly: all`, `eqeqeq`, no `any`, top-level `import type`, `prefer-const`, `no-var` |
-| TypeScript | `npm run types:check` | `tsconfig.json` | Strict compile with `vue-tsc`, no emit |
+| oxfmt | `pnpm run format` | `.oxfmtrc.json` | No semicolons, single quotes, 4 spaces, width 120, sorted imports, sorted Tailwind classes. |
+| oxlint | `pnpm run lint` | `.oxlintrc.json` | Correctness rules, vue, import, unicorn, `curly: all`, `eqeqeq`, no `any`, top-level `import type`, `prefer-const`, `no-var` |
+| TypeScript | `pnpm run types:check` | `tsconfig.json` | Strict compile with `vue-tsc`, no emit |
 
 Where they run:
 
@@ -571,10 +575,10 @@ Every feature or bug fix MUST follow this workflow:
 3. **Implement** — Write the minimal code to make tests pass
 4. **UI** — Build interface with Inertia + Vue, following Principle IV
 5. **Format** — Run `vendor/bin/pint --dirty --format agent`
-   and `npm run format` for frontend changes
+   and `pnpm run format` for frontend changes
 6. **Verify** — Run `php artisan test --compact` on affected tests,
    `vendor/bin/phpstan analyse` and `vendor/bin/rector --dry-run` for PHP
-   changes, and `npm run types:check` and `npm run lint` for frontend
+   changes, and `pnpm run types:check` and `pnpm run lint` for frontend
    changes (see Automated Quality Gates)
 7. **Review** — Ensure no unnecessary complexity was introduced
 
@@ -610,4 +614,4 @@ explicitly justified in the plan or PR description. Use `CLAUDE.md` for
 day-to-day runtime development guidance that complements (but does not
 override) this Constitution.
 
-**Version**: 2.0.0 | **Ratified**: 2026-07-13 | **Last Amended**: 2026-12-23
+**Version**: 2.0.1 | **Ratified**: 2026-07-13 | **Last Amended**: 2026-12-26

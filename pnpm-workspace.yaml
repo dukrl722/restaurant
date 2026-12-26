@@ -1,0 +1,8 @@
+ignoreScripts: true
+supportedArchitectures:
+  os: [current, darwin, linux]
+  cpu: [current]
+  libc: [glibc]
+verifyDepsBeforeRun: false
+publicHoistPattern:
+  - '@inertiajs/core'

@@ -17,16 +17,16 @@ Depois:
 ./vendor/bin/sail up -d
 ./vendor/bin/sail artisan key:generate
 ./vendor/bin/sail artisan migrate --seed
-./vendor/bin/sail npm ci
-./vendor/bin/sail npm run build
-./vendor/bin/sail npm run prepare
+./vendor/bin/sail pnpm install --frozen-lockfile
+./vendor/bin/sail pnpm run build
+./vendor/bin/sail pnpm run prepare
 ```
 
 O último comando ativa as verificações automáticas do Git. O primeiro `up` monta a imagem do PHP: leva alguns minutos e ocupa cerca de 2 GB. Antes de montar, o Docker pode mostrar `authorization failed` para `sail-8.6/app`; é só um aviso, porque essa imagem existe apenas na sua máquina.
 
 Se alguma porta já estiver em uso, troque `APP_PORT` (e a porta em `APP_URL`), `VITE_PORT` ou `FORWARD_DB_PORT` no `.env`. Para a caixa de e-mails, acrescente `FORWARD_MAILPIT_DASHBOARD_PORT`.
 
-O sistema abre em http://localhost:8000. Ao editar as telas, use `./vendor/bin/sail npm run dev` no lugar do `build`. Para parar, `./vendor/bin/sail stop`.
+O sistema abre em http://localhost:8000. Ao editar as telas, use `./vendor/bin/sail pnpm run dev` no lugar do `build`. Para parar, `./vendor/bin/sail stop`.
 
 O MySQL fica acessível na porta 3307 da máquina. As contas de teste estão em `database/seeders/DatabaseSeeder.php`. No desenvolvimento, os e-mails caem em uma caixa local: http://localhost:8025.
 
@@ -45,9 +45,9 @@ As regras de código estão em [CONSTITUTION.md](CONSTITUTION.md). O commit conf
 | Formatação do PHP | `pint` |
 | Erros de tipo no PHP | `php vendor/bin/phpstan analyse --memory-limit=1G` |
 | Sintaxe antiga e código morto | `php vendor/bin/rector --dry-run` |
-| Formatação das telas | `npm run format` |
-| Erros comuns nas telas | `npm run lint` |
-| Tipos nas telas | `npm run types:check` |
+| Formatação das telas | `pnpm run format` |
+| Erros comuns nas telas | `pnpm run lint` |
+| Tipos nas telas | `pnpm run types:check` |
 | Testes | `artisan test` |
 
 Os testes usam o `.env.testing` e um banco separado, chamado `testing`. Sem esse arquivo, não rode os testes: eles apagariam os dados do banco de desenvolvimento.
