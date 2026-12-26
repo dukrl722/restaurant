@@ -7,6 +7,7 @@ import ReservationTabs from '../Components/ReservationTabs.vue'
 import TimePicker from '../Components/TimePicker.vue'
 import AppLayout from '../Layouts/AppLayout.vue'
 import { useUser } from '../lib/auth'
+import { t, tc } from '../lib/i18n'
 import { brl } from '../lib/money'
 import type { Dish, MealKey, MealOption } from '../types'
 
@@ -59,25 +60,29 @@ const blocker = computed(() => {
         return null
     }
     if (meal.value.reserved) {
-        return 'Você já tem reserva para esta refeição. Veja em Próximas reservas.'
+        return t('You already have a reservation for this meal. See it in Upcoming reservations.')
     }
     if (!meal.value.dishes.length) {
-        return 'O cardápio desta refeição ainda não foi publicado.'
+        return t('The menu for this meal has not been published yet.')
     }
     if (!meal.value.slots.length) {
-        return 'Os horários desta refeição já passaram.'
+        return t('The times for this meal have already passed.')
     }
     if (!slot.value) {
-        return 'Não há mais vagas nesta refeição.'
+        return t('There are no seats left for this meal.')
     }
     if (!quantity.value) {
-        return 'Escolha pelo menos um prato para reservar.'
+        return t('Choose at least one dish to reserve.')
     }
     if (quantity.value > slot.value.left) {
-        return `Só há ${slot.value.left} ${slot.value.left === 1 ? 'vaga' : 'vagas'} às ${slot.value.time}. Escolha outro horário.`
+        return tc(
+            'There is only :count seat left at :time. Choose another time.|There are only :count seats left at :time. Choose another time.',
+            slot.value.left,
+            { time: slot.value.time },
+        )
     }
     if (missing.value > 0) {
-        return `Saldo insuficiente. Faltam ${brl(missing.value)}. Adicione mais em “Créditos”.`
+        return t('Insufficient balance. You need :amount more. Add more in “Credits”.', { amount: brl(missing.value) })
     }
     return null
 })
@@ -108,7 +113,11 @@ const book = () => {
     )
 }
 const cancel = (item: Upcoming) => {
-    if (globalThis.confirm(`Cancelar a reserva de ${item.title}? O valor volta para o seu saldo.`)) {
+    if (
+        globalThis.confirm(
+            t('Cancel the reservation for :title? The amount goes back to your balance.', { title: item.title }),
+        )
+    ) {
         router.post(`/reservas/${item.id}/cancelamento`, {}, options)
     }
 }
@@ -120,15 +129,15 @@ const action =
 </script>
 
 <template>
-    <AppLayout title="Reservar refeição">
+    <AppLayout :title="t('Reserve a meal')">
         <ReservationTabs />
         <div class="flex flex-col gap-8 lg:flex-row lg:items-start">
             <p v-if="!date || !meal" class="flex-1 rounded-xl border border-line bg-white p-6">
-                Ainda não há cardápio publicado para os próximos dias.
+                {{ t('There is no published menu for the next few days yet.') }}
             </p>
             <div v-else class="flex min-w-0 flex-1 flex-col gap-7">
                 <section class="flex flex-col gap-2.5">
-                    <h2 class="text-lg font-bold">Dia</h2>
+                    <h2 class="text-lg font-bold">{{ t('Day') }}</h2>
                     <div class="grid grid-cols-[repeat(auto-fill,minmax(92px,1fr))] gap-2">
                         <component
                             :is="item.closed ? 'div' : Link"
@@ -148,7 +157,7 @@ const action =
                 </section>
 
                 <section class="flex flex-col gap-2.5">
-                    <h2 class="text-lg font-bold">Refeição</h2>
+                    <h2 class="text-lg font-bold">{{ t('Meal') }}</h2>
                     <div class="grid gap-2 sm:grid-cols-2">
                         <button
                             v-for="item in meals"
@@ -161,15 +170,23 @@ const action =
                         >
                             <span class="flex flex-col">
                                 <span class="text-lg font-bold">{{ item.name }}</span>
-                                <span v-if="item.late && item.lateFee" class="text-sm"
-                                    >Fora do prazo das {{ item.deadline }}: + {{ brl(item.lateFee) }}</span
-                                >
-                                <span v-else-if="item.late" class="text-sm">Fora do prazo das {{ item.deadline }}</span>
-                                <span v-else class="text-sm"
-                                    >Até as {{ item.deadline }} do dia<template v-if="item.lateFee"
-                                        >. Depois, {{ brl(item.price + item.lateFee) }}</template
-                                    ></span
-                                >
+                                <span v-if="item.late && item.lateFee" class="text-sm">{{
+                                    t('After the :deadline deadline: + :fee', {
+                                        deadline: item.deadline,
+                                        fee: brl(item.lateFee),
+                                    })
+                                }}</span>
+                                <span v-else-if="item.late" class="text-sm">{{
+                                    t('After the :deadline deadline', { deadline: item.deadline })
+                                }}</span>
+                                <span v-else class="text-sm">{{
+                                    item.lateFee
+                                        ? t('Until :deadline on the day. After that, :price', {
+                                              deadline: item.deadline,
+                                              price: brl(item.price + item.lateFee),
+                                          })
+                                        : t('Until :deadline on the day', { deadline: item.deadline })
+                                }}</span>
                             </span>
                             <span class="text-lg font-semibold whitespace-nowrap">{{ brl(item.price) }}</span>
                         </button>
@@ -179,10 +196,10 @@ const action =
                 <template v-if="meal.dishes.length">
                     <section class="flex flex-col gap-2.5">
                         <h2 class="text-lg font-bold">
-                            Pratos
-                            <span class="text-[15px] font-normal text-ink-soft"
-                                >(até {{ maxMeals }} refeições por reserva)</span
-                            >
+                            {{ t('Dishes') }}
+                            <span class="text-[15px] font-normal text-ink-soft">{{
+                                t('(up to :count meals per reservation)', { count: maxMeals })
+                            }}</span>
                         </h2>
                         <DishPicker
                             :dishes="meal.dishes"
@@ -193,21 +210,21 @@ const action =
                     </section>
 
                     <section v-if="meal.slots.length" class="flex flex-col gap-2.5">
-                        <h2 class="text-lg font-bold">Horário</h2>
+                        <h2 class="text-lg font-bold">{{ t('Time') }}</h2>
                         <TimePicker :slots="meal.slots" :selected="slot?.time" @select="chosenTime = $event" />
                     </section>
 
                     <section class="flex flex-col gap-2.5">
                         <label for="notes" class="text-lg font-bold"
-                            >Alergias ou observações
-                            <span class="text-[15px] font-normal text-ink-soft">(opcional)</span></label
+                            >{{ t('Allergies or notes') }}
+                            <span class="text-[15px] font-normal text-ink-soft">{{ t('(optional)') }}</span></label
                         >
                         <textarea
                             id="notes"
                             v-model="notes"
                             rows="2"
                             maxlength="255"
-                            placeholder="Ex.: sem lactose"
+                            :placeholder="t('E.g.: lactose-free')"
                             class="w-full rounded-xl border border-line-strong bg-white px-4 py-3"
                         />
                     </section>
@@ -217,12 +234,16 @@ const action =
             <aside class="flex flex-col gap-7 lg:w-[360px] lg:flex-none">
                 <section
                     v-if="date && meal && day"
-                    aria-label="Resumo"
+                    :aria-label="t('Summary')"
                     class="flex flex-col gap-4 rounded-2xl bg-leaf-dark p-6 text-white"
                 >
                     <div>
                         <h2 class="mb-1 font-display text-2xl leading-tight font-bold">
-                            {{ meal.name }}, {{ day.label }}<template v-if="slot"> às {{ slot.time }}</template>
+                            {{
+                                slot
+                                    ? t(':meal, :day at :time', { meal: meal.name, day: day.label, time: slot.time })
+                                    : `${meal.name}, ${day.label}`
+                            }}
                         </h2>
                         <p v-for="dish in picked" :key="dish.id" class="text-[#cfe0d6]">
                             {{ dish.quantity }}× {{ dish.name }}
@@ -230,19 +251,23 @@ const action =
                     </div>
                     <div class="flex flex-col gap-1.5 border-t border-[#3f6955] pt-4 tabular-nums">
                         <div class="flex justify-between text-[#cfe0d6]">
-                            <span>Saldo atual</span><span>{{ brl(balance) }}</span>
+                            <span>{{ t('Current balance') }}</span><span>{{ brl(balance) }}</span>
                         </div>
                         <div class="flex justify-between text-xl font-bold">
-                            <span>Total</span><span>{{ brl(total) }}</span>
+                            <span>{{ t('Total') }}</span><span>{{ brl(total) }}</span>
                         </div>
                         <div v-if="!blocker" class="flex justify-between text-[#cfe0d6]">
-                            <span>Saldo após reservar</span><span>{{ brl(-missing) }}</span>
+                            <span>{{ t('Balance after reserving') }}</span><span>{{ brl(-missing) }}</span>
                         </div>
                     </div>
                     <p v-if="!blocker && meal.late" class="text-[#ffd77a]">
                         <template v-if="meal.lateFee"
-                            >Inclui {{ brl(meal.lateFee * quantity) }} por reservar fora do prazo. </template
-                        >Esta reserva não pode ser cancelada.
+                            >{{
+                                t('Includes :amount for reserving after the deadline.', {
+                                    amount: brl(meal.lateFee * quantity),
+                                })
+                            }} </template
+                        >{{ t('This reservation cannot be cancelled.') }}
                     </p>
                     <p v-if="error" role="alert" class="rounded-xl bg-white px-4 py-3 font-semibold text-danger">
                         {{ error }}
@@ -255,13 +280,13 @@ const action =
                         class="min-h-[52px] rounded-xl bg-sun text-[17px] font-bold text-ink disabled:opacity-60"
                         @click="book"
                     >
-                        Confirmar reserva
+                        {{ t('Confirm reservation') }}
                     </button>
                 </section>
 
                 <section class="flex flex-col gap-2.5">
-                    <h2 class="text-lg font-bold">Próximas reservas</h2>
-                    <p v-if="!upcoming.length" class="text-ink-soft">Nenhuma reserva por enquanto.</p>
+                    <h2 class="text-lg font-bold">{{ t('Upcoming reservations') }}</h2>
+                    <p v-if="!upcoming.length" class="text-ink-soft">{{ t('No reservations for now.') }}</p>
                     <div
                         v-for="item in upcoming"
                         :key="item.id"
@@ -274,23 +299,27 @@ const action =
                         <div v-if="item.canCancel" class="flex flex-none flex-col gap-2">
                             <Link
                                 :href="`/reservas/${item.id}/edicao`"
-                                :aria-label="`Alterar ${item.title}`"
+                                :aria-label="t('Change :name', { name: item.title })"
                                 :class="action"
-                                >Alterar</Link
+                                >{{ t('Change') }}</Link
                             >
                             <button
                                 type="button"
                                 :disabled="sending"
-                                :aria-label="`Cancelar ${item.title}`"
+                                :aria-label="t('Cancel :name', { name: item.title })"
                                 :class="action"
                                 @click="cancel(item)"
                             >
-                                Cancelar
+                                {{ t('Cancel') }}
                             </button>
                         </div>
                     </div>
                     <p class="text-sm text-ink-soft">
-                        Dá para alterar ou cancelar dentro do prazo. Ao cancelar, o crédito volta para o saldo.
+                        {{
+                            t(
+                                'You can change or cancel before the deadline. When you cancel, the credit goes back to your balance.',
+                            )
+                        }}
                     </p>
                 </section>
             </aside>

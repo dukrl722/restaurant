@@ -16,8 +16,8 @@ class ChangeMemberAccess
     {
         if ($actor->is($member)) {
             throw ValidationException::withMessages(array_key_exists('role', $changes)
-                ? ['role' => 'Você não pode mudar o próprio perfil.']
-                : ['active' => 'Você não pode desativar o próprio acesso.']);
+                ? ['role' => __('You cannot change your own role.')]
+                : ['active' => __('You cannot deactivate your own access.')]);
         }
 
         DB::transaction(function () use ($actor, $member, $changes): void {

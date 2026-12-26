@@ -7,6 +7,7 @@ namespace App\Actions\Team;
 use App\Models\User;
 use App\Notifications\AccountCreated;
 use Illuminate\Auth\Passwords\PasswordBroker;
+use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Password;
 
 class SendInvitation
@@ -16,6 +17,6 @@ class SendInvitation
         /** @var PasswordBroker $broker */
         $broker = Password::broker('invitations');
 
-        $user->notify(new AccountCreated($broker->createToken($user)));
+        $user->notify(new AccountCreated($broker->createToken($user))->locale($user->locale ?? App::getLocale()));
     }
 }

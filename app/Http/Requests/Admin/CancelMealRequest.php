@@ -23,12 +23,12 @@ class CancelMealRequest extends FormRequest
     /** @return array<string, string> */
     public function messages(): array
     {
-        return ['date.after_or_equal' => 'Reservas de dias passados não podem ser canceladas.'];
+        return ['date.after_or_equal' => __('Reservations from past days cannot be cancelled.')];
     }
 
     /** @return array<string, string> */
     public function attributes(): array
     {
-        return ['reason' => 'motivo'];
+        return ['reason' => __('reason')];
     }
 }

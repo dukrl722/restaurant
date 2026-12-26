@@ -6,6 +6,7 @@ import PrimaryButton from '../Components/PrimaryButton.vue'
 import SecondaryButton from '../Components/SecondaryButton.vue'
 import TextField from '../Components/TextField.vue'
 import AppLayout from '../Layouts/AppLayout.vue'
+import { t } from '../lib/i18n'
 import { brl } from '../lib/money'
 import type { CreditRequest } from '../types'
 
@@ -16,14 +17,18 @@ const closed = computed(() => props.requests.filter((item) => item.status !== 'p
 const form = useForm({ amount: '' })
 const send = () => form.post('/creditos', { preserveScroll: true, onSuccess: () => form.reset() })
 const cancel = (request: CreditRequest) => {
-    if (globalThis.confirm('Cancelar este pedido? Se você já pagou, não cancele: espere a confirmação.')) {
+    if (
+        globalThis.confirm(
+            t('Cancel this request? If you have already paid, do not cancel: wait for the confirmation.'),
+        )
+    ) {
         router.post(`/creditos/${request.id}/cancelamento`, {}, { preserveScroll: true })
     }
 }
 </script>
 
 <template>
-    <AppLayout title="Créditos">
+    <AppLayout :title="t('Credits')">
         <p
             v-if="$page.props.errors.request"
             role="alert"
@@ -33,35 +38,40 @@ const cancel = (request: CreditRequest) => {
         </p>
         <div class="flex max-w-[620px] flex-col gap-7">
             <section v-if="pending" class="flex flex-col gap-4 rounded-xl border border-line bg-white p-6">
-                <h2 class="text-lg font-bold">Seu pedido de {{ brl(pending.amount) }} está aguardando</h2>
+                <h2 class="text-lg font-bold">
+                    {{ t('Your request for :amount is awaiting confirmation', { amount: brl(pending.amount) }) }}
+                </h2>
                 <div>
-                    <h3 class="font-semibold">Como pagar</h3>
+                    <h3 class="font-semibold">{{ t('How to pay') }}</h3>
                     <p class="break-words whitespace-pre-line">
-                        {{ instructions ?? 'Combine o pagamento com a administração do restaurante.' }}
+                        {{ instructions ?? t('Arrange the payment with the restaurant administration.') }}
                     </p>
                 </div>
                 <p class="text-ink-soft">
-                    O saldo entra depois que o restaurante conferir o pagamento. Você recebe um e-mail quando isso
-                    acontecer.
+                    {{
+                        t(
+                            'The balance is added after the restaurant checks the payment. You will get an email when that happens.',
+                        )
+                    }}
                 </p>
-                <SecondaryButton class="self-start" @click="cancel(pending)">Cancelar pedido</SecondaryButton>
+                <SecondaryButton class="self-start" @click="cancel(pending)">{{ t('Cancel request') }}</SecondaryButton>
             </section>
             <form v-else class="flex flex-col gap-5 rounded-xl border border-line bg-white p-6" @submit.prevent="send">
-                <h2 class="text-lg font-bold">Adicionar créditos</h2>
+                <h2 class="text-lg font-bold">{{ t('Add credits') }}</h2>
                 <TextField
                     v-model="form.amount"
-                    label="Quanto você quer adicionar? (R$)"
+                    :label="t('How much do you want to add? (R$)')"
                     inputmode="decimal"
                     required
                     autocomplete="off"
                     :error="form.errors.amount"
                 />
-                <p class="text-ink-soft">Na próxima tela, você vê como pagar.</p>
-                <PrimaryButton class="self-start" :disabled="form.processing">Pedir créditos</PrimaryButton>
+                <p class="text-ink-soft">{{ t('On the next screen, you will see how to pay.') }}</p>
+                <PrimaryButton class="self-start" :disabled="form.processing">{{ t('Request credits') }}</PrimaryButton>
             </form>
 
             <section v-if="closed.length" class="rounded-xl border border-line bg-white px-6 pt-6 pb-2">
-                <h2 class="text-lg font-bold">Pedidos anteriores</h2>
+                <h2 class="text-lg font-bold">{{ t('Previous requests') }}</h2>
                 <ul>
                     <li v-for="item in closed" :key="item.id" class="border-b border-line py-3 last:border-0">
                         <div class="flex justify-between gap-4 font-semibold">
@@ -71,11 +81,13 @@ const cancel = (request: CreditRequest) => {
                                     'text-danger': item.status === 'rejected',
                                     'text-leaf': item.status === 'approved',
                                 }"
-                                >{{ item.status === 'cancelled' ? 'Cancelado' : item.statusLabel }}</span
+                                >{{ item.status === 'cancelled' ? t('Cancelled by you') : item.statusLabel }}</span
                             >
                         </div>
                         <div class="text-[15px] text-ink-soft">{{ item.date }}</div>
-                        <p v-if="item.reason" class="break-words">Motivo: {{ item.reason }}</p>
+                        <p v-if="item.reason" class="break-words">
+                            {{ t('Reason: :reason', { reason: item.reason }) }}
+                        </p>
                     </li>
                 </ul>
             </section>

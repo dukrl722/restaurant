@@ -41,32 +41,28 @@ class DeadlineReminder extends Notification implements ShouldQueue
     public function toMail(User $user): MailMessage
     {
         $setting = $this->setting();
-        $meal    = mb_strtolower($this->meal->label());
+        $lunch   = $this->meal === Meal::Lunch;
+        $time    = ['time' => $setting->deadline];
         $late    = $setting->late_fee_cents > 0
-            ? 'Depois desse horário, a refeição custa R$ ' . Money::toReais($setting->late_fee_cents) . ' a mais e a reserva não pode ser cancelada.'
-            : 'Depois desse horário, a reserva não pode ser cancelada.';
+            ? __('After that time, the meal costs R$ :fee more and the reservation cannot be cancelled.', ['fee' => Money::toReais($setting->late_fee_cents)])
+            : __('After that time, the reservation cannot be cancelled.');
 
         $mail = new MailMessage()
-            ->subject("Reserve {$this->article()} {$meal} de hoje até as {$setting->deadline}")
-            ->line("Você ainda não reservou {$this->article()} {$meal} de hoje. O prazo vai até as {$setting->deadline}.")
+            ->subject($lunch ? __('Reserve today\'s lunch by :time', $time) : __('Reserve today\'s dinner by :time', $time))
+            ->line($lunch ? __('You have not reserved today\'s lunch yet. The deadline is :time.', $time) : __('You have not reserved today\'s dinner yet. The deadline is :time.', $time))
             ->line($late);
 
         if ($user->balance_cents < $setting->price_cents) {
-            $mail->line('Atenção: seu saldo é de R$ ' . Money::toReais($user->balance_cents) . ', e a refeição custa R$ ' . Money::toReais($setting->price_cents) . '. Adicione créditos antes de reservar.');
+            $mail->line(__('Attention: your balance is R$ :balance, and the meal costs R$ :price. Add credits before reserving.', ['balance' => Money::toReais($user->balance_cents), 'price' => Money::toReais($setting->price_cents)]));
         }
 
         return $mail
-            ->action('Reservar', route('reservations.index', ['data' => $this->date]))
-            ->line('Para não receber mais este lembrete, desligue em "Minha conta".');
+            ->action(__('Reserve'), route('reservations.index', ['data' => $this->date]))
+            ->line(__('To stop receiving this reminder, turn it off in "My account".'));
     }
 
     private function setting(): MealSetting
     {
         return MealSetting::query()->where('meal', $this->meal)->firstOrFail();
-    }
-
-    private function article(): string
-    {
-        return $this->meal === Meal::Lunch ? 'o' : 'a';
     }
 }

@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ReportPeriodRequest;
 use App\Models\BalanceEntry;
 use App\Support\Csv;
+use App\Support\DateLabel;
 use App\Support\Money;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -20,16 +21,16 @@ class BalanceExportController extends Controller
             ->whereBetween('created_at', $period->moments())
             ->lazyById(500)
             ->map(fn(BalanceEntry $entry) => [
-                $entry->created_at->format('d/m/Y H:i'),
+                DateLabel::format($entry->created_at, 'file_date_time'),
                 $entry->user->name,
                 $entry->type->label(),
-                $entry->title,
+                __($entry->title),
                 $entry->detail,
                 Money::toReais($entry->amount_cents),
                 Money::toReais($entry->balance_after_cents),
                 $entry->author?->name,
             ]);
 
-        return Csv::download($period->filename('saldo'), ['Data e hora', 'Cliente', 'Tipo', 'Descrição', 'Detalhe', 'Valor (R$)', 'Saldo depois (R$)', 'Lançado por'], $rows);
+        return Csv::download($period->filename(__('balance')), [__('Date and time'), __('Customer'), __('Type'), __('Description'), __('Detail'), __('Amount (R$)'), __('Balance after (R$)'), __('Entered by')], $rows);
     }
 }

@@ -14,10 +14,20 @@ enum EntryType: string
     public function label(): string
     {
         return match ($this) {
-            self::Credit      => 'Crédito',
-            self::Reservation => 'Reserva',
-            self::Refund      => 'Estorno',
-            self::Adjustment  => 'Ajuste',
+            self::Credit      => __('Credit'),
+            self::Reservation => __('Reservation'),
+            self::Refund      => __('Refund'),
+            self::Adjustment  => __('Adjustment'),
+        };
+    }
+
+    public function pluralLabel(): string
+    {
+        return match ($this) {
+            self::Credit      => __('Credits'),
+            self::Reservation => __('Reservations'),
+            self::Refund      => __('Refunds'),
+            self::Adjustment  => __('Adjustments'),
         };
     }
 }

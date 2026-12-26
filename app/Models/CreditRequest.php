@@ -5,6 +5,7 @@ declare(strict_types = 1);
 namespace App\Models;
 
 use App\Enums\CreditRequestStatus;
+use App\Support\DateLabel;
 use Database\Factories\CreditRequestFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -56,7 +57,7 @@ class CreditRequest extends Model
             'status'      => $this->status,
             'statusLabel' => $this->status->label(),
             'reason'      => $this->reason,
-            'date'        => $this->created_at->format('d/m/Y, H:i'),
+            'date'        => DateLabel::format($this->created_at, 'date_time'),
         ];
     }
 }

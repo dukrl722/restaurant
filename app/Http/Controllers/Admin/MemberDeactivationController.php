@@ -16,6 +16,6 @@ class MemberDeactivationController extends Controller
     {
         $changeMemberAccess->handle($user, $member, ['active' => false]);
 
-        return back()->with('status', 'Acesso desativado.');
+        return back()->with('status', __('Access deactivated.'));
     }
 }

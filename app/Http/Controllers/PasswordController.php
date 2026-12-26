@@ -17,6 +17,6 @@ class PasswordController extends Controller
         $user->forceFill(['password' => $request->string('password')->toString(), 'remember_token' => Str::random(60)])->save();
         $request->session()->regenerate();
 
-        return back()->with('status', 'Senha alterada. Os outros aparelhos conectados precisarão entrar de novo.');
+        return back()->with('status', __('Password changed. Other connected devices will need to sign in again.'));
     }
 }

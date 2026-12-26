@@ -5,6 +5,7 @@ import PrimaryButton from '../../Components/PrimaryButton.vue'
 import SecondaryButton from '../../Components/SecondaryButton.vue'
 import TextField from '../../Components/TextField.vue'
 import AppLayout from '../../Layouts/AppLayout.vue'
+import { t, tc } from '../../lib/i18n'
 import type { MealKey } from '../../types'
 
 interface MealPrices {
@@ -52,17 +53,21 @@ function summary({ price, deadline, late_fee }: MealPrices) {
     const base = toNumber(price)
     const fee = toNumber(late_fee)
     if (!base || fee === null || !deadline) {
-        return 'Preencha o prazo e valores como 8,00. Use 0 para não cobrar acréscimo.'
+        return t('Fill in the deadline and amounts like 8,00. Use 0 for no late fee.')
     }
     if (fee === 0) {
-        return `O cliente paga ${currency.format(base)} em qualquer horário.`
+        return t('The customer pays :price at any time.', { price: currency.format(base) })
     }
-    return `O cliente paga ${currency.format(base)} até as ${deadline} e ${currency.format(base + fee)} depois disso.`
+    return t('The customer pays :price until :deadline and :late after that.', {
+        price: currency.format(base),
+        deadline,
+        late: currency.format(base + fee),
+    })
 }
 </script>
 
 <template>
-    <AppLayout title="Preços e horários">
+    <AppLayout :title="t('Prices and times')">
         <form class="flex flex-col gap-7" @submit.prevent="save">
             <section
                 v-for="meal in meals"
@@ -74,7 +79,7 @@ function summary({ price, deadline, late_fee }: MealPrices) {
                 <div class="flex flex-wrap gap-4">
                     <TextField
                         v-model="form.meals[meal.key].price"
-                        label="Preço por refeição (R$)"
+                        :label="t('Price per meal (R$)')"
                         inputmode="decimal"
                         required
                         class-name="flex-[1_1_200px]"
@@ -82,7 +87,7 @@ function summary({ price, deadline, late_fee }: MealPrices) {
                     />
                     <TextField
                         v-model="form.meals[meal.key].deadline"
-                        label="Reservar até"
+                        :label="t('Reserve until')"
                         type="time"
                         required
                         class-name="flex-[1_1_200px]"
@@ -90,7 +95,7 @@ function summary({ price, deadline, late_fee }: MealPrices) {
                     />
                     <TextField
                         v-model="form.meals[meal.key].late_fee"
-                        label="Acréscimo fora do prazo (R$)"
+                        :label="t('Late fee (R$)')"
                         inputmode="decimal"
                         required
                         class-name="flex-[1_1_200px]"
@@ -99,7 +104,7 @@ function summary({ price, deadline, late_fee }: MealPrices) {
                 </div>
                 <p aria-live="polite" class="text-ink-soft">{{ summary(form.meals[meal.key]) }}</p>
                 <fieldset class="flex flex-col gap-3 border-t border-line pt-4">
-                    <legend class="float-left mb-3 text-lg font-bold">Horários e vagas</legend>
+                    <legend class="float-left mb-3 text-lg font-bold">{{ t('Times and seats') }}</legend>
                     <div
                         v-for="(slot, index) in form.meals[meal.key].slots"
                         :key="slot.key"
@@ -107,7 +112,7 @@ function summary({ price, deadline, late_fee }: MealPrices) {
                     >
                         <TextField
                             v-model="slot.time"
-                            label="Horário"
+                            :label="t('Time')"
                             type="time"
                             required
                             class-name="w-[150px]"
@@ -115,7 +120,7 @@ function summary({ price, deadline, late_fee }: MealPrices) {
                         />
                         <TextField
                             v-model="slot.seats"
-                            label="Vagas"
+                            :label="t('Seats')"
                             inputmode="numeric"
                             required
                             class-name="w-[110px]"
@@ -123,42 +128,42 @@ function summary({ price, deadline, late_fee }: MealPrices) {
                         />
                         <SecondaryButton
                             class="mt-8 min-h-[52px]"
-                            :aria-label="`Remover horário ${slot.time}`"
+                            :aria-label="t('Remove time :time', { time: slot.time })"
                             @click="form.meals[meal.key].slots.splice(index, 1)"
-                            >Remover</SecondaryButton
+                            >{{ t('Remove') }}</SecondaryButton
                         >
                     </div>
                     <p v-if="errorOf(`meals.${meal.key}.slots`)" role="alert" class="text-danger">
                         {{ errorOf(`meals.${meal.key}.slots`) }}
                     </p>
-                    <SecondaryButton class="self-start" @click="form.meals[meal.key].slots.push(slotRow())"
-                        >Adicionar horário</SecondaryButton
-                    >
+                    <SecondaryButton class="self-start" @click="form.meals[meal.key].slots.push(slotRow())">{{
+                        t('Add time')
+                    }}</SecondaryButton>
                 </fieldset>
             </section>
             <section
                 aria-labelledby="alerts-title"
                 class="flex flex-col gap-4 rounded-xl border border-line bg-white p-6"
             >
-                <h2 id="alerts-title" class="text-[22px] font-bold">Avisos por e-mail</h2>
+                <h2 id="alerts-title" class="text-[22px] font-bold">{{ t('Email alerts') }}</h2>
                 <div class="flex flex-wrap gap-4">
                     <TextField
                         v-model="form.alerts.low_balance"
-                        label="Avisar saldo abaixo de (R$)"
+                        :label="t('Alert when balance is below (R$)')"
                         inputmode="decimal"
                         required
                         class-name="flex-[1_1_200px]"
                         :error="errorOf('alerts.low_balance')"
                     />
                     <div class="flex flex-[1_1_200px] flex-col gap-2">
-                        <label for="reminder-hours" class="font-semibold">Lembrar do prazo</label>
+                        <label for="reminder-hours" class="font-semibold">{{ t('Remind about the deadline') }}</label>
                         <select
                             id="reminder-hours"
                             v-model.number="form.alerts.reminder_hours"
                             class="min-h-[52px] rounded-xl border border-line-strong bg-white px-3 text-[17px]"
                         >
                             <option v-for="hours in 6" :key="hours" :value="hours">
-                                {{ hours }} {{ hours === 1 ? 'hora' : 'horas' }} antes
+                                {{ tc(':count hour before|:count hours before', hours) }}
                             </option>
                         </select>
                         <p v-if="errorOf('alerts.reminder_hours')" role="alert" class="text-danger">
@@ -167,16 +172,19 @@ function summary({ price, deadline, late_fee }: MealPrices) {
                     </div>
                 </div>
                 <p class="text-ink-soft">
-                    Cada cliente liga ou desliga os avisos em “Minha conta”. O lembrete começa desligado. Use 0 no saldo
-                    para não avisar ninguém.
+                    {{
+                        t(
+                            'Each customer turns the alerts on or off in “My account”. The reminder starts turned off. Use 0 for the balance to alert no one.',
+                        )
+                    }}
                 </p>
             </section>
             <div class="flex flex-wrap items-center gap-4">
-                <PrimaryButton :disabled="form.processing || !form.isDirty">Salvar</PrimaryButton>
-                <span v-if="form.isDirty" class="font-semibold">Alterações não salvas</span>
+                <PrimaryButton :disabled="form.processing || !form.isDirty">{{ t('Save') }}</PrimaryButton>
+                <span v-if="form.isDirty" class="font-semibold">{{ t('Unsaved changes') }}</span>
             </div>
             <p class="text-[15px] text-ink-soft">
-                As mudanças de preço e horário valem para novas reservas. As já feitas mantêm o valor e o horário.
+                {{ t('Price and time changes apply to new reservations. Existing ones keep their price and time.') }}
             </p>
         </form>
     </AppLayout>

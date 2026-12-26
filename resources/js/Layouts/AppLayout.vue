@@ -3,6 +3,7 @@ import { Head, Link, usePage } from '@inertiajs/vue3'
 import { computed } from 'vue'
 
 import { useUser } from '../lib/auth'
+import { t } from '../lib/i18n'
 import { brl } from '../lib/money'
 import type { Role } from '../types'
 
@@ -19,24 +20,24 @@ const user = useUser()
 const links = computed(() => {
     const byRole: Record<Role, NavLink[]> = {
         attendant: [
-            { label: 'Reservas', href: '/administracao/reservas' },
-            { label: 'Minha conta', href: '/minha-conta' },
+            { label: t('Reservations'), href: '/administracao/reservas' },
+            { label: t('My account'), href: '/minha-conta' },
         ],
         admin: [
-            { label: 'Cardápio', href: '/administracao/cardapio' },
-            { label: 'Reservas', href: '/administracao/reservas' },
-            { label: 'Preços e horários', href: '/administracao/precos' },
-            { label: 'Clientes', href: '/administracao/clientes' },
-            { label: 'Créditos', href: '/administracao/creditos', count: user.value.pendingCredits },
-            { label: 'Equipe', href: '/administracao/equipe' },
-            { label: 'Relatórios', href: '/administracao/relatorios' },
-            { label: 'Minha conta', href: '/minha-conta' },
+            { label: t('Menu'), href: '/administracao/cardapio' },
+            { label: t('Reservations'), href: '/administracao/reservas' },
+            { label: t('Prices and times'), href: '/administracao/precos' },
+            { label: t('Customers'), href: '/administracao/clientes' },
+            { label: t('Credits'), href: '/administracao/creditos', count: user.value.pendingCredits },
+            { label: t('Team'), href: '/administracao/equipe' },
+            { label: t('Reports'), href: '/administracao/relatorios' },
+            { label: t('My account'), href: '/minha-conta' },
         ],
         customer: [
-            { label: 'Reservar', href: '/reservas' },
-            { label: 'Créditos', href: '/creditos' },
-            { label: 'Histórico', href: '/historico' },
-            { label: 'Minha conta', href: '/minha-conta' },
+            { label: t('Reserve'), href: '/reservas' },
+            { label: t('Credits'), href: '/creditos' },
+            { label: t('History'), href: '/historico' },
+            { label: t('My account'), href: '/minha-conta' },
         ],
     }
     return byRole[user.value.role]
@@ -48,7 +49,7 @@ const links = computed(() => {
     <header class="border-b border-line bg-white">
         <div class="mx-auto flex max-w-[1160px] flex-wrap items-center justify-between gap-x-6 gap-y-3 px-6 py-3">
             <div class="font-display text-xl font-bold">{{ $page.props.appName }}</div>
-            <nav aria-label="Principal" class="flex flex-wrap gap-1">
+            <nav :aria-label="t('Main')" class="flex flex-wrap gap-1">
                 <Link
                     v-for="link in links"
                     :key="link.href"
@@ -58,7 +59,7 @@ const links = computed(() => {
                 >
                     {{ link.label
                     }}<span v-if="link.count" class="ml-1.5 rounded-full bg-sun px-2 text-sm font-bold text-ink"
-                        >{{ link.count }}<span class="sr-only"> aguardando</span></span
+                        >{{ link.count }}<span class="sr-only"> {{ t('awaiting') }}</span></span
                     >
                 </Link>
                 <Link
@@ -66,13 +67,14 @@ const links = computed(() => {
                     method="delete"
                     as="button"
                     class="min-h-11 rounded-lg px-2.5 font-medium text-ink-soft"
-                    >Sair</Link
+                    >{{ t('Sign out') }}</Link
                 >
             </nav>
             <div class="flex items-baseline gap-2 text-ink-soft">
                 <template v-if="user.role !== 'customer'">{{ user.name }}</template>
                 <template v-else
-                    >Saldo <strong class="text-xl text-ink tabular-nums">{{ brl(user.balance) }}</strong></template
+                    >{{ t('Balance') }}
+                    <strong class="text-xl text-ink tabular-nums">{{ brl(user.balance) }}</strong></template
                 >
             </div>
         </div>

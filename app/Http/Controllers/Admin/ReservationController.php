@@ -10,6 +10,7 @@ use App\Http\Requests\Admin\IndexReservationRequest;
 use App\Models\Reservation;
 use App\Models\ReservationItem;
 use App\Models\User;
+use App\Support\DateLabel;
 use Carbon\CarbonImmutable;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Database\Eloquent\Collection;
@@ -26,7 +27,7 @@ class ReservationController extends Controller
 
         return Inertia::render('Admin/Reservations', [
             'date'      => $day->toDateString(),
-            'dateLabel' => $day->isoFormat('dddd, D [de] MMMM'),
+            'dateLabel' => DateLabel::format($day, 'long'),
             'canCancel' => $user->isAdmin() && !$day->isBefore($today),
             'canServe'  => !$day->isAfter($today),
             'meals'     => array_map(fn(Meal $meal): array => $this->mealRow($meal, $reservations->where('meal', $meal)->values(), $user->isAdmin()), Meal::cases()),

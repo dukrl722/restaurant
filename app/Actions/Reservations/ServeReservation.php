@@ -16,11 +16,11 @@ class ServeReservation
             $current = Reservation::query()->lockForUpdate()->findOrFail($reservation->id);
 
             if ($current->cancelled_at) {
-                throw ValidationException::withMessages(['reservation' => "A reserva de {$current->user->name} foi cancelada."]);
+                throw ValidationException::withMessages(['reservation' => __('The reservation of :name was cancelled.', ['name' => $current->user->name])]);
             }
 
             if ($current->served_at) {
-                throw ValidationException::withMessages(['reservation' => "Atenção: a reserva de {$current->user->name} já foi servida às {$current->served_at->format('H:i')}."]);
+                throw ValidationException::withMessages(['reservation' => __('Attention: the reservation of :name was already served at :time.', ['name' => $current->user->name, 'time' => $current->served_at->format('H:i')])]);
             }
 
             $current->update(['served_at' => now()]);

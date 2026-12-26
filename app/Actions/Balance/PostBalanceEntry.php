@@ -23,7 +23,7 @@ class PostBalanceEntry
             $balance = $locked->balance_cents + $amountCents;
 
             if ($balance < 0) {
-                throw ValidationException::withMessages(['balance' => 'Saldo insuficiente. Faltam R$ ' . Money::toReais(-$balance) . '.']);
+                throw ValidationException::withMessages(['balance' => __('Insufficient balance. You need R$ :amount more.', ['amount' => Money::toReais(-$balance)])]);
             }
 
             $locked->balance_cents = $balance;

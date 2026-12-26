@@ -33,9 +33,9 @@ class AccountCreated extends Notification implements ShouldBeEncrypted, ShouldQu
         $days = intdiv(config()->integer('auth.passwords.invitations.expire'), 60 * 24);
 
         return new MailMessage()
-            ->subject('Seu acesso ao ' . config()->string('app.name'))
-            ->line('Sua conta foi criada. Escolha uma senha para começar a usar.')
-            ->action('Criar senha', route('invitation.create', ['token' => $this->token, 'email' => $user->email]))
-            ->line("O link vale por {$days} dias.");
+            ->subject(__('Your access to :app', ['app' => config()->string('app.name')]))
+            ->line(__('Your account has been created. Choose a password to get started.'))
+            ->action(__('Create password'), route('invitation.create', ['token' => $this->token, 'email' => $user->email]))
+            ->line(__('The link is valid for :days days.', ['days' => $days]));
     }
 }

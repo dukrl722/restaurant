@@ -9,11 +9,11 @@ enum Meal: string
     case Lunch  = 'lunch';
     case Dinner = 'dinner';
 
-    public function label(): string
+    public function label(?string $locale = null): string
     {
         return match ($this) {
-            self::Lunch  => 'Almoço',
-            self::Dinner => 'Janta',
+            self::Lunch  => __('Lunch', [], $locale),
+            self::Dinner => __('Dinner', [], $locale),
         };
     }
 }

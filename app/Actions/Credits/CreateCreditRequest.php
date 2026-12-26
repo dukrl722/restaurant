@@ -17,7 +17,7 @@ class CreateCreditRequest
             User::query()->lockForUpdate()->findOrFail($customer->id);
 
             if (CreditRequest::query()->where('user_id', $customer->id)->pending()->exists()) {
-                throw ValidationException::withMessages(['request' => 'Você já tem um pedido aguardando confirmação.']);
+                throw ValidationException::withMessages(['request' => __('You already have a request waiting for confirmation.')]);
             }
 
             return CreditRequest::query()->create(['user_id' => $customer->id, 'amount_cents' => $amountCents]);

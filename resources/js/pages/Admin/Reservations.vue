@@ -6,6 +6,7 @@ import PrimaryButton from '../../Components/PrimaryButton.vue'
 import SecondaryButton from '../../Components/SecondaryButton.vue'
 import TextField from '../../Components/TextField.vue'
 import AppLayout from '../../Layouts/AppLayout.vue'
+import { t, tc } from '../../lib/i18n'
 import { brl } from '../../lib/money'
 import type { MealKey } from '../../types'
 
@@ -85,16 +86,18 @@ const askOne = (meal: DayMeal, item: DayReservation) =>
     ask({
         url: `/administracao/reservas/${item.id}/cancelamento`,
         data: {},
-        title: `Cancelar a reserva de ${item.customer}?`,
-        detail: `${meal.name} às ${item.time}: ${item.items}`,
+        title: t('Cancel the reservation of :name?', { name: item.customer }),
+        detail: `${t(':meal at :time', { meal: meal.name, time: item.time })}: ${item.items}`,
         refund: item.refund,
     })
 const askMeal = (meal: DayMeal) =>
     ask({
         url: '/administracao/reservas/cancelamentos',
         data: { date: props.date, meal: meal.key },
-        title: `Cancelar ${meal.served ? 'as reservas restantes' : 'todas as reservas'}: ${meal.name.toLowerCase()}?`,
-        detail: `${pending(meal).length} ${pending(meal).length === 1 ? 'reserva' : 'reservas'} de ${props.dateLabel}${meal.served ? ', sem contar as já servidas' : ''}. Depois, feche o dia ou remova os pratos em Cardápio para impedir novas reservas.`,
+        title: meal.served
+            ? t('Cancel the remaining reservations: :meal?', { meal: meal.name.toLowerCase() })
+            : t('Cancel all reservations: :meal?', { meal: meal.name.toLowerCase() }),
+        detail: `${meal.served ? tc(':count reservation on :date, not counting those already served.|:count reservations on :date, not counting those already served.', pending(meal).length, { date: props.dateLabel }) : tc(':count reservation on :date.|:count reservations on :date.', pending(meal).length, { date: props.dateLabel })} ${t('Then close the day or remove the dishes in Menu to prevent new reservations.')}`,
         refund: meal.refund,
     })
 const submit = () => {
@@ -107,15 +110,16 @@ const submit = () => {
 </script>
 
 <template>
-    <AppLayout title="Reservas do dia">
+    <AppLayout :title="t('Reservations of the day')">
         <div class="flex flex-wrap items-end justify-between gap-4">
             <h2 class="text-lg font-bold first-letter:uppercase">{{ dateLabel }}</h2>
             <div class="flex flex-wrap items-end gap-x-6 gap-y-3">
                 <label v-if="canServe" class="flex min-h-[52px] cursor-pointer items-center gap-2.5 font-semibold"
-                    ><input v-model="onlyPending" type="checkbox" class="size-5 accent-leaf" />Só as que faltam
-                    servir</label
+                    ><input v-model="onlyPending" type="checkbox" class="size-5 accent-leaf" />{{
+                        t('Only those not served yet')
+                    }}</label
                 >
-                <TextField :model-value="date" label="Dia" type="date" @change="open" />
+                <TextField :model-value="date" :label="t('Day')" type="date" @change="open" />
             </div>
         </div>
         <p
@@ -130,9 +134,9 @@ const submit = () => {
                 <h2 class="text-[22px] font-bold">
                     {{ meal.name }}
                     <span class="text-base font-normal text-ink-soft"
-                        >{{ meal.total }} {{ meal.total === 1 ? 'refeição' : 'refeições'
+                        >{{ tc(':count meal|:count meals', meal.total)
                         }}<template v-if="canServe && meal.total"
-                            >, {{ meal.served }} {{ meal.served === 1 ? 'servida' : 'servidas' }}</template
+                            >, {{ tc(':count served|:count served', meal.served) }}</template
                         ></span
                     >
                 </h2>
@@ -140,16 +144,16 @@ const submit = () => {
                     <Link
                         v-if="meal.total"
                         :href="`/administracao/reservas/${date}/${meal.key}/cozinha`"
-                        :aria-label="`Lista da cozinha: ${meal.name.toLowerCase()}`"
+                        :aria-label="t('Kitchen sheet: :meal', { meal: meal.name.toLowerCase() })"
                         class="flex min-h-11 items-center rounded-[10px] border border-line-strong bg-white px-4 font-semibold hover:bg-ground"
-                        >Lista da cozinha</Link
+                        >{{ t('Kitchen sheet') }}</Link
                     >
                     <SecondaryButton v-if="canCancel && pending(meal).length" @click="askMeal(meal)">{{
-                        meal.served ? 'Cancelar as restantes' : 'Cancelar todas'
+                        meal.served ? t('Cancel the remaining ones') : t('Cancel all')
                     }}</SecondaryButton>
                 </div>
             </div>
-            <p v-if="!meal.total" class="rounded-xl border border-line bg-white p-6">Nenhuma reserva.</p>
+            <p v-if="!meal.total" class="rounded-xl border border-line bg-white p-6">{{ t('No reservations.') }}</p>
             <template v-else>
                 <ul class="flex flex-wrap gap-2">
                     <li v-for="dish in meal.dishes" :key="dish.name" class="rounded-xl bg-leaf-soft px-4 py-2.5">
@@ -157,18 +161,18 @@ const submit = () => {
                     </li>
                 </ul>
                 <p v-if="!visible(meal).length" class="rounded-xl border border-line bg-white p-6">
-                    Todas as reservas foram servidas.
+                    {{ t('All reservations have been served.') }}
                 </p>
                 <div v-else class="relative overflow-x-auto rounded-xl border border-line bg-white">
                     <table class="w-full min-w-[760px] text-left">
                         <thead class="border-b border-line text-sm text-ink-soft">
                             <tr>
-                                <th scope="col" class="px-5 py-3 font-semibold">Cliente</th>
-                                <th v-if="canServe" scope="col" class="px-5 py-3 font-semibold">Entrega</th>
-                                <th scope="col" class="px-5 py-3 font-semibold">Pratos</th>
-                                <th scope="col" class="px-5 py-3 font-semibold">Alergias ou observações</th>
+                                <th scope="col" class="px-5 py-3 font-semibold">{{ t('Customer') }}</th>
+                                <th v-if="canServe" scope="col" class="px-5 py-3 font-semibold">{{ t('Serving') }}</th>
+                                <th scope="col" class="px-5 py-3 font-semibold">{{ t('Dishes') }}</th>
+                                <th scope="col" class="px-5 py-3 font-semibold">{{ t('Allergies or notes') }}</th>
                                 <th v-if="canCancel" scope="col" class="px-5 py-3">
-                                    <span class="sr-only">Ações</span>
+                                    <span class="sr-only">{{ t('Actions') }}</span>
                                 </th>
                             </tr>
                         </thead>
@@ -180,26 +184,30 @@ const submit = () => {
                                 </td>
                                 <td v-if="canServe" class="px-5 py-1.5 whitespace-nowrap">
                                     <template v-if="item.served">
-                                        <span class="font-semibold text-leaf">Servida {{ item.served }}</span>
+                                        <span class="font-semibold text-leaf">{{
+                                            t('Served :time', { time: item.served })
+                                        }}</span>
                                         <button
                                             type="button"
                                             :disabled="busy === item.id"
-                                            :aria-label="`Desfazer entrega de ${item.customer}`"
+                                            :aria-label="t('Undo serving for :name', { name: item.customer })"
                                             class="min-h-11 text-[15px] text-ink-soft underline max-sm:block sm:ml-2"
                                             @click="serve(item, false)"
                                         >
-                                            Desfazer
+                                            {{ t('Undo') }}
                                         </button>
                                     </template>
                                     <button
                                         v-else
                                         type="button"
                                         :disabled="busy === item.id"
-                                        :aria-label="`Marcar reserva de ${item.customer} como servida`"
+                                        :aria-label="
+                                            t('Mark the reservation of :name as served', { name: item.customer })
+                                        "
                                         class="min-h-11 rounded-[10px] bg-leaf px-5 font-bold text-white disabled:opacity-60"
                                         @click="serve(item, true)"
                                     >
-                                        Servir
+                                        {{ t('Serve') }}
                                     </button>
                                 </td>
                                 <td class="px-5 py-3">{{ item.items }}</td>
@@ -207,9 +215,9 @@ const submit = () => {
                                 <td v-if="canCancel" class="px-5 py-1.5 text-right">
                                     <SecondaryButton
                                         v-if="!item.served"
-                                        :aria-label="`Cancelar reserva de ${item.customer}`"
+                                        :aria-label="t('Cancel the reservation of :name', { name: item.customer })"
                                         @click="askOne(meal, item)"
-                                        >Cancelar</SecondaryButton
+                                        >{{ t('Cancel') }}</SecondaryButton
                                     >
                                 </td>
                             </tr>
@@ -229,7 +237,7 @@ const submit = () => {
                 <p class="text-ink-soft">{{ target.detail }}</p>
                 <TextField
                     v-model="form.reason"
-                    label="Motivo (o cliente vai ver)"
+                    :label="t('Reason (the customer will see it)')"
                     required
                     maxlength="255"
                     autofocus
@@ -237,12 +245,15 @@ const submit = () => {
                 />
                 <p>
                     <strong>{{ brl(target.refund ?? 0) }}</strong>
-                    {{ target.data.meal ? 'voltam para o saldo dos clientes' : 'voltam para o saldo do cliente' }}, com
-                    aviso por e-mail.
+                    {{
+                        target.data.meal
+                            ? t('goes back to the customers’ balances, with an email notice.')
+                            : t('goes back to the customer’s balance, with an email notice.')
+                    }}
                 </p>
                 <div class="flex flex-wrap justify-end gap-3">
-                    <SecondaryButton class="min-h-[54px]" @click="dialog?.close()">Voltar</SecondaryButton>
-                    <PrimaryButton :disabled="form.processing">Confirmar cancelamento</PrimaryButton>
+                    <SecondaryButton class="min-h-[54px]" @click="dialog?.close()">{{ t('Back') }}</SecondaryButton>
+                    <PrimaryButton :disabled="form.processing">{{ t('Confirm cancellation') }}</PrimaryButton>
                 </div>
             </form>
         </dialog>

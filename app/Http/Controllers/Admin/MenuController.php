@@ -11,6 +11,7 @@ use App\Enums\Meal;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\UpdateMenuRequest;
 use App\Models\Dish;
+use App\Support\DateLabel;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
@@ -30,7 +31,7 @@ class MenuController extends Controller
 
         return Inertia::render('Admin/Menu', [
             'date'         => $day->toDateString(),
-            'dateLabel'    => $day->isoFormat('dddd, D [de] MMMM'),
+            'dateLabel'    => DateLabel::format($day, 'long'),
             'meal'         => $meal->value,
             'meals'        => array_map(fn(Meal $m): array => ['key' => $m->value, 'name' => $m->label()], Meal::cases()),
             'previousWeek' => $monday->subWeek()->toDateString(),
@@ -41,12 +42,12 @@ class MenuController extends Controller
 
                 return [
                     'date'   => $key,
-                    'week'   => ucfirst(rtrim($weekDay->isoFormat('ddd'), '.')),
+                    'week'   => ucfirst(DateLabel::format($weekDay, 'weekday')),
                     'number' => $weekDay->format('d'),
                     'tag'    => match (true) {
-                        $closed->contains($key) => 'Fechado',
-                        $filled->contains($key) => 'Com cardápio',
-                        default                 => 'Sem cardápio',
+                        $closed->contains($key) => __('Closed'),
+                        $filled->contains($key) => __('Menu set'),
+                        default                 => __('No menu'),
                     },
                 ];
             }, range(0, 6)),
@@ -63,6 +64,6 @@ class MenuController extends Controller
     {
         $publishMenu->handle($date->toDateString(), $meal, $request->validated('dishes'));
 
-        return back()->with('status', 'Cardápio publicado.');
+        return back()->with('status', __('Menu published.'));
     }
 }

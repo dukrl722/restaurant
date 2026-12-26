@@ -24,13 +24,13 @@ class CloseCreditRequest
             $current  = CreditRequest::query()->lockForUpdate()->findOrFail($request->id);
 
             if ($current->status !== CreditRequestStatus::Pending) {
-                throw ValidationException::withMessages(['request' => "O pedido nº {$current->id} já foi encerrado: {$current->status->label()}."]);
+                throw ValidationException::withMessages(['request' => __('Request no. :id is already closed: :status.', ['id' => $current->id, 'status' => $current->status->label()])]);
             }
 
             $current->update(['status' => $status, 'reason' => $reason, 'decided_by' => $admin?->id, 'decided_at' => now()]);
 
             if ($status === CreditRequestStatus::Approved) {
-                $this->postBalanceEntry->handle($customer, EntryType::Credit, $current->amount_cents, 'Créditos adicionados', "Pedido nº {$current->id}", author: $admin);
+                $this->postBalanceEntry->handle($customer, EntryType::Credit, $current->amount_cents, 'Credits added', __('Request no. :id', ['id' => $current->id], $customer->locale), author: $admin);
             }
 
             if ($status !== CreditRequestStatus::Cancelled) {

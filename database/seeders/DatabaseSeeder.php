@@ -14,15 +14,15 @@ class DatabaseSeeder extends Seeder
     public function run(PostBalanceEntry $postBalanceEntry): void
     {
         if (!app()->environment('local', 'testing')) {
-            $this->command?->warn('Contas de teste só são criadas em ambiente local.');
+            $this->command?->warn('Test accounts are only created in the local environment.');
 
             return;
         }
 
-        User::factory()->admin()->create(['name' => 'Administração', 'email' => 'admin@example.com']);
-        User::factory()->attendant()->create(['name' => 'Atendente de teste', 'email' => 'atendente@example.com']);
-        $customer = User::factory()->create(['name' => 'Cliente de teste', 'email' => 'cliente@example.com']);
-        $postBalanceEntry->handle($customer, EntryType::Credit, 10000, 'Créditos adicionados', 'Saldo de teste');
+        User::factory()->admin()->create(['name' => 'Administrator', 'email' => 'admin@example.com']);
+        User::factory()->attendant()->create(['name' => 'Test attendant', 'email' => 'atendente@example.com']);
+        $customer = User::factory()->create(['name' => 'Test customer', 'email' => 'cliente@example.com']);
+        $postBalanceEntry->handle($customer, EntryType::Credit, 10000, 'Credits added', 'Test balance');
 
         $this->call(DemoMenuSeeder::class);
     }

@@ -35,9 +35,9 @@ class LowBalance extends Notification implements ShouldQueue
     public function toMail(User $user): MailMessage
     {
         return new MailMessage()
-            ->subject('Seu saldo está baixo')
-            ->line('Seu saldo atual é de R$ ' . Money::toReais($user->balance_cents) . '.')
-            ->action('Adicionar créditos', route('credits.index'))
-            ->line('Para não receber mais este aviso, desligue em "Minha conta".');
+            ->subject(__('Your balance is low'))
+            ->line(__('Your current balance is R$ :amount.', ['amount' => Money::toReais($user->balance_cents)]))
+            ->action(__('Add credits'), route('credits.index'))
+            ->line(__('To stop receiving this alert, turn it off in "My account".'));
     }
 }

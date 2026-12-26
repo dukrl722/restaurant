@@ -17,6 +17,6 @@ class MenuCopyController extends Controller
         $source = CarbonImmutable::parse($request->string('from')->toString());
         $copied = $copyMenu->handle($source, $date, $request->validated('scope') === 'week');
 
-        return back()->with('status', $copied === 1 ? 'Cardápio copiado para 1 refeição.' : "Cardápio copiado para {$copied} refeições.");
+        return back()->with('status', trans_choice('Menu copied to 1 meal.|Menu copied to :count meals.', $copied));
     }
 }

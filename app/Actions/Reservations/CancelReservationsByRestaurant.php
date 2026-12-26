@@ -23,10 +23,11 @@ class CancelReservationsByRestaurant
             $reservations = Reservation::query()->active()->whereNull('served_at')->whereIn('id', $ids)->orderBy('id')->lockForUpdate()->get();
 
             foreach ($reservations as $reservation) {
-                $user = $users->findOrFail($reservation->user_id);
+                $user  = $users->findOrFail($reservation->user_id);
+                $title = $reservation->title($user->locale);
                 $reservation->update(['cancelled_at' => now()]);
-                $this->postBalanceEntry->handle($user, EntryType::Refund, $reservation->total_cents, 'Reserva cancelada pelo restaurante', "{$reservation->title()}. Motivo: {$reason}", $reservation, $admin);
-                $user->notify(new ReservationCancelled($reservation->title(), $reservation->total_cents, $reason)->afterCommit());
+                $this->postBalanceEntry->handle($user, EntryType::Refund, $reservation->total_cents, 'Reservation cancelled by the restaurant', __(':reservation. Reason: :reason', ['reservation' => $title, 'reason' => $reason], $user->locale), $reservation, $admin);
+                $user->notify(new ReservationCancelled($title, $reservation->total_cents, $reason)->afterCommit());
             }
 
             return $reservations->count();

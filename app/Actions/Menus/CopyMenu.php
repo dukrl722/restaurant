@@ -22,7 +22,7 @@ class CopyMenu
         }
 
         if ($source->equalTo($target)) {
-            $this->fail($wholeWeek ? 'Escolha uma semana diferente da atual.' : 'Escolha um dia diferente do atual.');
+            $this->fail($wholeWeek ? __('Choose a week other than the current one.') : __('Choose a day other than the current one.'));
         }
 
         return DB::transaction(function () use ($source, $target, $wholeWeek): int {
@@ -34,7 +34,7 @@ class CopyMenu
             $dishes      = Dish::query()->whereBetween('date', $sourceRange)->orderBy('position')->orderBy('id')->get()->groupBy($this->menuKey(...));
 
             if ($dishes->isEmpty()) {
-                $this->fail($wholeWeek ? 'Essa semana não tem cardápio.' : 'Esse dia não tem cardápio.');
+                $this->fail($wholeWeek ? __('That week has no menu.') : __('That day has no menu.'));
             }
 
             $filled = Dish::query()->whereBetween('date', $targetRange)->get()->groupBy($this->menuKey(...));
@@ -64,7 +64,7 @@ class CopyMenu
             }
 
             if ($copied === 0) {
-                $this->fail('Nada foi copiado: as refeições de destino já têm pratos ou os dias estão fechados.');
+                $this->fail(__('Nothing was copied: the target meals already have dishes or the days are closed.'));
             }
 
             return $copied;

@@ -7,6 +7,7 @@ import PrimaryButton from '../../Components/PrimaryButton.vue'
 import SecondaryButton from '../../Components/SecondaryButton.vue'
 import TextField from '../../Components/TextField.vue'
 import AppLayout from '../../Layouts/AppLayout.vue'
+import { t } from '../../lib/i18n'
 import { brl } from '../../lib/money'
 import type { CreditRequest, Paginated } from '../../types'
 
@@ -49,7 +50,7 @@ const decide = () => {
 </script>
 
 <template>
-    <AppLayout title="Créditos">
+    <AppLayout :title="t('Credits')">
         <p
             v-if="$page.props.errors.request"
             role="alert"
@@ -59,8 +60,10 @@ const decide = () => {
         </p>
 
         <section class="flex flex-col gap-3">
-            <h2 class="text-[22px] font-bold">Aguardando confirmação</h2>
-            <p v-if="!pending.length" class="rounded-xl border border-line bg-white p-6">Nenhum pedido aguardando.</p>
+            <h2 class="text-[22px] font-bold">{{ t('Awaiting confirmation') }}</h2>
+            <p v-if="!pending.length" class="rounded-xl border border-line bg-white p-6">
+                {{ t('No requests waiting.') }}
+            </p>
             <ul v-else class="flex flex-col gap-3">
                 <li
                     v-for="item in pending"
@@ -71,20 +74,24 @@ const decide = () => {
                         <p class="text-xl font-bold">{{ brl(item.amount) }}</p>
                         <p class="font-semibold">{{ item.customer }}</p>
                         <p class="text-[15px] break-words text-ink-soft">
-                            {{ item.email }}, pedido nº {{ item.id }}, {{ item.date }}
+                            {{
+                                t(':email, request no. :id, :date', { email: item.email, id: item.id, date: item.date })
+                            }}
                         </p>
                     </div>
                     <div class="flex flex-wrap gap-3">
-                        <SecondaryButton :aria-label="`Recusar pedido de ${item.customer}`" @click="ask(item, false)"
-                            >Recusar</SecondaryButton
+                        <SecondaryButton
+                            :aria-label="t('Reject the request from :name', { name: item.customer })"
+                            @click="ask(item, false)"
+                            >{{ t('Reject') }}</SecondaryButton
                         >
                         <button
                             type="button"
-                            :aria-label="`Confirmar pagamento de ${item.customer}`"
+                            :aria-label="t('Confirm payment from :name', { name: item.customer })"
                             class="min-h-11 rounded-[10px] bg-leaf px-5 font-bold text-white hover:bg-leaf-dark"
                             @click="ask(item, true)"
                         >
-                            Confirmar pagamento
+                            {{ t('Confirm payment') }}
                         </button>
                     </div>
                 </li>
@@ -96,9 +103,15 @@ const decide = () => {
             @submit.prevent="saveSettings"
         >
             <div>
-                <h2 class="text-lg font-bold"><label for="instructions">Como o cliente deve pagar</label></h2>
+                <h2 class="text-lg font-bold">
+                    <label for="instructions">{{ t('How the customer should pay') }}</label>
+                </h2>
                 <p class="text-ink-soft">
-                    Aparece para o cliente depois do pedido. Inclua a chave Pix e o nome de quem recebe, ou onde pagar.
+                    {{
+                        t(
+                            'Shown to the customer after the request. Include the Pix key and the name of the recipient, or where to pay.',
+                        )
+                    }}
                 </p>
             </div>
             <textarea
@@ -111,22 +124,22 @@ const decide = () => {
             <p v-if="settings.errors.instructions" role="alert" class="text-danger">
                 {{ settings.errors.instructions }}
             </p>
-            <PrimaryButton class="self-start" :disabled="settings.processing || !settings.isDirty"
-                >Salvar instruções</PrimaryButton
-            >
+            <PrimaryButton class="self-start" :disabled="settings.processing || !settings.isDirty">{{
+                t('Save instructions')
+            }}</PrimaryButton>
         </form>
 
         <section v-if="closed.data.length" class="flex flex-col gap-3">
-            <h2 class="text-[22px] font-bold">Encerrados</h2>
+            <h2 class="text-[22px] font-bold">{{ t('Closed requests') }}</h2>
             <div class="relative overflow-x-auto rounded-xl border border-line bg-white">
                 <table class="w-full min-w-[720px] text-left">
                     <thead class="border-b border-line text-sm text-ink-soft">
                         <tr>
-                            <th scope="col" class="px-5 py-3 font-semibold">Pedido</th>
-                            <th scope="col" class="px-5 py-3 font-semibold">Cliente</th>
-                            <th scope="col" class="px-5 py-3 text-right font-semibold">Valor</th>
-                            <th scope="col" class="px-5 py-3 font-semibold">Situação</th>
-                            <th scope="col" class="px-5 py-3 font-semibold">Quem decidiu</th>
+                            <th scope="col" class="px-5 py-3 font-semibold">{{ t('Request') }}</th>
+                            <th scope="col" class="px-5 py-3 font-semibold">{{ t('Customer') }}</th>
+                            <th scope="col" class="px-5 py-3 text-right font-semibold">{{ t('Amount') }}</th>
+                            <th scope="col" class="px-5 py-3 font-semibold">{{ t('Status') }}</th>
+                            <th scope="col" class="px-5 py-3 font-semibold">{{ t('Decided by') }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -136,7 +149,7 @@ const decide = () => {
                             class="border-b border-line align-top last:border-0"
                         >
                             <td class="px-5 py-3 whitespace-nowrap">
-                                nº {{ item.id }}
+                                {{ t('No. :id', { id: item.id }) }}
                                 <div class="text-[15px] text-ink-soft">{{ item.date }}</div>
                             </td>
                             <th scope="row" class="px-5 py-3 font-semibold">{{ item.customer }}</th>
@@ -162,26 +175,33 @@ const decide = () => {
                 <h2 id="decide-title" class="text-[22px] leading-tight font-bold">
                     {{
                         target.approve
-                            ? `Você recebeu ${brl(target.amount)} de ${target.customer}?`
-                            : `Recusar o pedido de ${target.customer}?`
+                            ? t('Did you receive :amount from :name?', {
+                                  amount: brl(target.amount),
+                                  name: target.customer,
+                              })
+                            : t('Reject the request from :name?', { name: target.customer })
                     }}
                 </h2>
                 <p v-if="target.approve" class="text-ink-soft">
-                    Confira no extrato antes de confirmar. O valor entra no saldo na hora, e o cliente recebe um e-mail.
+                    {{
+                        t(
+                            'Check your statement before confirming. The amount is added to the balance right away, and the customer gets an email.',
+                        )
+                    }}
                 </p>
                 <TextField
                     v-else
                     v-model="form.reason"
-                    label="Motivo (o cliente vai ver)"
+                    :label="t('Reason (the customer will see it)')"
                     required
                     maxlength="255"
                     autofocus
                     :error="form.errors.reason"
                 />
                 <div class="flex flex-wrap justify-end gap-3">
-                    <SecondaryButton class="min-h-[54px]" @click="dialog?.close()">Voltar</SecondaryButton>
+                    <SecondaryButton class="min-h-[54px]" @click="dialog?.close()">{{ t('Back') }}</SecondaryButton>
                     <PrimaryButton :disabled="form.processing">{{
-                        target.approve ? 'Sim, adicionar créditos' : 'Recusar pedido'
+                        target.approve ? t('Yes, add credits') : t('Reject request')
                     }}</PrimaryButton>
                 </div>
             </form>

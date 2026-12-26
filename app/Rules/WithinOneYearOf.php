@@ -17,7 +17,7 @@ class WithinOneYearOf implements ValidationRule
         $isDate = fn(mixed $date): bool => is_string($date) && CarbonImmutable::hasFormat($date, 'Y-m-d');
 
         if ($isDate($this->start) && $isDate($value) && CarbonImmutable::parse($this->start)->diffInDays(CarbonImmutable::parse($value)) >= 366) {
-            $fail('Escolha um período de até um ano.');
+            $fail(__('Choose a period of up to one year.'));
         }
     }
 }

@@ -15,11 +15,11 @@ class BalanceEntryFactory extends Factory
     /** @return array<string, mixed> */
     public function definition(): array
     {
-        return ['user_id' => User::factory(), 'type' => EntryType::Credit, 'amount_cents' => 5000, 'balance_after_cents' => 5000, 'title' => 'Créditos adicionados'];
+        return ['user_id' => User::factory(), 'type' => EntryType::Credit, 'amount_cents' => 5000, 'balance_after_cents' => 5000, 'title' => 'Credits added'];
     }
 
     public function withdrawal(): static
     {
-        return $this->state(['type' => EntryType::Adjustment, 'amount_cents' => -1000, 'title' => 'Créditos retirados']);
+        return $this->state(['type' => EntryType::Adjustment, 'amount_cents' => -1000, 'title' => 'Credits removed']);
     }
 }

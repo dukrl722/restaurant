@@ -19,6 +19,6 @@ class CreditRequestApprovalController extends Controller
     {
         $closeCreditRequest->handle($credit, CreditRequestStatus::Approved, $user);
 
-        return back()->with('status', 'Pagamento confirmado: R$ ' . Money::toReais($credit->amount_cents) . " no saldo de {$credit->user->name}.");
+        return back()->with('status', __('Payment confirmed: R$ :amount added to the balance of :name.', ['amount' => Money::toReais($credit->amount_cents), 'name' => $credit->user->name]));
     }
 }

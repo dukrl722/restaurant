@@ -14,7 +14,7 @@ class EnsureDayIsNotPast
     public function handle(Request $request, Closure $next): Response
     {
         $day = $request->route('date');
-        abort_if($day instanceof CarbonImmutable && $day->isBefore(CarbonImmutable::today()), Response::HTTP_FORBIDDEN, 'Dias passados não podem ser alterados.');
+        abort_if($day instanceof CarbonImmutable && $day->isBefore(CarbonImmutable::today()), Response::HTTP_FORBIDDEN, __('Past days cannot be changed.'));
 
         return $next($request);
     }

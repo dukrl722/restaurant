@@ -23,9 +23,9 @@ class StoreBalanceEntryRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'amount.regex'       => 'Informe um valor como 50,00.',
-            'amount.not_regex'   => 'Informe um valor maior que zero.',
-            'reason.required_if' => 'Informe o motivo da retirada.',
+            'amount.regex'       => __('Enter an amount like 50,00.'),
+            'amount.not_regex'   => __('Enter an amount greater than zero.'),
+            'reason.required_if' => __('Enter the reason for the withdrawal.'),
         ];
     }
 }

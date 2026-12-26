@@ -10,6 +10,7 @@ use App\Models\MealSetting;
 use App\Models\Reservation;
 use App\Models\ReservationItem;
 use App\Models\TimeSlot;
+use App\Support\DateLabel;
 use Carbon\CarbonImmutable;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -23,8 +24,8 @@ class KitchenSheetController extends Controller
 
         return Inertia::render('Admin/KitchenSheet', [
             'date'      => $date->toDateString(),
-            'title'     => $meal->label() . ', ' . $date->isoFormat('dddd, D [de] MMMM'),
-            'printedAt' => now()->format('d/m/Y, H:i'),
+            'title'     => $meal->label() . ', ' . DateLabel::format($date, 'long'),
+            'printedAt' => DateLabel::format(now(), 'date_time'),
             'warning'   => $this->warning($date, $meal),
             'times'     => $times->map(fn(string $time) => ['time' => $time, 'total' => $reservations->where('time', $time)->sum('quantity')]),
             'total'     => $reservations->sum('quantity'),
@@ -44,13 +45,15 @@ class KitchenSheetController extends Controller
         $setting = MealSetting::query()->where('meal', $meal)->firstOrFail();
 
         if (!$setting->isLateFor($day)) {
-            return "Os números ainda podem mudar: o prazo vai até as {$setting->deadline} do dia.";
+            return __('The numbers may still change: the deadline is :time on the day.', ['time' => $setting->deadline]);
         }
 
         $last = TimeSlot::query()->where('meal', $meal)->max('time');
 
-        return $last && $day->setTimeFromTimeString($last)->isFuture()
-            ? 'O prazo já passou, mas ainda podem entrar reservas fora do prazo.'
-            : null;
+        if (!$last || !$day->setTimeFromTimeString($last)->isFuture()) {
+            return null;
+        }
+
+        return __('The deadline has passed, but late reservations can still come in.');
     }
 }

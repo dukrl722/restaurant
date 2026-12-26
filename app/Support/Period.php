@@ -24,6 +24,6 @@ final readonly class Period
 
     public function filename(string $name): string
     {
-        return "{$name}-" . implode('-a-', $this->dates()) . '.csv';
+        return "{$name}-" . implode('_', $this->dates()) . '.csv';
     }
 }

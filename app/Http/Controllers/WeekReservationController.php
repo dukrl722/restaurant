@@ -10,6 +10,7 @@ use App\Http\Requests\StoreWeekReservationRequest;
 use App\Models\Dish;
 use App\Models\Reservation;
 use App\Models\User;
+use App\Support\DateLabel;
 use Carbon\CarbonImmutable;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Http\RedirectResponse;
@@ -32,7 +33,7 @@ class WeekReservationController extends Controller
         return Inertia::render('ReservationsWeek', [
             'days' => $days->map(fn(Dish $dish): array => [
                 'date'  => $dish->date->toDateString(),
-                'label' => $dish->date->isoFormat('ddd') . ' ' . $dish->date->format('d/m'),
+                'label' => DateLabel::format($dish->date, 'short'),
                 'meals' => $listMealAvailability->handle($dish->date, $upcoming),
             ]),
         ]);
@@ -42,6 +43,6 @@ class WeekReservationController extends Controller
     {
         $count = count($reserveMeals->handle($user, $request->toData(), $request->validated('notes'), $request->integer('total')));
 
-        return to_route('reservations.index')->with('status', ($count === 1 ? 'Reserva confirmada.' : "{$count} reservas confirmadas.") . ' O valor foi descontado do seu saldo.');
+        return to_route('reservations.index')->with('status', trans_choice('Reservation confirmed. The amount was charged to your balance.|:count reservations confirmed. The amount was charged to your balance.', $count));
     }
 }

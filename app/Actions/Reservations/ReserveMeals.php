@@ -43,11 +43,11 @@ class ReserveMeals
             $total = array_sum(array_map(fn(array $plan): int => $plan['data']['total_cents'], $plans));
 
             if ($total !== $expectedTotal) {
-                $this->fail('O preço mudou. Confira o novo valor e confirme de novo.');
+                $this->fail(__('The price has changed. Check the new amount and confirm again.'));
             }
 
             if ($total > $locked->balance_cents) {
-                throw ValidationException::withMessages(['balance' => 'Saldo insuficiente. Faltam R$ ' . Money::toReais($total - $locked->balance_cents) . '.']);
+                throw ValidationException::withMessages(['balance' => __('Insufficient balance. You need R$ :amount more.', ['amount' => Money::toReais($total - $locked->balance_cents)])]);
             }
 
             return array_map(fn(array $plan): Reservation => $this->store($user, $plan, $notes), $plans);
@@ -95,7 +95,7 @@ class ReserveMeals
 
             try {
                 if (isset($seen[$meal])) {
-                    $this->fail('Há mais de um pedido para esta refeição.');
+                    $this->fail(__('There is more than one order for this meal.'));
                 }
 
                 $seen[$meal] = true;
@@ -124,25 +124,25 @@ class ReserveMeals
         $today                                                                           = CarbonImmutable::today();
 
         if ($date->isBefore($today) || $date->isAfter($today->addDays(Reservation::MAX_DAYS_AHEAD))) {
-            $this->fail('Este dia não está disponível para reserva.');
+            $this->fail(__('This day is not available for reservations.'));
         }
 
         if (DB::table('closed_days')->where('date', $day)->exists()) {
-            $this->fail('O restaurante está fechado neste dia.');
+            $this->fail(__('The restaurant is closed on this day.'));
         }
 
         if (!$slot instanceof TimeSlot || !$date->setTimeFromTimeString($slot->time)->isFuture()) {
-            $this->fail('Este horário não está mais disponível.');
+            $this->fail(__('This time is no longer available.'));
         }
 
         if ($user->reservations()->active()->where('date', $day)->where('meal', $meal)->exists()) {
-            $this->fail('Você já tem reserva para esta refeição.');
+            $this->fail(__('You already have a reservation for this meal.'));
         }
 
         $dishes = $this->resolveOrderedDishes->handle($day, $meal, $quantities);
 
         if ($quantity > $slot->seats - $this->countTakenSeats->handle($day, $meal, $time)) {
-            $this->fail('Não há vagas suficientes neste horário.');
+            $this->fail(__('There are not enough seats at this time.'));
         }
 
         $lateFee = $setting->isLateFor($date) ? $setting->late_fee_cents : 0;
@@ -166,7 +166,7 @@ class ReserveMeals
     {
         $reservation = Reservation::query()->create([...$plan['data'], 'user_id' => $user->id, 'notes' => $notes]);
         $reservation->items()->createMany($plan['items']);
-        $detail = $reservation->summary() . ($reservation->wasLate() ? ' (fora do prazo)' : '');
+        $detail = $reservation->wasLate() ? __(':dishes (late reservation)', ['dishes' => $reservation->summary()]) : $reservation->summary();
         $this->postBalanceEntry->handle($user, EntryType::Reservation, -$reservation->total_cents, $reservation->title(), $detail, $reservation);
 
         return $reservation;

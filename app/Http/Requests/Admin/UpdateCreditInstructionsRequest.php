@@ -19,6 +19,6 @@ class UpdateCreditInstructionsRequest extends FormRequest
     /** @return array<string, string> */
     public function attributes(): array
     {
-        return ['instructions' => 'instruções'];
+        return ['instructions' => __('instructions')];
     }
 }

@@ -5,6 +5,7 @@ declare(strict_types = 1);
 namespace App\Models;
 
 use App\Enums\EntryType;
+use App\Support\DateLabel;
 use Database\Factories\BalanceEntryFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -42,9 +43,9 @@ class BalanceEntry extends Model
     {
         return [
             'id'      => $this->id,
-            'date'    => $this->created_at->format('d/m/Y, H:i'),
+            'date'    => DateLabel::format($this->created_at, 'date_time'),
             'type'    => $this->type->label(),
-            'title'   => $this->title,
+            'title'   => __($this->title),
             'detail'  => $this->detail,
             'amount'  => $this->amount_cents,
             'balance' => $this->balance_after_cents,

@@ -12,6 +12,7 @@ use App\Models\BalanceEntry;
 use App\Models\Reservation;
 use App\Models\ReservationItem;
 use App\Models\User;
+use App\Support\DateLabel;
 use App\Support\Period;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
@@ -80,10 +81,10 @@ class ReportController extends Controller
         $lastMonth = $today->startOfMonth()->subMonth();
 
         return array_map(fn(array $p) => ['label' => $p[0], 'from' => $p[1]->toDateString(), 'to' => $p[2]->toDateString()], [
-            ['Últimos 7 dias', $today->subDays(6), $today],
-            ['Este mês', $today->startOfMonth(), $today],
-            ['Mês passado', $lastMonth, $lastMonth->endOfMonth()],
-            ['Este ano', $today->startOfYear(), $today],
+            [__('Last 7 days'), $today->subDays(6), $today],
+            [__('This month'), $today->startOfMonth(), $today],
+            [__('Last month'), $lastMonth, $lastMonth->endOfMonth()],
+            [__('This year'), $today->startOfYear(), $today],
         ]);
     }
 
@@ -109,8 +110,8 @@ class ReportController extends Controller
             $rows     = $groups->get($key, collect());
             $series[] = [
                 'key'     => $key,
-                'short'   => $daily ? $day->format('d/m') : rtrim($day->isoFormat('MMM'), '.'),
-                'label'   => $daily ? rtrim($day->isoFormat('ddd'), '.') . ' ' . $day->format('d/m') : $day->isoFormat('MMMM [de] YYYY'),
+                'short'   => DateLabel::format($day, $daily ? 'day_month' : 'month'),
+                'label'   => DateLabel::format($day, $daily ? 'short' : 'month_year'),
                 'lunch'   => (int) $rows->where('meal', Meal::Lunch->value)->sum('meals'),
                 'dinner'  => (int) $rows->where('meal', Meal::Dinner->value)->sum('meals'),
                 'revenue' => (int) $rows->sum('revenue'),

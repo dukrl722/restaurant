@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, ref, useId } from 'vue'
 
+import { t } from '../lib/i18n'
+
 defineOptions({ inheritAttrs: false })
 const { type = 'text' } = defineProps<{ label: string; type?: string; error?: string; className?: string }>()
 const model = defineModel<string>({ default: '' })
@@ -27,11 +29,11 @@ const isPassword = computed(() => type === 'password')
             <button
                 v-if="isPassword"
                 type="button"
-                :aria-label="revealed ? 'Ocultar senha' : 'Mostrar senha'"
+                :aria-label="revealed ? t('Hide password') : t('Show password')"
                 class="absolute top-1 right-1 min-h-11 rounded-lg px-3 text-[15px] font-semibold text-leaf"
                 @click="revealed = !revealed"
             >
-                {{ revealed ? 'Ocultar' : 'Mostrar' }}
+                {{ revealed ? t('Hide') : t('Show') }}
             </button>
         </div>
         <p v-if="error" :id="`${id}-error`" role="alert" class="text-danger">{{ error }}</p>

@@ -15,6 +15,6 @@ class DayClosingController extends Controller
     {
         $closeDay->handle($date->toDateString());
 
-        return back()->with('status', 'Dia fechado.');
+        return back()->with('status', __('Day closed.'));
     }
 }

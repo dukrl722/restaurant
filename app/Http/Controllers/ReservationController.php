@@ -15,6 +15,7 @@ use App\Models\MealSetting;
 use App\Models\Reservation;
 use App\Models\ReservationItem;
 use App\Models\User;
+use App\Support\DateLabel;
 use App\Support\Money;
 use Carbon\CarbonImmutable;
 use Illuminate\Container\Attributes\CurrentUser;
@@ -52,7 +53,7 @@ class ReservationController extends Controller
             'upcoming' => $upcoming->map(fn(Reservation $r): array => [
                 'id'        => $r->id,
                 'title'     => $r->title(),
-                'detail'    => $r->summary() . ($r->wasLate() ? ' (fora do prazo)' : ''),
+                'detail'    => $r->wasLate() ? __(':dishes (late reservation)', ['dishes' => $r->summary()]) : $r->summary(),
                 'canCancel' => $r->isOpenForCustomer($settings[$r->meal->value]),
             ]),
         ]);
@@ -63,13 +64,13 @@ class ReservationController extends Controller
         $date = CarbonImmutable::parse($request->string('date')->toString());
         $reserveMeal->handle($user, $date, Meal::from($request->string('meal')->toString()), $request->string('time')->toString(), $request->toData(), $request->validated('notes'), $request->integer('total'));
 
-        return to_route('reservations.index', ['data' => $date->toDateString()])->with('status', 'Reserva confirmada. O valor foi descontado do seu saldo.');
+        return to_route('reservations.index', ['data' => $date->toDateString()])->with('status', __('Reservation confirmed. The amount was charged to your balance.'));
     }
 
     public function edit(Reservation $reservation, ListMealAvailability $listMealAvailability): Response | RedirectResponse
     {
         if (!$reservation->isOpenForCustomer(MealSetting::byMeal()[$reservation->meal->value])) {
-            return to_route('reservations.index')->withErrors(['reservation' => 'Esta reserva não pode mais ser alterada.']);
+            return to_route('reservations.index')->withErrors(['reservation' => __('This reservation can no longer be changed.')]);
         }
 
         return Inertia::render('ReservationEdit', [
@@ -90,28 +91,26 @@ class ReservationController extends Controller
         $changed    = $changeReservation->handle($reservation, $request->string('time')->toString(), $request->toData(), $request->validated('notes'), $request->integer('total'));
         $difference = $changed->total_cents - $reservation->total_cents;
 
-        return to_route('reservations.index', ['data' => $reservation->date->toDateString()])->with('status', 'Reserva alterada.' . match (true) {
-            $difference > 0 => ' Descontamos R$ ' . Money::toReais($difference) . ' do seu saldo.',
-            $difference < 0 => ' Devolvemos R$ ' . Money::toReais(-$difference) . ' ao seu saldo.',
-            default         => '',
+        return to_route('reservations.index', ['data' => $reservation->date->toDateString()])->with('status', match (true) {
+            $difference > 0 => __('Reservation changed. We charged R$ :amount to your balance.', ['amount' => Money::toReais($difference)]),
+            $difference < 0 => __('Reservation changed. We returned R$ :amount to your balance.', ['amount' => Money::toReais(-$difference)]),
+            default         => __('Reservation changed.'),
         });
     }
 
     /** @return array{date: string, week: string, number: string, label: string, closed: bool, tag: string} */
     private function dayRow(CarbonImmutable $day, bool $closed): array
     {
-        $week = rtrim($day->isoFormat('ddd'), '.');
-
         return [
             'date'   => $day->toDateString(),
-            'week'   => ucfirst($week),
+            'week'   => ucfirst(DateLabel::format($day, 'weekday')),
             'number' => $day->format('d'),
-            'label'  => mb_strtolower($week) . ' ' . $day->format('d/m'),
+            'label'  => DateLabel::format($day, 'short'),
             'closed' => $closed,
             'tag'    => match (true) {
-                $closed         => 'Fechado',
-                $day->isToday() => 'Hoje',
-                default         => 'Aberto',
+                $closed         => __('Closed'),
+                $day->isToday() => __('Today'),
+                default         => __('Open'),
             },
         ];
     }

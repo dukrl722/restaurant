@@ -19,7 +19,7 @@ class ReservationCancellationController extends Controller
         $count = $cancelReservationsByRestaurant->handle([$reservation->id], $request->string('reason')->toString(), $user);
 
         return back()->with('status', $count === 0
-            ? 'Nenhuma reserva para cancelar: já estavam canceladas ou servidas.'
-            : 'Reserva cancelada. O valor voltou para o saldo do cliente, que será avisado por e-mail.');
+            ? __('No reservations to cancel: they were already cancelled or served.')
+            : __('Reservation cancelled. The amount is back in the customer\'s balance, and they will be notified by email.'));
     }
 }

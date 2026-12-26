@@ -31,11 +31,11 @@ class ReservationCancelled extends Notification implements ShouldQueue
     public function toMail(User $user): MailMessage
     {
         return new MailMessage()
-            ->subject('Sua reserva foi cancelada')
-            ->line('O restaurante precisou cancelar esta reserva:')
+            ->subject(__('Your reservation was cancelled'))
+            ->line(__('The restaurant had to cancel this reservation:'))
             ->line($this->reservation)
-            ->line("Motivo: {$this->reason}")
-            ->line('O valor de R$ ' . Money::toReais($this->refundCents) . ' já voltou para o seu saldo.')
-            ->action('Ver histórico', route('history.index'));
+            ->line(__('Reason: :reason', ['reason' => $this->reason]))
+            ->line(__('R$ :amount is already back in your balance.', ['amount' => Money::toReais($this->refundCents)]))
+            ->action(__('See history'), route('history.index'));
     }
 }

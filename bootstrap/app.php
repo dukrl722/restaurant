@@ -8,6 +8,7 @@ use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Http\Middleware\EnsureUserIsCustomer;
 use App\Http\Middleware\EnsureUserIsStaff;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\SetLocale;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -21,7 +22,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->authenticateSessions();
-        $middleware->web(append: [HandleInertiaRequests::class]);
+        $middleware->web(append: [SetLocale::class, HandleInertiaRequests::class]);
         $middleware->alias(['active' => EnsureUserIsActive::class, 'admin' => EnsureUserIsAdmin::class, 'staff' => EnsureUserIsStaff::class, 'customer' => EnsureUserIsCustomer::class, 'not-past' => EnsureDayIsNotPast::class]);
         $middleware->redirectGuestsTo(fn() => route('login'));
         $middleware->redirectUsersTo(fn() => route('home'));

@@ -44,7 +44,7 @@ class CustomerController extends Controller
         $customer = User::query()->create([...$request->validated(), 'password' => Str::random(40)]);
         $sendInvitation->handle($customer);
 
-        return to_route('admin.customers.index')->with('status', "Cliente cadastrado. O convite chega em instantes para {$customer->email}.");
+        return to_route('admin.customers.index')->with('status', __('Customer added. The invitation will reach :email shortly.', ['email' => $customer->email]));
     }
 
     public function edit(User $customer): Response
@@ -59,6 +59,6 @@ class CustomerController extends Controller
     {
         $customer->update($request->validated());
 
-        return to_route('admin.customers.index')->with('status', 'Cliente atualizado.');
+        return to_route('admin.customers.index')->with('status', __('Customer updated.'));
     }
 }

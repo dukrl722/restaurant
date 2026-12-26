@@ -24,9 +24,9 @@ class ReportPeriodRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'required_with'  => 'Informe as duas datas.',
-            'date_format'    => 'Data inválida.',
-            'after_or_equal' => 'A data final não pode ser anterior à inicial.',
+            'required_with'  => __('Enter both dates.'),
+            'date_format'    => __('Invalid date.'),
+            'after_or_equal' => __('The end date cannot be before the start date.'),
         ];
     }
 

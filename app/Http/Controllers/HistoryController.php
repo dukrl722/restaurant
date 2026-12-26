@@ -21,7 +21,7 @@ class HistoryController extends Controller
 
         return Inertia::render('History', [
             'type'    => $type?->value,
-            'types'   => array_map(fn(EntryType $t): array => ['key' => $t->value, 'name' => $t->label() . 's'], EntryType::cases()),
+            'types'   => array_map(fn(EntryType $t): array => ['key' => $t->value, 'name' => $t->pluralLabel()], EntryType::cases()),
             'ratings' => ReservationItem::query()->rateableBy($user)->with('reservation.items')->get()
                 ->sortByDesc(fn(ReservationItem $item) => $item->reservation->served_at)->values()
                 ->map(fn(ReservationItem $item): array => [

@@ -18,13 +18,13 @@ class ResolveOrderedDishes
     public function handle(string $day, Meal $meal, array $quantities): array
     {
         if (array_sum($quantities) > Reservation::MAX_MEALS) {
-            throw ValidationException::withMessages(['reservation' => 'São permitidas até ' . Reservation::MAX_MEALS . ' refeições por reserva.']);
+            throw ValidationException::withMessages(['reservation' => __('Up to :max meals are allowed per reservation.', ['max' => Reservation::MAX_MEALS])]);
         }
 
         $dishes = Dish::query()->where('date', $day)->where('meal', $meal)->whereIn('id', array_keys($quantities))->orderBy('position')->get();
 
         if ($dishes->count() !== count($quantities)) {
-            throw ValidationException::withMessages(['reservation' => 'O cardápio mudou. Escolha os pratos de novo.']);
+            throw ValidationException::withMessages(['reservation' => __('The menu has changed. Choose the dishes again.')]);
         }
 
         return array_values($dishes->map(fn(Dish $dish): array => ['dish_id' => $dish->id, 'dish_name' => $dish->name, 'quantity' => $quantities[$dish->id]])->all());

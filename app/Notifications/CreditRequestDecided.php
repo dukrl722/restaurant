@@ -30,18 +30,18 @@ class CreditRequestDecided extends Notification implements ShouldQueue
 
     public function toMail(User $user): MailMessage
     {
-        $amount = 'R$ ' . Money::toReais($this->amountCents);
+        $amount = Money::toReais($this->amountCents);
 
         return $this->rejectionReason === null
             ? new MailMessage()
-                ->subject('Seus créditos foram adicionados')
-                ->line("O pagamento foi confirmado, e {$amount} entraram no seu saldo.")
-                ->action('Reservar', route('reservations.index'))
+                ->subject(__('Your credits were added'))
+                ->line(__('The payment was confirmed, and R$ :amount was added to your balance.', ['amount' => $amount]))
+                ->action(__('Reserve'), route('reservations.index'))
             : new MailMessage()
-                ->subject('Seu pedido de créditos foi recusado')
-                ->line("O restaurante recusou o seu pedido de {$amount}.")
-                ->line("Motivo: {$this->rejectionReason}")
-                ->line('Nada foi adicionado ao seu saldo. Em caso de dúvida, fale com a administração.')
-                ->action('Ver meus pedidos', route('credits.index'));
+                ->subject(__('Your credit request was declined'))
+                ->line(__('The restaurant declined your request for R$ :amount.', ['amount' => $amount]))
+                ->line(__('Reason: :reason', ['reason' => $this->rejectionReason]))
+                ->line(__('Nothing was added to your balance. If you have questions, contact the administration.'))
+                ->action(__('See my requests'), route('credits.index'));
     }
 }

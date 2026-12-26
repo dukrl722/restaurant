@@ -1,15 +1,17 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3'
 
+import { t } from '../lib/i18n'
+
 const page = usePage()
 const tabs = [
-    { label: 'Um dia', href: '/reservas', week: false },
-    { label: 'Vários dias', href: '/reservas/semana', week: true },
+    { label: t('One day'), href: '/reservas', week: false },
+    { label: t('Several days'), href: '/reservas/semana', week: true },
 ]
 </script>
 
 <template>
-    <nav aria-label="Como reservar" class="flex flex-wrap gap-2">
+    <nav :aria-label="t('How to reserve')" class="flex flex-wrap gap-2">
         <Link
             v-for="tab in tabs"
             :key="tab.href"

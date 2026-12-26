@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t, tc } from '../lib/i18n'
 import type { Slot } from '../types'
 
 defineProps<{ slots: Slot[]; selected?: string }>()
@@ -22,9 +23,7 @@ defineEmits<{ select: [time: string] }>()
             @click="$emit('select', item.time)"
         >
             <span class="text-[17px] font-semibold">{{ item.time }}</span>
-            <span class="text-[13px]">{{
-                item.left ? `${item.left} ${item.left === 1 ? 'vaga' : 'vagas'}` : 'Lotado'
-            }}</span>
+            <span class="text-[13px]">{{ item.left ? tc(':count seat|:count seats', item.left) : t('Full') }}</span>
         </button>
     </div>
 </template>

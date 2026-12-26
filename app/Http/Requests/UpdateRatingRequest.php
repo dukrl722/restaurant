@@ -20,12 +20,12 @@ class UpdateRatingRequest extends FormRequest
     /** @return array<string, string> */
     public function messages(): array
     {
-        return ['rating.*' => 'Escolha uma nota de 1 a 5.'];
+        return ['rating.*' => __('Choose a rating from 1 to 5.')];
     }
 
     /** @return array<string, string> */
     public function attributes(): array
     {
-        return ['comment' => 'comentário'];
+        return ['comment' => __('comment')];
     }
 }

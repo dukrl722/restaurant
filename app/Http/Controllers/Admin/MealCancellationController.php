@@ -20,9 +20,9 @@ class MealCancellationController extends Controller
         $count        = $cancelReservationsByRestaurant->handle(array_values($reservations->modelKeys()), $request->string('reason')->toString(), $user);
 
         return back()->with('status', match ($count) {
-            0       => 'Nenhuma reserva para cancelar: já estavam canceladas ou servidas.',
-            1       => 'Reserva cancelada. O valor voltou para o saldo do cliente, que será avisado por e-mail.',
-            default => "{$count} reservas canceladas. Os valores voltaram para o saldo dos clientes, que serão avisados por e-mail.",
+            0       => __('No reservations to cancel: they were already cancelled or served.'),
+            1       => __('Reservation cancelled. The amount is back in the customer\'s balance, and they will be notified by email.'),
+            default => __('Reservations cancelled: :count. The amounts are back in the customers\' balances, and they will be notified by email.', ['count' => $count]),
         });
     }
 }

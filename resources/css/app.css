@@ -15,7 +15,7 @@
     --color-sun: #f0b429;
     --color-danger: #a3261b;
 
-    /* Gráficos: par conferido para daltonismo. */
+    /* Chart pair checked for color blindness. */
     --color-lunch: #2a7f59;
     --color-dinner: #e0a21c;
 }

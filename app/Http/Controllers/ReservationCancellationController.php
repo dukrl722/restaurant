@@ -14,6 +14,6 @@ class ReservationCancellationController extends Controller
     {
         $cancelReservation->handle($reservation);
 
-        return back()->with('status', 'Reserva cancelada. O valor voltou para o seu saldo.');
+        return back()->with('status', __('Reservation cancelled. The amount is back in your balance.'));
     }
 }

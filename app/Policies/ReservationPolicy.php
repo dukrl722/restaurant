@@ -23,7 +23,7 @@ class ReservationPolicy
         }
 
         return $reservation->date->isBefore(CarbonImmutable::today())
-            ? Response::deny('Reservas de dias passados não podem ser canceladas.')
+            ? Response::deny(__('Reservations from past days cannot be cancelled.'))
             : Response::allow();
     }
 
@@ -34,7 +34,7 @@ class ReservationPolicy
         }
 
         return $reservation->date->isAfter(CarbonImmutable::today())
-            ? Response::deny('Só é possível servir reservas de hoje ou de dias passados.')
+            ? Response::deny(__('Only reservations from today or past days can be served.'))
             : Response::allow();
     }
 }

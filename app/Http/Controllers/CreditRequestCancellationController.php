@@ -15,6 +15,6 @@ class CreditRequestCancellationController extends Controller
     {
         $closeCreditRequest->handle($credit, CreditRequestStatus::Cancelled);
 
-        return back()->with('status', 'Pedido cancelado.');
+        return back()->with('status', __('Request cancelled.'));
     }
 }

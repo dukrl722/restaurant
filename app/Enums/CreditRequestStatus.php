@@ -14,10 +14,10 @@ enum CreditRequestStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Pending   => 'Aguardando',
-            self::Approved  => 'Confirmado',
-            self::Rejected  => 'Recusado',
-            self::Cancelled => 'Cancelado pelo cliente',
+            self::Pending   => __('Waiting'),
+            self::Approved  => __('Confirmed'),
+            self::Rejected  => __('Rejected'),
+            self::Cancelled => __('Cancelled by the customer'),
         };
     }
 }

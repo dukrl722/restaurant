@@ -22,14 +22,14 @@ class UpdatePasswordRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'current_password.current_password' => 'A senha atual não confere.',
-            'password.different'                => 'Escolha uma senha diferente da atual.',
+            'current_password.current_password' => __('The current password is incorrect.'),
+            'password.different'                => __('Choose a password different from the current one.'),
         ];
     }
 
     /** @return array<string, string> */
     public function attributes(): array
     {
-        return ['current_password' => 'senha atual', 'password' => 'nova senha'];
+        return ['current_password' => __('current password'), 'password' => __('new password')];
     }
 }

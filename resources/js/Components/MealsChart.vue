@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 
+import { t, tc } from '../lib/i18n'
 import { brl, number } from '../lib/money'
 import type { SalesPoint } from '../types'
 
@@ -20,25 +21,37 @@ const top = computed(() => ticks.value.at(-1) ?? 1)
 const height = (value: number) => `${(value / top.value) * 100}%`
 const labelEvery = computed(() => Math.ceil(props.series.length / 8))
 const describe = (item: SalesPoint) =>
-    `${item.label}: ${total(item)} refeições, ${item.lunch} de almoço e ${item.dinner} de janta, ${brl(item.revenue)}`
+    tc(
+        ':label: :count meal, :lunch lunch and :dinner dinner, :revenue|:label: :count meals, :lunch lunch and :dinner dinner, :revenue',
+        total(item),
+        { label: item.label, lunch: item.lunch, dinner: item.dinner, revenue: brl(item.revenue) },
+    )
 </script>
 
 <template>
     <div class="flex flex-col gap-4">
         <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
-            <ul class="flex gap-4 text-[15px]" aria-label="Legenda">
-                <li class="flex items-center gap-2"><span class="size-3 rounded-[3px] bg-lunch" />Almoço</li>
-                <li class="flex items-center gap-2"><span class="size-3 rounded-[3px] bg-dinner" />Janta</li>
+            <ul class="flex gap-4 text-[15px]" :aria-label="t('Legend')">
+                <li class="flex items-center gap-2"><span class="size-3 rounded-[3px] bg-lunch" />{{ t('Lunch') }}</li>
+                <li class="flex items-center gap-2">
+                    <span class="size-3 rounded-[3px] bg-dinner" />{{ t('Dinner') }}
+                </li>
             </ul>
             <p class="min-h-6 text-[15px] text-ink-soft">
                 <template v-if="active"
-                    ><strong class="text-ink"
-                        >{{ number(total(active)) }} {{ total(active) === 1 ? 'refeição' : 'refeições' }}</strong
-                    >
-                    em {{ active.label }} ({{ number(active.lunch) }} almoço, {{ number(active.dinner) }} janta),
-                    {{ brl(active.revenue) }}</template
+                    ><strong class="text-ink">{{
+                        tc(':count meal|:count meals', total(active), { count: number(total(active)) })
+                    }}</strong>
+                    {{
+                        t('for :label (:lunch lunch, :dinner dinner), :revenue', {
+                            label: active.label,
+                            lunch: number(active.lunch),
+                            dinner: number(active.dinner),
+                            revenue: brl(active.revenue),
+                        })
+                    }}</template
                 >
-                <template v-else>Selecione uma barra para ver os detalhes</template>
+                <template v-else>{{ t('Select a bar to see the details') }}</template>
             </p>
         </div>
         <div class="flex gap-3" @mouseleave="active = null">

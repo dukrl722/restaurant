@@ -15,6 +15,6 @@ class AlertPreferenceController extends Controller
     {
         $user->forceFill($request->validated())->save();
 
-        return back()->with('status', 'Avisos atualizados.');
+        return back()->with('status', __('Alerts updated.'));
     }
 }

@@ -2,6 +2,7 @@
 import { Head } from '@inertiajs/vue3'
 
 import PlateIllustration from '../Components/PlateIllustration.vue'
+import { t } from '../lib/i18n'
 
 defineProps<{ title: string }>()
 </script>
@@ -15,7 +16,7 @@ defineProps<{ title: string }>()
             <div class="font-display text-[22px] font-bold">{{ $page.props.appName }}</div>
             <PlateIllustration class="hidden w-full max-w-[460px] self-center lg:block" />
             <p class="font-display text-[28px] leading-[1.12] font-bold text-balance lg:text-[38px]">
-                Reserve seu almoço e sua janta.
+                {{ t('Reserve your lunch and dinner.') }}
             </p>
         </div>
         <main class="flex justify-center px-6 py-8 lg:w-1/2 lg:items-center lg:px-8 lg:py-12">

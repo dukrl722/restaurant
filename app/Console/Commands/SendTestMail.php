@@ -11,8 +11,8 @@ use Illuminate\Mail\Message;
 use Illuminate\Support\Facades\Mail;
 use Throwable;
 
-#[Description('Envia um e-mail de teste na hora, para conferir a configuração')]
-#[Signature('mail:test {email : Quem recebe a mensagem}')]
+#[Description('Send a test email right away to check the configuration')]
+#[Signature('mail:test {email : Who receives the message}')]
 class SendTestMail extends Command
 {
     public function handle(): int
@@ -20,23 +20,23 @@ class SendTestMail extends Command
         $email = $this->argument('email');
 
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $this->error('Informe um e-mail válido.');
+            $this->error('Enter a valid email.');
 
             return self::FAILURE;
         }
 
         try {
-            Mail::raw('Se você recebeu esta mensagem, o envio de e-mails está funcionando.', function (Message $message) use ($email): void {
-                $message->to($email)->subject('Teste de envio: ' . config()->string('app.name'));
+            Mail::raw('If you received this message, email delivery is working.', function (Message $message) use ($email): void {
+                $message->to($email)->subject('Delivery test: ' . config()->string('app.name'));
             });
         } catch (Throwable $e) {
             report($e);
-            $this->error('O envio falhou: ' . $e->getMessage());
+            $this->error('Delivery failed: ' . $e->getMessage());
 
             return self::FAILURE;
         }
 
-        $this->info('Mensagem entregue ao servidor de e-mail (' . config()->string('mail.default') . "). Confira a caixa de {$email}, inclusive o spam.");
+        $this->info('Message handed to the mail server (' . config()->string('mail.default') . "). Check the inbox of {$email}, including spam.");
 
         return self::SUCCESS;
     }

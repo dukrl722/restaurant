@@ -14,6 +14,6 @@ class CustomerReactivationController extends Controller
     {
         $customer->forceFill(['active' => true])->save();
 
-        return back()->with('status', 'Acesso reativado.');
+        return back()->with('status', __('Access reactivated.'));
     }
 }

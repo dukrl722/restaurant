@@ -16,6 +16,6 @@ class MemberReactivationController extends Controller
     {
         $changeMemberAccess->handle($user, $member, ['active' => true]);
 
-        return back()->with('status', 'Acesso reativado.');
+        return back()->with('status', __('Access reactivated.'));
     }
 }

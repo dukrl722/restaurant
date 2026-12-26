@@ -30,6 +30,12 @@ O sistema abre em http://localhost:8000. Ao editar as telas, use `./vendor/bin/s
 
 O MySQL fica acessível na porta 3307 da máquina. As contas de teste estão em `database/seeders/DatabaseSeeder.php`. No desenvolvimento, os e-mails caem em uma caixa local: http://localhost:8025.
 
+## Idiomas
+
+Os textos ficam em inglês no código e são traduzidos em `lang/pt_BR.json` e `lang/es.json`, com a frase em inglês como chave. Mensagens de validação e formatos de data ficam em `lang/{en,pt_BR,es}/`. O sistema segue o idioma do navegador e usa inglês quando ele não é português nem espanhol. Os e-mails vão no último idioma que a pessoa usou.
+
+Ao criar um texto novo, use `__('Text')` no PHP ou `t('Text')` nas telas e inclua a tradução nos dois arquivos.
+
 ## Regras e verificações
 
 As regras de código estão em [CONSTITUTION.md](CONSTITUTION.md). O commit confere a formatação dos arquivos alterados; o push roda tudo:

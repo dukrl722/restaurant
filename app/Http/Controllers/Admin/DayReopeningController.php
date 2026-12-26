@@ -15,6 +15,6 @@ class DayReopeningController extends Controller
     {
         DB::table('closed_days')->where('date', $date->toDateString())->delete();
 
-        return back()->with('status', 'Dia aberto.');
+        return back()->with('status', __('Day opened.'));
     }
 }

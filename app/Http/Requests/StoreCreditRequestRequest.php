@@ -20,12 +20,12 @@ class StoreCreditRequestRequest extends FormRequest
     /** @return array<string, string> */
     public function messages(): array
     {
-        return ['amount.regex' => 'Informe um valor como 50,00.', 'amount.not_regex' => 'Informe um valor maior que zero.'];
+        return ['amount.regex' => __('Enter an amount like 50,00.'), 'amount.not_regex' => __('Enter an amount greater than zero.')];
     }
 
     /** @return array<string, string> */
     public function attributes(): array
     {
-        return ['amount' => 'valor'];
+        return ['amount' => __('amount')];
     }
 }

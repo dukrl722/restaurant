@@ -19,6 +19,6 @@ class CreditRequestRejectionController extends Controller
     {
         $closeCreditRequest->handle($credit, CreditRequestStatus::Rejected, $user, $request->validated('reason'));
 
-        return back()->with('status', "Pedido de {$credit->user->name} recusado.");
+        return back()->with('status', __('Request from :name declined.', ['name' => $credit->user->name]));
     }
 }

@@ -34,11 +34,11 @@ class ChangeReservation
             $quantity = array_sum($quantities);
 
             if (!$current->isOpenForCustomer($setting)) {
-                $this->fail('Esta reserva não pode mais ser alterada.');
+                $this->fail(__('This reservation can no longer be changed.'));
             }
 
             if (DB::table('closed_days')->where('date', $day)->exists()) {
-                $this->fail('O restaurante está fechado neste dia.');
+                $this->fail(__('The restaurant is closed on this day.'));
             }
 
             $dishes = $this->resolveOrderedDishes->handle($day, $current->meal, $quantities);
@@ -48,7 +48,7 @@ class ChangeReservation
             $total  = array_sum($prices);
 
             if ($total !== $expectedTotal) {
-                $this->fail('O preço mudou. Confira o novo valor e confirme de novo.');
+                $this->fail(__('The price has changed. Check the new amount and confirm again.'));
             }
 
             $difference = $total - $current->total_cents;
@@ -59,7 +59,7 @@ class ChangeReservation
 
             if ($difference !== 0) {
                 $type = $difference > 0 ? EntryType::Reservation : EntryType::Refund;
-                $this->postBalanceEntry->handle($user, $type, -$difference, 'Reserva alterada', "{$current->title()}: {$current->summary()}", $current);
+                $this->postBalanceEntry->handle($user, $type, -$difference, 'Reservation changed', "{$current->title()}: {$current->summary()}", $current);
             }
 
             return $current;
@@ -75,11 +75,11 @@ class ChangeReservation
         }
 
         if (!$slot instanceof TimeSlot || !$current->date->setTimeFromTimeString($slot->time)->isFuture()) {
-            $this->fail('Este horário não está mais disponível.');
+            $this->fail(__('This time is no longer available.'));
         }
 
         if ($needed > $slot->seats - $this->countTakenSeats->handle($current->date->toDateString(), $current->meal, $time)) {
-            $this->fail('Não há vagas suficientes neste horário.');
+            $this->fail(__('There are not enough seats at this time.'));
         }
     }
 

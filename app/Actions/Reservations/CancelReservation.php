@@ -23,11 +23,11 @@ class CancelReservation
             $current = Reservation::query()->lockForUpdate()->findOrFail($reservation->id);
 
             if (!$current->isOpenForCustomer(MealSetting::query()->where('meal', $current->meal)->firstOrFail())) {
-                throw ValidationException::withMessages(['reservation' => 'Esta reserva não pode mais ser cancelada.']);
+                throw ValidationException::withMessages(['reservation' => __('This reservation can no longer be cancelled.')]);
             }
 
             $current->update(['cancelled_at' => now()]);
-            $this->postBalanceEntry->handle($user, EntryType::Refund, $current->total_cents, 'Reserva cancelada', $current->title(), $current);
+            $this->postBalanceEntry->handle($user, EntryType::Refund, $current->total_cents, 'Reservation cancelled', $current->title(), $current);
         }, attempts: 3);
     }
 }

@@ -3,6 +3,7 @@ import { Head, Link, router } from '@inertiajs/vue3'
 import { nextTick, ref } from 'vue'
 
 import SecondaryButton from '../../Components/SecondaryButton.vue'
+import { t, tc } from '../../lib/i18n'
 
 defineProps<{
     date: string
@@ -28,27 +29,27 @@ const refreshAndPrint = () =>
 </script>
 
 <template>
-    <Head :title="`Cozinha: ${title}`" />
+    <Head :title="t('Kitchen: :title', { title })" />
     <main class="mx-auto flex min-h-screen max-w-[1000px] flex-col gap-6 bg-white px-6 py-8 print:max-w-none print:p-0">
         <div class="flex flex-wrap gap-3 print:hidden">
-            <SecondaryButton :disabled="loading" @click="refreshAndPrint">Imprimir</SecondaryButton>
+            <SecondaryButton :disabled="loading" @click="refreshAndPrint">{{ t('Print') }}</SecondaryButton>
             <Link
                 :href="`/administracao/reservas?data=${date}`"
                 class="flex min-h-11 items-center px-2 font-semibold text-leaf"
-                >Voltar para as reservas</Link
+                >{{ t('Back to reservations') }}</Link
             >
         </div>
 
         <header class="flex flex-col gap-1">
             <h1 class="font-display text-3xl leading-tight font-bold">{{ title }}</h1>
             <p class="text-lg">
-                <strong>{{ total }} {{ total === 1 ? 'refeição' : 'refeições' }}</strong>. Atualizado em
-                {{ printedAt }}.
+                <strong>{{ tc(':count meal|:count meals', total) }}</strong>.
+                {{ t('Updated on :date.', { date: printedAt }) }}
             </p>
             <p v-if="warning" class="text-lg">{{ warning }}</p>
         </header>
 
-        <p v-if="!total" class="text-xl">Nenhuma reserva para esta refeição.</p>
+        <p v-if="!total" class="text-xl">{{ t('No reservations for this meal.') }}</p>
         <template v-else>
             <div class="relative overflow-x-auto print:overflow-visible">
                 <table
@@ -57,7 +58,7 @@ const refreshAndPrint = () =>
                 >
                     <thead>
                         <tr class="border-b-2 border-ink">
-                            <th scope="col" class="py-2 pr-3 font-bold">Prato</th>
+                            <th scope="col" class="py-2 pr-3 font-bold">{{ t('Dish') }}</th>
                             <th
                                 v-for="item in times"
                                 :key="item.time"
@@ -66,7 +67,7 @@ const refreshAndPrint = () =>
                             >
                                 {{ item.time }}
                             </th>
-                            <th scope="col" class="py-2 pl-3 text-right font-bold">Total</th>
+                            <th scope="col" class="py-2 pl-3 text-right font-bold">{{ t('Total') }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -88,7 +89,7 @@ const refreshAndPrint = () =>
                     </tbody>
                     <tfoot>
                         <tr class="font-bold">
-                            <th scope="row" class="py-2.5 pr-3">Total</th>
+                            <th scope="row" class="py-2.5 pr-3">{{ t('Total') }}</th>
                             <td v-for="item in times" :key="item.time" class="px-2 py-2.5 text-right">
                                 {{ item.total }}
                             </td>
@@ -99,8 +100,8 @@ const refreshAndPrint = () =>
             </div>
 
             <section class="flex flex-col gap-2">
-                <h2 class="text-2xl font-bold">Atenção: alergias e observações</h2>
-                <p v-if="!notes.length" class="text-lg">Nenhuma observação.</p>
+                <h2 class="text-2xl font-bold">{{ t('Attention: allergies and notes') }}</h2>
+                <p v-if="!notes.length" class="text-lg">{{ t('No notes.') }}</p>
                 <ul v-else>
                     <li
                         v-for="item in notes"

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '../lib/i18n'
 import { brl, signedBrl } from '../lib/money'
 import type { BalanceEntry } from '../types'
 
@@ -10,11 +11,11 @@ defineProps<{ entries: BalanceEntry[] }>()
         <table class="w-full min-w-[720px] text-left tabular-nums">
             <thead class="border-b border-line text-sm text-ink-soft">
                 <tr>
-                    <th scope="col" class="px-5 py-3 font-semibold">Data</th>
-                    <th scope="col" class="px-5 py-3 font-semibold">Tipo</th>
-                    <th scope="col" class="px-5 py-3 font-semibold">Descrição</th>
-                    <th scope="col" class="px-5 py-3 text-right font-semibold">Valor</th>
-                    <th scope="col" class="px-5 py-3 text-right font-semibold">Saldo</th>
+                    <th scope="col" class="px-5 py-3 font-semibold">{{ t('Date') }}</th>
+                    <th scope="col" class="px-5 py-3 font-semibold">{{ t('Type') }}</th>
+                    <th scope="col" class="px-5 py-3 font-semibold">{{ t('Description') }}</th>
+                    <th scope="col" class="px-5 py-3 text-right font-semibold">{{ t('Amount') }}</th>
+                    <th scope="col" class="px-5 py-3 text-right font-semibold">{{ t('Balance') }}</th>
                 </tr>
             </thead>
             <tbody>

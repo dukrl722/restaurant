@@ -34,12 +34,12 @@ class UpdateMealSettingsRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'alerts.low_balance.regex' => 'Informe um valor como 30,00, ou 0 para não avisar.',
-            'alerts.reminder_hours.*'  => 'Escolha de 1 a 6 horas.',
-            'meals.*.price.regex'      => 'Informe um valor como 22,00.',
-            'meals.*.price.not_regex'  => 'O preço precisa ser maior que zero.',
-            'meals.*.slots.required'   => 'Inclua pelo menos um horário.',
-            'meals.*.late_fee.regex'   => 'Informe um valor como 8,00, ou 0 para não cobrar.',
+            'alerts.low_balance.regex' => __('Enter an amount like 30,00, or 0 to turn the alert off.'),
+            'alerts.reminder_hours.*'  => __('Choose from 1 to 6 hours.'),
+            'meals.*.price.regex'      => __('Enter an amount like 22,00.'),
+            'meals.*.price.not_regex'  => __('The price must be greater than zero.'),
+            'meals.*.slots.required'   => __('Add at least one time.'),
+            'meals.*.late_fee.regex'   => __('Enter an amount like 8,00, or 0 for no charge.'),
         ];
     }
 }

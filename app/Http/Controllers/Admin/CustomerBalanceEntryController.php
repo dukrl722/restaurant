@@ -21,11 +21,11 @@ class CustomerBalanceEntryController extends Controller
         $reason = $request->validated('reason');
 
         if ($request->validated('operation') === 'add') {
-            $postBalanceEntry->handle($customer, EntryType::Credit, $cents, 'Créditos adicionados', $reason, author: $user);
+            $postBalanceEntry->handle($customer, EntryType::Credit, $cents, 'Credits added', $reason, author: $user);
         } else {
-            $postBalanceEntry->handle($customer, EntryType::Adjustment, -$cents, 'Créditos retirados', $reason, author: $user);
+            $postBalanceEntry->handle($customer, EntryType::Adjustment, -$cents, 'Credits removed', $reason, author: $user);
         }
 
-        return back()->with('status', 'Saldo atualizado: R$ ' . Money::toReais($customer->balance_cents) . '.');
+        return back()->with('status', __('Balance updated: R$ :amount.', ['amount' => Money::toReais($customer->balance_cents)]));
     }
 }

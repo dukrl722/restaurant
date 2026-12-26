@@ -7,6 +7,7 @@ namespace App\Models;
 use App\Enums\Role;
 use App\Notifications\ResetPassword;
 use Database\Factories\UserFactory;
+use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -17,7 +18,7 @@ use SensitiveParameter;
 
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable
+class User extends Authenticatable implements HasLocalePreference
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory;
@@ -51,6 +52,11 @@ class User extends Authenticatable
     public function balanceEntries(): HasMany
     {
         return $this->hasMany(BalanceEntry::class);
+    }
+
+    public function preferredLocale(): ?string
+    {
+        return $this->locale;
     }
 
     public function sendPasswordResetNotification(#[SensitiveParameter] $token): void

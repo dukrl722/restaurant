@@ -16,7 +16,7 @@ use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
-#[Description('Lembra os clientes que ainda não reservaram a refeição de hoje')]
+#[Description('Remind customers who have not reserved today\'s meal yet')]
 #[Signature('reservations:remind')]
 class SendDeadlineReminders extends Command
 {

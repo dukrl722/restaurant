@@ -5,6 +5,7 @@ declare(strict_types = 1);
 namespace App\Models;
 
 use App\Enums\Meal;
+use App\Support\DateLabel;
 use Database\Factories\ReservationFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -49,11 +50,9 @@ class Reservation extends Model
         $query->whereNull('cancelled_at');
     }
 
-    public function title(): string
+    public function title(?string $locale = null): string
     {
-        $week = rtrim($this->date->isoFormat('ddd'), '.');
-
-        return "{$this->meal->label()}, {$week} {$this->date->format('d/m')} às {$this->time}";
+        return __(':meal, :date at :time', ['meal' => $this->meal->label($locale), 'date' => DateLabel::format($this->date, 'short', $locale), 'time' => $this->time], $locale);
     }
 
     public function summary(): string

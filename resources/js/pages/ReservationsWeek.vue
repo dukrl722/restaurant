@@ -5,6 +5,7 @@ import { computed, reactive, ref } from 'vue'
 import ReservationTabs from '../Components/ReservationTabs.vue'
 import AppLayout from '../Layouts/AppLayout.vue'
 import { useUser } from '../lib/auth'
+import { t, tc } from '../lib/i18n'
 import { brl } from '../lib/money'
 import type { Dish, MealKey, MealOption } from '../types'
 
@@ -38,16 +39,16 @@ const timeOf = (day: Day, meal: MealOption) => {
 }
 const unavailable = (meal: MealOption) => {
     if (meal.reserved) {
-        return 'Você já tem reserva.'
+        return t('You already have a reservation.')
     }
     if (!meal.dishes.length) {
-        return 'Sem cardápio publicado.'
+        return t('No published menu.')
     }
     if (!meal.slots.length) {
-        return 'Os horários já passaram.'
+        return t('The times have already passed.')
     }
     if (!freeSlots(meal).length) {
-        return 'Não há mais vagas.'
+        return t('There are no seats left.')
     }
     return null
 }
@@ -128,18 +129,21 @@ const book = () => {
 </script>
 
 <template>
-    <AppLayout title="Reservar refeição">
+    <AppLayout :title="t('Reserve a meal')">
         <ReservationTabs />
         <p v-if="!days.length" class="rounded-xl border border-line bg-white p-6">
-            Ainda não há cardápio publicado para os próximos dias.
+            {{ t('There is no published menu for the next few days yet.') }}
         </p>
         <div v-else class="flex flex-col gap-8 lg:flex-row lg:items-start">
             <div class="flex min-w-0 flex-1 flex-col gap-5">
                 <p class="text-ink-soft">
-                    Escolha um prato nos dias que quiser, no almoço, na janta ou nos dois. É uma refeição por vez: para
-                    mais pessoas, use “Um dia”.
+                    {{
+                        t(
+                            'Choose a dish on the days you want, for lunch, dinner or both. It is one meal at a time: for more people, use “One day”.',
+                        )
+                    }}
                 </p>
-                <div role="group" aria-label="Refeição" class="flex gap-2">
+                <div role="group" :aria-label="t('Meal')" class="flex gap-2">
                     <button
                         v-for="item in mealNames"
                         :key="item.key"
@@ -166,9 +170,16 @@ const book = () => {
                     </div>
                     <template v-if="!unavailable(meal)">
                         <p v-if="meal.late" class="text-[15px] text-ink-soft">
-                            Fora do prazo das {{ meal.deadline
-                            }}<template v-if="meal.lateFee">: inclui {{ brl(meal.lateFee) }} de acréscimo</template>.
-                            Não pode ser cancelada.
+                            {{
+                                meal.lateFee
+                                    ? t(
+                                          'After the :deadline deadline: includes a late fee of :fee. Cannot be cancelled.',
+                                          { deadline: meal.deadline, fee: brl(meal.lateFee) },
+                                      )
+                                    : t('After the :deadline deadline. Cannot be cancelled.', {
+                                          deadline: meal.deadline,
+                                      })
+                            }}
                         </p>
                         <div class="grid gap-2 sm:grid-cols-2">
                             <button
@@ -188,14 +199,14 @@ const book = () => {
                             </button>
                         </div>
                         <label v-if="dishOf(day, meal)" class="flex items-center gap-3 font-semibold">
-                            Horário
+                            {{ t('Time') }}
                             <select
                                 :value="timeOf(day, meal)"
                                 class="min-h-11 rounded-[10px] border border-line-strong bg-white px-3 font-normal"
                                 @change="setTime(day, meal, ($event.target as HTMLSelectElement).value)"
                             >
                                 <option v-for="slot in freeSlots(meal)" :key="slot.time" :value="slot.time">
-                                    {{ slot.time }} ({{ slot.left }} {{ slot.left === 1 ? 'vaga' : 'vagas' }})
+                                    {{ slot.time }} ({{ tc(':count seat|:count seats', slot.left) }})
                                 </option>
                             </select>
                         </label>
@@ -207,65 +218,69 @@ const book = () => {
 
                 <div class="flex flex-col gap-2.5">
                     <label for="notes" class="text-lg font-bold"
-                        >Alergias ou observações
-                        <span class="text-[15px] font-normal text-ink-soft"
-                            >(opcional, vale para todos os dias)</span
-                        ></label
+                        >{{ t('Allergies or notes') }}
+                        <span class="text-[15px] font-normal text-ink-soft">{{
+                            t('(optional, applies to all days)')
+                        }}</span></label
                     >
                     <textarea
                         id="notes"
                         v-model="notes"
                         rows="2"
                         maxlength="255"
-                        placeholder="Ex.: sem lactose"
+                        :placeholder="t('E.g.: lactose-free')"
                         class="w-full rounded-xl border border-line-strong bg-white px-4 py-3"
                     />
                 </div>
             </div>
 
             <section
-                aria-label="Resumo"
+                :aria-label="t('Summary')"
                 class="flex flex-col gap-4 rounded-2xl bg-leaf-dark p-6 text-white lg:sticky lg:top-6 lg:w-[360px] lg:flex-none"
             >
                 <h2 class="font-display text-2xl leading-tight font-bold">
-                    {{ chosen.length === 1 ? '1 refeição' : `${chosen.length} refeições` }}
+                    {{ tc(':count meal|:count meals', chosen.length) }}
                 </h2>
                 <ul v-if="chosen.length" class="flex flex-col gap-2.5">
                     <li v-for="item in chosen" :key="item.key">
                         <div class="flex justify-between gap-3 font-semibold">
                             <span
                                 ><span class="inline-block first-letter:uppercase">{{ item.day.label }}</span>,
-                                {{ item.meal.name.toLowerCase() }} às {{ item.time }}</span
+                                {{ t(':meal at :time', { meal: item.meal.name.toLowerCase(), time: item.time }) }}</span
                             >
                             <span class="whitespace-nowrap tabular-nums">{{ brl(item.meal.price) }}</span>
                         </div>
                         <div class="text-[#cfe0d6]">{{ item.dish.name }}</div>
-                        <div v-if="failed[item.key]" class="font-semibold text-[#ffd77a]">Precisa de ajuste</div>
+                        <div v-if="failed[item.key]" class="font-semibold text-[#ffd77a]">
+                            {{ t('Needs adjustment') }}
+                        </div>
                     </li>
                 </ul>
                 <div class="flex flex-col gap-1.5 border-t border-[#3f6955] pt-4 tabular-nums">
                     <div class="flex justify-between text-[#cfe0d6]">
-                        <span>Saldo atual</span><span>{{ brl(balance) }}</span>
+                        <span>{{ t('Current balance') }}</span><span>{{ brl(balance) }}</span>
                     </div>
                     <div class="flex justify-between text-xl font-bold">
-                        <span>Total</span><span>{{ brl(total) }}</span>
+                        <span>{{ t('Total') }}</span><span>{{ brl(total) }}</span>
                     </div>
                     <div v-if="chosen.length && missing <= 0" class="flex justify-between text-[#cfe0d6]">
-                        <span>Saldo após reservar</span><span>{{ brl(-missing) }}</span>
+                        <span>{{ t('Balance after reserving') }}</span><span>{{ brl(-missing) }}</span>
                     </div>
                 </div>
-                <p v-if="hasLate" class="text-[#ffd77a]">Há reserva fora do prazo, que não pode ser cancelada.</p>
+                <p v-if="hasLate" class="text-[#ffd77a]">
+                    {{ t('There is a reservation after the deadline, which cannot be cancelled.') }}
+                </p>
                 <div
                     v-if="problems.length"
                     role="alert"
                     class="flex flex-col gap-2 rounded-xl bg-white px-4 py-3 text-ink"
                 >
-                    <p class="font-semibold text-danger">Nada foi reservado nem cobrado.</p>
+                    <p class="font-semibold text-danger">{{ t('Nothing was reserved or charged.') }}</p>
                     <p v-for="problem in problems" :key="problem.key">
                         <strong class="inline-block first-letter:uppercase">{{ problem.title }}</strong>:
                         {{ problem.message }}
                     </p>
-                    <p>Ajuste e confirme de novo.</p>
+                    <p>{{ t('Adjust it and confirm again.') }}</p>
                 </div>
                 <p
                     v-else-if="generalError"
@@ -274,10 +289,10 @@ const book = () => {
                 >
                     {{ generalError }}
                 </p>
-                <p v-if="!chosen.length" aria-live="polite">Escolha pelo menos um prato para reservar.</p>
+                <p v-if="!chosen.length" aria-live="polite">{{ t('Choose at least one dish to reserve.') }}</p>
                 <p v-else-if="missing > 0" aria-live="polite">
-                    Saldo insuficiente. Faltam {{ brl(missing) }}. Remova algum dia ou
-                    <Link href="/creditos" class="font-semibold underline">adicione créditos</Link>.
+                    {{ t('Insufficient balance. You need :amount more. Remove a day or', { amount: brl(missing) }) }}
+                    <Link href="/creditos" class="font-semibold underline">{{ t('add credits') }}</Link>.
                 </p>
                 <button
                     v-else
@@ -286,7 +301,7 @@ const book = () => {
                     class="min-h-[52px] rounded-xl bg-sun text-[17px] font-bold text-ink disabled:opacity-60"
                     @click="book"
                 >
-                    {{ chosen.length === 1 ? 'Confirmar reserva' : `Confirmar ${chosen.length} reservas` }}
+                    {{ tc('Confirm reservation|Confirm :count reservations', chosen.length) }}
                 </button>
             </section>
         </div>

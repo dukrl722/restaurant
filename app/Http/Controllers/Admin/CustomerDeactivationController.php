@@ -14,6 +14,6 @@ class CustomerDeactivationController extends Controller
     {
         $customer->forceFill(['active' => false])->save();
 
-        return back()->with('status', 'Acesso desativado.');
+        return back()->with('status', __('Access deactivated.'));
     }
 }

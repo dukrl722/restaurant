@@ -50,3 +50,13 @@ test('past days cannot be cancelled', function (): void {
     $this->post(route('admin.meal-cancellations.store'), ['date' => '2026-12-23', 'meal' => 'lunch', 'reason' => 'x'])->assertSessionHasErrors('date');
     expect($reservation->fresh()->cancelled_at)->toBeNull();
 });
+
+test('the customer is told in their own language, not the language of the admin', function (): void {
+    $customer    = User::factory()->create(['locale' => 'es']);
+    $reservation = Reservation::factory()->for($customer)->create(['date' => '2026-12-24']);
+
+    $this->withHeader('Accept-Language', 'pt-BR')->post(route('admin.reservations.cancellation.store', $reservation), ['reason' => 'x'])->assertSessionHasNoErrors();
+
+    Notification::assertSentTo($customer, fn(ReservationCancelled $mail, array $channels, User $notified, ?string $locale): bool => $locale === 'es' && $mail->reservation === $reservation->title('es'));
+    expect($reservation->title('es'))->not->toBe($reservation->title('pt_BR'));
+});

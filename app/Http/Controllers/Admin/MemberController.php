@@ -38,7 +38,7 @@ class MemberController extends Controller
         $member->save();
         $sendInvitation->handle($member);
 
-        return to_route('admin.team.index')->with('status', "Cadastro feito. O convite chega em instantes para {$member->email}.");
+        return to_route('admin.team.index')->with('status', __('Person added. The invitation will reach :email shortly.', ['email' => $member->email]));
     }
 
     public function edit(#[CurrentUser] User $user, User $member): Response
@@ -56,6 +56,6 @@ class MemberController extends Controller
             $changeMemberAccess->handle($user, $member, $request->validated());
         }
 
-        return to_route('admin.team.index')->with('status', 'Cadastro atualizado.');
+        return to_route('admin.team.index')->with('status', __('Record updated.'));
     }
 }

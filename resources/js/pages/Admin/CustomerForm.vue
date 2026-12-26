@@ -7,6 +7,7 @@ import PrimaryButton from '../../Components/PrimaryButton.vue'
 import SecondaryButton from '../../Components/SecondaryButton.vue'
 import TextField from '../../Components/TextField.vue'
 import AppLayout from '../../Layouts/AppLayout.vue'
+import { t } from '../../lib/i18n'
 import { brl } from '../../lib/money'
 import type { BalanceEntry } from '../../types'
 
@@ -27,14 +28,14 @@ const saveBalance = () =>
 </script>
 
 <template>
-    <AppLayout :title="customer ? 'Editar cliente' : 'Cadastrar cliente'">
+    <AppLayout :title="customer ? t('Edit customer') : t('Add customer')">
         <form
             class="flex max-w-[560px] flex-col gap-6 rounded-xl border border-line bg-white p-6"
             @submit.prevent="save"
         >
             <TextField
                 v-model="form.name"
-                label="Nome"
+                :label="t('Name')"
                 required
                 maxlength="255"
                 autocomplete="off"
@@ -42,7 +43,7 @@ const saveBalance = () =>
             />
             <TextField
                 v-model="form.email"
-                label="E-mail"
+                :label="t('Email')"
                 type="email"
                 required
                 maxlength="255"
@@ -50,33 +51,33 @@ const saveBalance = () =>
                 :error="form.errors.email"
             />
             <p v-if="!customer" class="text-ink-soft">
-                O cliente recebe um e-mail para escolher a própria senha. O link vale por 7 dias.
+                {{ t('The customer gets an email to choose their own password. The link is valid for 7 days.') }}
             </p>
             <div class="flex flex-wrap items-center gap-4">
                 <PrimaryButton :disabled="form.processing">{{
-                    customer ? 'Salvar' : 'Cadastrar e enviar convite'
+                    customer ? t('Save') : t('Add and send invitation')
                 }}</PrimaryButton>
-                <Link :href="base" class="flex min-h-11 items-center font-semibold text-leaf">Voltar</Link>
+                <Link :href="base" class="flex min-h-11 items-center font-semibold text-leaf">{{ t('Back') }}</Link>
             </div>
         </form>
 
         <section v-if="customer" class="flex flex-col gap-4 rounded-xl border border-line bg-white p-6">
-            <h2 class="text-lg font-bold">Saldo: {{ brl(customer.balance) }}</h2>
+            <h2 class="text-lg font-bold">{{ t('Balance: :amount', { amount: brl(customer.balance) }) }}</h2>
             <form class="flex flex-wrap items-start gap-4" @submit.prevent="saveBalance">
                 <div class="flex flex-[0_1_180px] flex-col gap-2">
-                    <label for="operation" class="font-semibold">Operação</label>
+                    <label for="operation" class="font-semibold">{{ t('Operation') }}</label>
                     <select
                         id="operation"
                         v-model="balance.operation"
                         class="min-h-[52px] rounded-xl border border-line-strong bg-white px-3 text-[17px]"
                     >
-                        <option value="add">Adicionar</option>
-                        <option value="remove">Retirar</option>
+                        <option value="add">{{ t('Add') }}</option>
+                        <option value="remove">{{ t('Withdraw') }}</option>
                     </select>
                 </div>
                 <TextField
                     v-model="balance.amount"
-                    label="Valor (R$)"
+                    :label="t('Amount (R$)')"
                     inputmode="decimal"
                     required
                     class-name="flex-[0_1_160px]"
@@ -84,39 +85,39 @@ const saveBalance = () =>
                 />
                 <TextField
                     v-model="balance.reason"
-                    :label="balance.operation === 'add' ? 'Observação (opcional)' : 'Motivo'"
+                    :label="balance.operation === 'add' ? t('Note (optional)') : t('Reason')"
                     :required="balance.operation === 'remove'"
                     maxlength="255"
                     class-name="flex-[1_1_240px]"
                     :error="balance.errors.reason"
                 />
                 <PrimaryButton class="mt-8" :disabled="balance.processing">{{
-                    balance.operation === 'add' ? 'Adicionar créditos' : 'Retirar créditos'
+                    balance.operation === 'add' ? t('Add credits') : t('Withdraw credits')
                 }}</PrimaryButton>
             </form>
             <template v-if="entries?.length">
-                <h3 class="font-semibold">Últimos movimentos</h3>
+                <h3 class="font-semibold">{{ t('Latest entries') }}</h3>
                 <BalanceTable :entries="entries" />
             </template>
         </section>
 
         <section v-if="customer" class="flex max-w-[560px] flex-col gap-4 rounded-xl border border-line bg-white p-6">
-            <h2 class="text-lg font-bold">Acesso</h2>
+            <h2 class="text-lg font-bold">{{ t('Access') }}</h2>
             <p>
                 {{
                     customer.active
-                        ? 'Este cliente pode entrar no sistema.'
-                        : 'Este cliente está desativado e não consegue entrar.'
+                        ? t('This customer can sign in.')
+                        : t('This customer is deactivated and cannot sign in.')
                 }}
             </p>
             <div class="flex flex-wrap gap-3">
-                <SecondaryButton v-if="customer.active" @click="router.post(`${customerUrl}/convite`)"
-                    >Reenviar convite</SecondaryButton
-                >
+                <SecondaryButton v-if="customer.active" @click="router.post(`${customerUrl}/convite`)">{{
+                    t('Resend invitation')
+                }}</SecondaryButton>
                 <SecondaryButton
                     @click="router.post(`${customerUrl}/${customer.active ? 'desativacao' : 'reativacao'}`)"
                 >
-                    {{ customer.active ? 'Desativar acesso' : 'Reativar acesso' }}
+                    {{ customer.active ? t('Deactivate access') : t('Reactivate access') }}
                 </SecondaryButton>
             </div>
         </section>

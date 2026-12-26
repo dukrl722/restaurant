@@ -29,6 +29,6 @@ class CreditRequestController extends Controller
     {
         $createCreditRequest->handle($user, Money::toCents($request->string('amount')->toString()));
 
-        return back()->with('status', 'Pedido enviado. O saldo entra quando o restaurante confirmar o pagamento.');
+        return back()->with('status', __('Request sent. Your balance is updated when the restaurant confirms the payment.'));
     }
 }

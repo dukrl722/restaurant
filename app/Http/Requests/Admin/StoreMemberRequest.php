@@ -23,6 +23,6 @@ class StoreMemberRequest extends FormRequest
     /** @return array<string, string> */
     public function attributes(): array
     {
-        return ['role' => 'perfil'];
+        return ['role' => __('role')];
     }
 }

@@ -5,6 +5,7 @@ import PrimaryButton from '../Components/PrimaryButton.vue'
 import TextField from '../Components/TextField.vue'
 import AppLayout from '../Layouts/AppLayout.vue'
 import { useUser } from '../lib/auth'
+import { t, tc } from '../lib/i18n'
 import { brl } from '../lib/money'
 
 const props = defineProps<{
@@ -31,13 +32,13 @@ const saveAlerts = () => alertsForm.put('/minha-conta/avisos', { preserveScroll:
 </script>
 
 <template>
-    <AppLayout title="Minha conta">
+    <AppLayout :title="t('My account')">
         <div class="flex max-w-[560px] flex-col gap-7">
             <section class="flex flex-col gap-1 rounded-xl border border-line bg-white p-6">
                 <h2 class="text-lg font-bold">{{ name }}</h2>
                 <p class="break-words text-ink-soft">{{ email }}</p>
                 <p v-if="!isAdmin" class="mt-2 text-[15px] text-ink-soft">
-                    Para corrigir nome ou e-mail, fale com a administração.
+                    {{ t('To correct your name or email, contact the administration.') }}
                 </p>
             </section>
             <form
@@ -45,7 +46,7 @@ const saveAlerts = () => alertsForm.put('/minha-conta/avisos', { preserveScroll:
                 class="flex flex-col gap-5 rounded-xl border border-line bg-white p-6"
                 @submit.prevent="saveAlerts"
             >
-                <h2 class="text-lg font-bold">Avisos por e-mail</h2>
+                <h2 class="text-lg font-bold">{{ t('Email alerts') }}</h2>
                 <label v-if="alerts.low_balance_cents" class="flex cursor-pointer items-start gap-3">
                     <input
                         v-model="alertsForm.low_balance_alert"
@@ -53,10 +54,12 @@ const saveAlerts = () => alertsForm.put('/minha-conta/avisos', { preserveScroll:
                         class="mt-1 size-5 flex-none accent-leaf"
                     />
                     <span
-                        ><span class="block font-semibold">Saldo baixo</span
-                        ><span class="text-[15px] text-ink-soft"
-                            >Quando uma reserva deixar o saldo abaixo de {{ brl(alerts.low_balance_cents) }}.</span
-                        ></span
+                        ><span class="block font-semibold">{{ t('Low balance') }}</span
+                        ><span class="text-[15px] text-ink-soft">{{
+                            t('When a reservation leaves your balance below :amount.', {
+                                amount: brl(alerts.low_balance_cents),
+                            })
+                        }}</span></span
                     >
                 </label>
                 <label class="flex cursor-pointer items-start gap-3">
@@ -66,23 +69,25 @@ const saveAlerts = () => alertsForm.put('/minha-conta/avisos', { preserveScroll:
                         class="mt-1 size-5 flex-none accent-leaf"
                     />
                     <span
-                        ><span class="block font-semibold">Lembrete do prazo</span
-                        ><span class="text-[15px] text-ink-soft"
-                            >{{ alerts.reminder_hours }} {{ alerts.reminder_hours === 1 ? 'hora' : 'horas' }} antes do
-                            limite, nos dias com cardápio, se você ainda não reservou.</span
-                        ></span
+                        ><span class="block font-semibold">{{ t('Deadline reminder') }}</span
+                        ><span class="text-[15px] text-ink-soft">{{
+                            tc(
+                                ':count hour before the deadline, on days with a menu, if you have not reserved yet.|:count hours before the deadline, on days with a menu, if you have not reserved yet.',
+                                alerts.reminder_hours,
+                            )
+                        }}</span></span
                     >
                 </label>
-                <PrimaryButton class="self-start" :disabled="alertsForm.processing || !alertsForm.isDirty"
-                    >Salvar avisos</PrimaryButton
-                >
+                <PrimaryButton class="self-start" :disabled="alertsForm.processing || !alertsForm.isDirty">{{
+                    t('Save alerts')
+                }}</PrimaryButton>
             </form>
             <form class="flex flex-col gap-5 rounded-xl border border-line bg-white p-6" @submit.prevent="submit">
-                <h2 class="text-lg font-bold">Trocar senha</h2>
+                <h2 class="text-lg font-bold">{{ t('Change password') }}</h2>
                 <input type="text" autocomplete="username" :value="email" readonly hidden />
                 <TextField
                     v-model="form.current_password"
-                    label="Senha atual"
+                    :label="t('Current password')"
                     type="password"
                     autocomplete="current-password"
                     required
@@ -90,7 +95,7 @@ const saveAlerts = () => alertsForm.put('/minha-conta/avisos', { preserveScroll:
                 />
                 <TextField
                     v-model="form.password"
-                    label="Nova senha (pelo menos 8 caracteres)"
+                    :label="t('New password (at least 8 characters)')"
                     type="password"
                     autocomplete="new-password"
                     minlength="8"
@@ -99,12 +104,12 @@ const saveAlerts = () => alertsForm.put('/minha-conta/avisos', { preserveScroll:
                 />
                 <TextField
                     v-model="form.password_confirmation"
-                    label="Repita a nova senha"
+                    :label="t('Repeat the new password')"
                     type="password"
                     autocomplete="new-password"
                     required
                 />
-                <PrimaryButton class="self-start" :disabled="form.processing">Salvar senha</PrimaryButton>
+                <PrimaryButton class="self-start" :disabled="form.processing">{{ t('Save password') }}</PrimaryButton>
             </form>
         </div>
     </AppLayout>

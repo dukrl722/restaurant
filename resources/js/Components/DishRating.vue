@@ -2,6 +2,7 @@
 import { useForm } from '@inertiajs/vue3'
 import { ref } from 'vue'
 
+import { t } from '../lib/i18n'
 import type { RateableDish } from '../types'
 import SecondaryButton from './SecondaryButton.vue'
 import Stars from './Stars.vue'
@@ -27,15 +28,17 @@ const save = () =>
             </div>
             <div v-if="!editing" class="flex items-center gap-3">
                 <Stars :rating="item.rating ?? 0" class="text-xl" />
-                <SecondaryButton :aria-label="`Alterar a avaliação de ${item.dish}`" @click="editing = true"
-                    >Alterar</SecondaryButton
+                <SecondaryButton
+                    :aria-label="t('Change the rating of :name', { name: item.dish })"
+                    @click="editing = true"
+                    >{{ t('Change') }}</SecondaryButton
                 >
             </div>
         </div>
         <p v-if="!editing && item.comment" class="break-words">{{ item.comment }}</p>
         <form v-if="editing" class="flex flex-col gap-3" @submit.prevent="save">
             <fieldset class="relative">
-                <legend class="sr-only">Nota para {{ item.dish }}</legend>
+                <legend class="sr-only">{{ t('Rating for :name', { name: item.dish }) }}</legend>
                 <div class="flex">
                     <label
                         v-for="star in 5"
@@ -51,7 +54,7 @@ const save = () =>
                             class="sr-only"
                         />
                         <span aria-hidden="true">{{ star <= (form.rating ?? 0) ? '★' : '☆' }}</span>
-                        <span class="sr-only">{{ star }} de 5</span>
+                        <span class="sr-only">{{ t(':star of 5', { star }) }}</span>
                     </label>
                 </div>
                 <p v-if="form.errors.rating" role="alert" class="text-danger">{{ form.errors.rating }}</p>
@@ -59,7 +62,7 @@ const save = () =>
             <template v-if="form.rating">
                 <div class="flex flex-col gap-2">
                     <label :for="`comment-${item.id}`" class="font-semibold"
-                        >Comentário <span class="font-normal text-ink-soft">(opcional)</span></label
+                        >{{ t('Comment') }} <span class="font-normal text-ink-soft">{{ t('(optional)') }}</span></label
                     >
                     <textarea
                         :id="`comment-${item.id}`"
@@ -70,9 +73,9 @@ const save = () =>
                     />
                     <p v-if="form.errors.comment" role="alert" class="text-danger">{{ form.errors.comment }}</p>
                 </div>
-                <SecondaryButton type="submit" class="self-start" :disabled="form.processing"
-                    >Salvar avaliação</SecondaryButton
-                >
+                <SecondaryButton type="submit" class="self-start" :disabled="form.processing">{{
+                    t('Save rating')
+                }}</SecondaryButton>
             </template>
         </form>
     </li>

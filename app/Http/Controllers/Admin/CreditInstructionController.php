@@ -15,6 +15,6 @@ class CreditInstructionController extends Controller
     {
         CreditSetting::current()->update($request->validated());
 
-        return back()->with('status', 'Instruções de pagamento salvas.');
+        return back()->with('status', __('Payment instructions saved.'));
     }
 }

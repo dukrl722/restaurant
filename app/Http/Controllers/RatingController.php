@@ -17,6 +17,6 @@ class RatingController extends Controller
     {
         $rateReservationItem->handle($user, $item, $request->integer('rating'), $request->validated('comment'));
 
-        return back()->with('status', "Avaliação de {$item->dish_name} salva. Obrigado!");
+        return back()->with('status', __('Rating for :dish saved. Thank you!', ['dish' => $item->dish_name]));
     }
 }

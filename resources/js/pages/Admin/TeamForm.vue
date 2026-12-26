@@ -5,6 +5,7 @@ import PrimaryButton from '../../Components/PrimaryButton.vue'
 import SecondaryButton from '../../Components/SecondaryButton.vue'
 import TextField from '../../Components/TextField.vue'
 import AppLayout from '../../Layouts/AppLayout.vue'
+import { t } from '../../lib/i18n'
 import type { Role } from '../../types'
 
 const props = defineProps<{
@@ -14,8 +15,16 @@ const props = defineProps<{
 const base = '/administracao/equipe'
 const memberUrl = `${base}/${props.member?.id}`
 const roles = [
-    { value: 'attendant', name: 'Atendente', detail: 'Vê as reservas do dia e marca as refeições como servidas.' },
-    { value: 'admin', name: 'Administração', detail: 'Acesso a tudo, inclusive saldos, preços e equipe.' },
+    {
+        value: 'attendant',
+        name: t('Attendant'),
+        detail: t('Sees the reservations of the day and marks meals as served.'),
+    },
+    {
+        value: 'admin',
+        name: t('Administration'),
+        detail: t('Access to everything, including balances, prices and team.'),
+    },
 ]
 const form = useForm({
     name: props.member?.name ?? '',
@@ -26,14 +35,14 @@ const save = () => (props.member ? form.put(memberUrl) : form.post(base))
 </script>
 
 <template>
-    <AppLayout :title="member ? 'Editar pessoa' : 'Cadastrar pessoa'">
+    <AppLayout :title="member ? t('Edit person') : t('Add person')">
         <form
             class="flex max-w-[560px] flex-col gap-6 rounded-xl border border-line bg-white p-6"
             @submit.prevent="save"
         >
             <TextField
                 v-model="form.name"
-                label="Nome"
+                :label="t('Name')"
                 required
                 maxlength="255"
                 autocomplete="off"
@@ -41,7 +50,7 @@ const save = () => (props.member ? form.put(memberUrl) : form.post(base))
             />
             <TextField
                 v-model="form.email"
-                label="E-mail"
+                :label="t('Email')"
                 type="email"
                 required
                 maxlength="255"
@@ -49,7 +58,7 @@ const save = () => (props.member ? form.put(memberUrl) : form.post(base))
                 :error="form.errors.email"
             />
             <fieldset class="flex flex-col gap-2" :disabled="member?.self">
-                <legend class="mb-2 font-semibold">Perfil</legend>
+                <legend class="mb-2 font-semibold">{{ t('Role') }}</legend>
                 <label
                     v-for="role in roles"
                     :key="role.value"
@@ -70,36 +79,40 @@ const save = () => (props.member ? form.put(memberUrl) : form.post(base))
                 <p v-if="form.errors.role" role="alert" class="text-danger">{{ form.errors.role }}</p>
             </fieldset>
             <p v-if="!member" class="text-ink-soft">
-                A pessoa recebe um e-mail para escolher a própria senha. O link vale por 7 dias.
+                {{ t('The person gets an email to choose their own password. The link is valid for 7 days.') }}
             </p>
             <div class="flex flex-wrap items-center gap-4">
                 <PrimaryButton :disabled="form.processing">{{
-                    member ? 'Salvar' : 'Cadastrar e enviar convite'
+                    member ? t('Save') : t('Add and send invitation')
                 }}</PrimaryButton>
-                <Link :href="base" class="flex min-h-11 items-center font-semibold text-leaf">Voltar</Link>
+                <Link :href="base" class="flex min-h-11 items-center font-semibold text-leaf">{{ t('Back') }}</Link>
             </div>
         </form>
 
         <section v-if="member" class="flex max-w-[560px] flex-col gap-4 rounded-xl border border-line bg-white p-6">
-            <h2 class="text-lg font-bold">Acesso</h2>
+            <h2 class="text-lg font-bold">{{ t('Access') }}</h2>
             <p v-if="member.self">
-                Esta é a sua conta. Só outra pessoa da administração pode mudar o seu perfil ou desativar o seu acesso.
+                {{
+                    t(
+                        'This is your account. Only another person from the administration can change your role or deactivate your access.',
+                    )
+                }}
             </p>
             <template v-else>
                 <p>
                     {{
                         member.active
-                            ? 'Esta pessoa pode entrar no sistema.'
-                            : 'Esta pessoa está desativada e não consegue entrar.'
+                            ? t('This person can sign in.')
+                            : t('This person is deactivated and cannot sign in.')
                     }}
                 </p>
                 <div class="flex flex-wrap gap-3">
-                    <SecondaryButton v-if="member.active" @click="router.post(`${memberUrl}/convite`)"
-                        >Reenviar convite</SecondaryButton
-                    >
+                    <SecondaryButton v-if="member.active" @click="router.post(`${memberUrl}/convite`)">{{
+                        t('Resend invitation')
+                    }}</SecondaryButton>
                     <SecondaryButton
                         @click="router.post(`${memberUrl}/${member.active ? 'desativacao' : 'reativacao'}`)"
-                        >{{ member.active ? 'Desativar acesso' : 'Reativar acesso' }}</SecondaryButton
+                        >{{ member.active ? t('Deactivate access') : t('Reactivate access') }}</SecondaryButton
                     >
                 </div>
             </template>

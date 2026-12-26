@@ -15,6 +15,6 @@ class MemberInvitationController extends Controller
     {
         $sendInvitation->handle($member);
 
-        return back()->with('status', "Um novo convite chega em instantes para {$member->email}.");
+        return back()->with('status', __('A new invitation will reach :email shortly.', ['email' => $member->email]));
     }
 }

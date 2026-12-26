@@ -40,6 +40,6 @@ class MealSettingController extends Controller
     {
         $updateMealSettings->handle($request->validated('alerts'), $request->validated('meals'));
 
-        return back()->with('status', 'Preços e horários salvos.');
+        return back()->with('status', __('Prices and times saved.'));
     }
 }

@@ -6,7 +6,7 @@ export const useUser = () => {
     return computed(() => {
         const { user } = page.props.auth
         if (!user) {
-            throw new Error('Esta tela exige uma pessoa conectada.')
+            throw new Error('This screen requires a signed-in user.')
         }
         return user
     })

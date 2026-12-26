@@ -18,7 +18,7 @@ class CloseDay
             MealSetting::query()->orderBy('id')->lockForUpdate()->get();
 
             if ($this->countReservedMeals->handle($date) > 0) {
-                throw ValidationException::withMessages(['day' => 'Este dia tem reservas e não pode ser fechado.']);
+                throw ValidationException::withMessages(['day' => __('This day has reservations and cannot be closed.')]);
             }
 
             DB::table('closed_days')->insertOrIgnore(['date' => $date, 'created_at' => now()]);

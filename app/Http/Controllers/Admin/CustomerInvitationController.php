@@ -15,6 +15,6 @@ class CustomerInvitationController extends Controller
     {
         $sendInvitation->handle($customer);
 
-        return back()->with('status', "Um novo convite chega em instantes para {$customer->email}.");
+        return back()->with('status', __('A new invitation will reach :email shortly.', ['email' => $customer->email]));
     }
 }

@@ -6,6 +6,7 @@ import DishPicker from '../Components/DishPicker.vue'
 import TimePicker from '../Components/TimePicker.vue'
 import AppLayout from '../Layouts/AppLayout.vue'
 import { useUser } from '../lib/auth'
+import { t, tc } from '../lib/i18n'
 import { brl } from '../lib/money'
 import type { Dish, MealOption, Slot } from '../types'
 
@@ -72,16 +73,22 @@ const changed = computed(
 )
 const blocker = computed(() => {
     if (!quantity.value) {
-        return 'Escolha pelo menos um prato. Para desistir da refeição, volte e cancele a reserva.'
+        return t('Choose at least one dish. To give up the meal, go back and cancel the reservation.')
     }
     if (quantity.value > slot.value.left) {
-        return `Só há ${slot.value.left} ${slot.value.left === 1 ? 'vaga' : 'vagas'} às ${slot.value.time}. Escolha outro horário.`
+        return tc(
+            'There is only :count seat left at :time. Choose another time.|There are only :count seats left at :time. Choose another time.',
+            slot.value.left,
+            { time: slot.value.time },
+        )
     }
     if (difference.value > balance.value) {
-        return `Saldo insuficiente. Faltam ${brl(difference.value - balance.value)}. Adicione mais em “Créditos”.`
+        return t('Insufficient balance. You need :amount more. Add more in “Credits”.', {
+            amount: brl(difference.value - balance.value),
+        })
     }
     if (!changed.value) {
-        return 'Mude o que quiser e confirme aqui.'
+        return t('Change what you want and confirm here.')
     }
     return null
 })
@@ -99,53 +106,56 @@ const save = () =>
 </script>
 
 <template>
-    <AppLayout title="Alterar reserva">
+    <AppLayout :title="t('Change reservation')">
         <div class="flex flex-col gap-8 lg:flex-row lg:items-start">
             <div class="flex min-w-0 flex-1 flex-col gap-7">
                 <div>
                     <h2 class="text-lg font-bold">{{ reservation.title }}</h2>
-                    <p class="text-ink-soft">Para mudar o dia ou a refeição, cancele esta reserva e faça outra.</p>
+                    <p class="text-ink-soft">
+                        {{ t('To change the day or the meal, cancel this reservation and make another one.') }}
+                    </p>
                 </div>
                 <p v-if="removed.length" class="rounded-xl border border-line bg-white px-4 py-3">
-                    Saiu do cardápio: <strong>{{ removed.map((item) => item.dish_name).join(', ') }}</strong>. Se você
-                    alterar a reserva, precisa escolher outro prato no lugar.
+                    {{ t('No longer on the menu:') }}
+                    <strong>{{ removed.map((item) => item.dish_name).join(', ') }}</strong>.
+                    {{ t('If you change the reservation, you need to choose another dish instead.') }}
                 </p>
                 <section class="flex flex-col gap-2.5">
                     <h2 class="text-lg font-bold">
-                        Pratos
-                        <span class="text-[15px] font-normal text-ink-soft"
-                            >(até {{ maxMeals }} refeições por reserva)</span
-                        >
+                        {{ t('Dishes') }}
+                        <span class="text-[15px] font-normal text-ink-soft">{{
+                            t('(up to :count meals per reservation)', { count: maxMeals })
+                        }}</span>
                     </h2>
                     <DishPicker :dishes="meal.dishes" :counts="counts" :full="quantity >= maxMeals" @change="change" />
                 </section>
                 <section class="flex flex-col gap-2.5">
-                    <h2 class="text-lg font-bold">Horário</h2>
+                    <h2 class="text-lg font-bold">{{ t('Time') }}</h2>
                     <TimePicker :slots="slots" :selected="slot.time" @select="time = $event" />
                 </section>
                 <section class="flex flex-col gap-2.5">
                     <label for="notes" class="text-lg font-bold"
-                        >Alergias ou observações
-                        <span class="text-[15px] font-normal text-ink-soft">(opcional)</span></label
+                        >{{ t('Allergies or notes') }}
+                        <span class="text-[15px] font-normal text-ink-soft">{{ t('(optional)') }}</span></label
                     >
                     <textarea
                         id="notes"
                         v-model="notes"
                         rows="2"
                         maxlength="255"
-                        placeholder="Ex.: sem lactose"
+                        :placeholder="t('E.g.: lactose-free')"
                         class="w-full rounded-xl border border-line-strong bg-white px-4 py-3"
                     />
                 </section>
             </div>
 
             <section
-                aria-label="Resumo"
+                :aria-label="t('Summary')"
                 class="flex flex-col gap-4 rounded-2xl bg-leaf-dark p-6 text-white lg:w-[360px] lg:flex-none"
             >
                 <div>
                     <h2 class="mb-1 font-display text-2xl leading-tight font-bold">
-                        {{ meal.name }} às {{ slot.time }}
+                        {{ t(':meal at :time', { meal: meal.name, time: slot.time }) }}
                     </h2>
                     <p v-for="dish in picked" :key="dish.id" class="text-[#cfe0d6]">
                         {{ dish.quantity }}× {{ dish.name }}
@@ -153,13 +163,13 @@ const save = () =>
                 </div>
                 <div class="flex flex-col gap-1.5 border-t border-[#3f6955] pt-4 tabular-nums">
                     <div class="flex justify-between text-[#cfe0d6]">
-                        <span>Já pago</span><span>{{ brl(reservation.total) }}</span>
+                        <span>{{ t('Already paid') }}</span><span>{{ brl(reservation.total) }}</span>
                     </div>
                     <div class="flex justify-between text-[#cfe0d6]">
-                        <span>Novo total</span><span>{{ brl(total) }}</span>
+                        <span>{{ t('New total') }}</span><span>{{ brl(total) }}</span>
                     </div>
                     <div v-if="quantity" class="flex justify-between text-xl font-bold">
-                        <span>{{ difference < 0 ? 'Volta para o saldo' : 'A pagar agora' }}</span
+                        <span>{{ difference < 0 ? t('Goes back to your balance') : t('To pay now') }}</span
                         ><span>{{ brl(Math.abs(difference)) }}</span>
                     </div>
                 </div>
@@ -174,11 +184,11 @@ const save = () =>
                     class="min-h-[52px] rounded-xl bg-sun text-[17px] font-bold text-ink disabled:opacity-60"
                     @click="save"
                 >
-                    Confirmar alteração
+                    {{ t('Confirm change') }}
                 </button>
-                <Link href="/reservas" class="flex min-h-11 items-center justify-center font-semibold underline"
-                    >Voltar sem alterar</Link
-                >
+                <Link href="/reservas" class="flex min-h-11 items-center justify-center font-semibold underline">{{
+                    t('Go back without changing')
+                }}</Link>
             </section>
         </div>
     </AppLayout>

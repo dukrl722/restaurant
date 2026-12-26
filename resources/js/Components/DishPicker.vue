@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '../lib/i18n'
 import type { Dish } from '../types'
 
 defineProps<{ dishes: Dish[]; counts: Record<number, number>; full: boolean }>()
@@ -24,7 +25,7 @@ const stepper =
                 <button
                     type="button"
                     :class="stepper"
-                    :aria-label="`Diminuir ${dish.name}`"
+                    :aria-label="t('Decrease :name', { name: dish.name })"
                     :disabled="!counts[dish.id]"
                     @click="$emit('change', dish, -1)"
                 >
@@ -34,7 +35,7 @@ const stepper =
                 <button
                     type="button"
                     :class="stepper"
-                    :aria-label="`Aumentar ${dish.name}`"
+                    :aria-label="t('Increase :name', { name: dish.name })"
                     :disabled="full"
                     @click="$emit('change', dish, 1)"
                 >

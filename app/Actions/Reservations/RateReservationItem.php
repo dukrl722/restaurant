@@ -13,7 +13,7 @@ class RateReservationItem
     public function handle(User $user, ReservationItem $item, int $rating, ?string $comment): void
     {
         if (ReservationItem::query()->rateableBy($user)->whereKey($item->id)->doesntExist()) {
-            throw ValidationException::withMessages(['rating' => 'Este prato não pode mais ser avaliado.']);
+            throw ValidationException::withMessages(['rating' => __('This dish can no longer be rated.')]);
         }
 
         $item->update(['rating' => $rating, 'comment' => $comment]);
