@@ -15,13 +15,13 @@ class StoreReservationRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'date' => ['required', 'date_format:Y-m-d'],
-            'meal' => ['required', Rule::enum(Meal::class)],
-            'time' => ['required', 'date_format:H:i'],
-            'notes' => ['nullable', 'string', 'max:255'],
-            'total' => ['required', 'integer'],
-            'items' => ['required', 'array', 'max:' . Reservation::MAX_MEALS],
-            'items.*.dish_id' => ['required', 'integer', 'distinct'],
+            'date'             => ['required', 'date_format:Y-m-d'],
+            'meal'             => ['required', Rule::enum(Meal::class)],
+            'time'             => ['required', 'date_format:H:i'],
+            'notes'            => ['nullable', 'string', 'max:255'],
+            'total'            => ['required', 'integer'],
+            'items'            => ['required', 'array', 'max:' . Reservation::MAX_MEALS],
+            'items.*.dish_id'  => ['required', 'integer', 'distinct'],
             'items.*.quantity' => ['required', 'integer', 'min:1', 'max:' . Reservation::MAX_MEALS],
         ];
     }

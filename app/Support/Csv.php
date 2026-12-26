@@ -29,11 +29,11 @@ class Csv
         }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8', 'Cache-Control' => 'no-store, private']);
     }
 
-    private static function cell(string|int|null $value): string
+    private static function cell(string | int | null $value): string
     {
         $value = (string) $value;
 
         // Texto que começa como fórmula seria executado pela planilha; o apóstrofo impede.
-        return preg_match('/^\s*[=+\-@\t\r]/', $value) && ! preg_match('/^-\d+(,\d+)?$/', $value) ? "'" . $value : $value;
+        return preg_match('/^\s*[=+\-@\t\r]/', $value) && !preg_match('/^-\d+(,\d+)?$/', $value) ? "'" . $value : $value;
     }
 }

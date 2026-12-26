@@ -17,7 +17,7 @@ class SalesExportController extends Controller
     public function index(ReportPeriodRequest $request): StreamedResponse
     {
         $period = $request->toData();
-        $today = CarbonImmutable::today();
+        $today  = CarbonImmutable::today();
 
         $rows = Reservation::query()->with('user:id,name', 'items')
             ->whereBetween('date', $period->dates())
@@ -33,10 +33,10 @@ class SalesExportController extends Controller
                 Money::toReais($r->late_fee_cents * $r->quantity),
                 Money::toReais($r->total_cents),
                 match (true) {
-                    $r->cancelled_at !== null => 'Cancelada',
-                    $r->served_at !== null => 'Servida',
+                    $r->cancelled_at !== null  => 'Cancelada',
+                    $r->served_at !== null     => 'Servida',
                     $r->date->isBefore($today) => 'Não retirada',
-                    default => 'Reservada',
+                    default                    => 'Reservada',
                 },
             ]);
 

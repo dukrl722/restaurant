@@ -12,7 +12,7 @@ class UpdateRatingRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'rating' => ['required', 'integer', 'between:1,5'],
+            'rating'  => ['required', 'integer', 'between:1,5'],
             'comment' => ['nullable', 'string', 'max:500'],
         ];
     }

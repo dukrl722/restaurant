@@ -14,7 +14,7 @@ class UpdatePasswordRequest extends FormRequest
     {
         return [
             'current_password' => ['required', 'string', 'current_password'],
-            'password' => ['required', 'string', 'confirmed', Password::min(8), 'different:current_password'],
+            'password'         => ['required', 'string', 'confirmed', Password::min(8), 'different:current_password'],
         ];
     }
 
@@ -23,7 +23,7 @@ class UpdatePasswordRequest extends FormRequest
     {
         return [
             'current_password.current_password' => 'A senha atual não confere.',
-            'password.different' => 'Escolha uma senha diferente da atual.',
+            'password.different'                => 'Escolha uma senha diferente da atual.',
         ];
     }
 

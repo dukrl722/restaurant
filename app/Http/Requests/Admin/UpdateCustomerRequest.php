@@ -15,7 +15,7 @@ class UpdateCustomerRequest extends FormRequest
     public function rules(#[RouteParameter('customer')] User $customer): array
     {
         return [
-            'name' => ['required', 'string', 'max:255'],
+            'name'  => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users')->ignore($customer)],
         ];
     }

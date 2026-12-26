@@ -24,7 +24,7 @@ test('reservation is served once and can be undone', function (): void {
 
 test('cancelled and future reservations cannot be served', function (): void {
     $cancelled = Reservation::factory()->cancelled()->create(['date' => '2026-12-24']);
-    $future = Reservation::factory()->create(['date' => '2026-12-25']);
+    $future    = Reservation::factory()->create(['date' => '2026-12-25']);
 
     $this->post(route('admin.reservations.serving.store', $cancelled))->assertSessionHasErrors('reservation');
     $this->post(route('admin.reservations.serving.store', $future))->assertForbidden();

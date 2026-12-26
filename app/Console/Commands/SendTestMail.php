@@ -19,7 +19,7 @@ class SendTestMail extends Command
     {
         $email = $this->argument('email');
 
-        if (! filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $this->error('Informe um e-mail válido.');
 
             return self::FAILURE;

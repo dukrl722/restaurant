@@ -14,8 +14,8 @@ class CancelMealRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'date' => ['required', 'date_format:Y-m-d', 'after_or_equal:today'],
-            'meal' => ['required', Rule::enum(Meal::class)],
+            'date'   => ['required', 'date_format:Y-m-d', 'after_or_equal:today'],
+            'meal'   => ['required', Rule::enum(Meal::class)],
             'reason' => ['required', 'string', 'max:255'],
         ];
     }

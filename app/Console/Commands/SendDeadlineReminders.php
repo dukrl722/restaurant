@@ -22,9 +22,9 @@ class SendDeadlineReminders extends Command
 {
     public function handle(ListMealAvailability $listMealAvailability): int
     {
-        $now = CarbonImmutable::now();
+        $now   = CarbonImmutable::now();
         $today = $now->startOfDay();
-        $date = $today->toDateString();
+        $date  = $today->toDateString();
         DB::table('deadline_reminders')->where('date', '<', $today->subDays(30)->toDateString())->delete();
 
         if (DB::table('closed_days')->where('date', $date)->exists()) {
@@ -35,7 +35,7 @@ class SendDeadlineReminders extends Command
 
         foreach ($listMealAvailability->handle($today, collect()) as $meal) {
             $deadline = $today->setTimeFromTimeString($meal['deadline']);
-            $open = $now->isBefore($deadline) && ! $now->isBefore($deadline->subHours($hours));
+            $open     = $now->isBefore($deadline) && !$now->isBefore($deadline->subHours($hours));
 
             if ($open && count($meal['dishes']) > 0 && collect($meal['slots'])->max('left') > 0) {
                 $this->remind($date, Meal::from($meal['key']));
@@ -47,7 +47,6 @@ class SendDeadlineReminders extends Command
 
     private function remind(string $date, Meal $meal): void
     {
-        // Quem reservou e cancelou já decidiu, por isso as canceladas também contam.
         User::query()->where('role', Role::Customer)->where('active', true)->where('deadline_reminder', true)
             ->whereDoesntHave('reservations', fn($query) => $query->where('date', $date)->where('meal', $meal))
             ->chunkById(200, fn($users) => $users->each(fn(User $user) => DB::transaction(function () use ($user, $date, $meal): void {

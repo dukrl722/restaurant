@@ -13,7 +13,7 @@ test('balance file has the author and neutralizes formulas', function (): void {
     BalanceEntry::factory()->create(['created_at' => '2026-12-22 23:59:59']);
 
     $content = $this->actingAs($admin)->get(route('admin.reports.balance.index', ['de' => '2026-12-23', 'ate' => '2026-12-23']))->assertOk()->streamedContent();
-    $rows = array_map(fn(string $line): array => str_getcsv($line, ';', '"', ''), explode("\r\n", rtrim($content)));
+    $rows    = array_map(fn(string $line): array => str_getcsv($line, ';', '"', ''), explode("\r\n", rtrim($content)));
 
     expect($rows)->toHaveCount(3)
         ->and($rows[1][4])->toBe("'=HYPERLINK(\"http://x\";\"y\")")

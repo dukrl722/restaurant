@@ -22,14 +22,14 @@ class UpdateMealSettings
         DB::transaction(function () use ($alerts, $meals): void {
             AlertSetting::current()->update([
                 'low_balance_cents' => Money::toCents($alerts['low_balance']),
-                'reminder_hours' => $alerts['reminder_hours'],
+                'reminder_hours'    => $alerts['reminder_hours'],
             ]);
 
             foreach (Meal::cases() as $meal) {
                 $values = $meals[$meal->value];
                 MealSetting::query()->where('meal', $meal)->lockForUpdate()->firstOrFail()->update([
-                    'price_cents' => Money::toCents($values['price']),
-                    'deadline' => $values['deadline'],
+                    'price_cents'    => Money::toCents($values['price']),
+                    'deadline'       => $values['deadline'],
                     'late_fee_cents' => Money::toCents($values['late_fee']),
                 ]);
 

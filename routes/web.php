@@ -60,9 +60,9 @@ Route::middleware('guest')->group(function (): void {
 
 Route::middleware(['auth', 'active'])->group(function (): void {
     Route::get('/', fn(Request $request) => to_route(match ($request->user()?->role) {
-        Role::Admin => 'admin.menu.edit',
+        Role::Admin     => 'admin.menu.edit',
         Role::Attendant => 'admin.reservations.index',
-        default => 'reservations.index',
+        default         => 'reservations.index',
     }))->name('home');
     Route::delete('/login', [LoginController::class, 'destroy'])->name('logout');
     Route::get('/minha-conta', [AccountController::class, 'edit'])->name('account.edit');

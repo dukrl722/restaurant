@@ -20,18 +20,18 @@ class MealSettingController extends Controller
 {
     public function edit(): Response
     {
-        $alerts = AlertSetting::current();
+        $alerts   = AlertSetting::current();
         $settings = MealSetting::byMeal();
 
         return Inertia::render('Admin/MealSettings', [
             'alerts' => ['low_balance' => Money::toReais($alerts->low_balance_cents), 'reminder_hours' => $alerts->reminder_hours],
-            'meals' => array_map(fn(Meal $meal): array => [
-                'key' => $meal->value,
-                'name' => $meal->label(),
-                'price' => Money::toReais($settings[$meal->value]->price_cents),
+            'meals'  => array_map(fn(Meal $meal): array => [
+                'key'      => $meal->value,
+                'name'     => $meal->label(),
+                'price'    => Money::toReais($settings[$meal->value]->price_cents),
                 'deadline' => $settings[$meal->value]->deadline,
                 'late_fee' => Money::toReais($settings[$meal->value]->late_fee_cents),
-                'slots' => TimeSlot::query()->where('meal', $meal)->orderBy('time')->get(['time', 'seats']),
+                'slots'    => TimeSlot::query()->where('meal', $meal)->orderBy('time')->get(['time', 'seats']),
             ], Meal::cases()),
         ]);
     }

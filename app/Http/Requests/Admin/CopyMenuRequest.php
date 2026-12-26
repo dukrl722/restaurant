@@ -13,7 +13,7 @@ class CopyMenuRequest extends FormRequest
     {
         return [
             'scope' => ['required', 'in:day,week'],
-            'from' => ['required', 'date_format:Y-m-d'],
+            'from'  => ['required', 'date_format:Y-m-d'],
         ];
     }
 }

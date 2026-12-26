@@ -18,8 +18,8 @@ class InvitationController extends Controller
     {
         return Inertia::render('Auth/ResetPassword', [
             'action' => route('invitation.store', absolute: false),
-            'token' => $token,
-            'email' => $request->string('email')->toString(),
+            'token'  => $token,
+            'email'  => $request->string('email')->toString(),
         ]);
     }
 

@@ -18,7 +18,7 @@ class ReservationPolicy
 
     public function cancelAsRestaurant(User $user, Reservation $reservation): Response
     {
-        if (! $user->isAdmin()) {
+        if (!$user->isAdmin()) {
             return Response::deny();
         }
 

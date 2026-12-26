@@ -69,7 +69,7 @@ class Reservation extends Model
 
     public function isOpenForCustomer(MealSetting $setting): bool
     {
-        return $this->cancelled_at === null && $this->served_at === null && ! $setting->isLateFor($this->date) && ! $this->wasLate();
+        return $this->cancelled_at === null && $this->served_at === null && !$setting->isLateFor($this->date) && !$this->wasLate();
     }
 
     public function wasLate(): bool

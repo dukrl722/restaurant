@@ -14,16 +14,16 @@ use Inertia\Testing\AssertableInertia as Assert;
 beforeEach(function (): void {
     $this->travelTo('2026-12-24 09:00:00');
     [$this->beef, $this->veggie] = Dish::factory(2)->sequence(['name' => 'Carne'], ['name' => 'Moqueca'])->create(['date' => '2026-12-24']);
-    $this->customer = User::factory()->withBalance(10000)->create();
+    $this->customer              = User::factory()->withBalance(10000)->create();
     $this->actingAs($this->customer);
 
     $this->reserve = fn(array $changes = []): TestResponse => $this->post(route('reservations.store'), [
-        'date' => '2026-12-24', 'meal' => 'lunch', 'time' => '12:00', 'notes' => 'sem lactose', 'total' => 4400,
+        'date'  => '2026-12-24', 'meal' => 'lunch', 'time' => '12:00', 'notes' => 'sem lactose', 'total' => 4400,
         'items' => [['dish_id' => $this->beef->id, 'quantity' => 1], ['dish_id' => $this->veggie->id, 'quantity' => 1]], ...$changes,
     ]);
     $this->assertRejected = function (array $changes = [], string $key = 'reservation'): void {
         $snapshot = fn(): array => [User::query()->sum('balance_cents'), Reservation::query()->count(), BalanceEntry::query()->count()];
-        $before = $snapshot();
+        $before   = $snapshot();
         ($this->reserve)($changes)->assertSessionHasErrors($key);
         expect($snapshot())->toBe($before);
     };

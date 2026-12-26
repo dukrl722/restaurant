@@ -21,7 +21,7 @@ class AuthenticateUser
             throw ValidationException::withMessages(['email' => __('auth.throttle', ['seconds' => RateLimiter::availableIn($key)])]);
         }
 
-        if (! Auth::attempt(['email' => $email, 'password' => $password, 'active' => true])) {
+        if (!Auth::attempt(['email' => $email, 'password' => $password, 'active' => true])) {
             RateLimiter::hit($key);
 
             throw ValidationException::withMessages(['email' => __('auth.failed')]);

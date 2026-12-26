@@ -20,12 +20,12 @@ class HistoryController extends Controller
         $type = $request->enum('tipo', EntryType::class);
 
         return Inertia::render('History', [
-            'type' => $type?->value,
-            'types' => array_map(fn(EntryType $t): array => ['key' => $t->value, 'name' => $t->label() . 's'], EntryType::cases()),
+            'type'    => $type?->value,
+            'types'   => array_map(fn(EntryType $t): array => ['key' => $t->value, 'name' => $t->label() . 's'], EntryType::cases()),
             'ratings' => ReservationItem::query()->rateableBy($user)->with('reservation.items')->get()
                 ->sortByDesc(fn(ReservationItem $item) => $item->reservation->served_at)->values()
                 ->map(fn(ReservationItem $item): array => [
-                    'id' => $item->id,
+                    'id'   => $item->id,
                     'dish' => $item->dish_name,
                     'meal' => $item->reservation->title(),
                     ...$item->only('rating', 'comment'),

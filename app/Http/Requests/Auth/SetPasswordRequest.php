@@ -13,8 +13,8 @@ class SetPasswordRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'token' => ['required', 'string'],
-            'email' => ['required', 'string', 'email'],
+            'token'    => ['required', 'string'],
+            'email'    => ['required', 'string', 'email'],
             'password' => ['required', 'string', 'confirmed', Password::min(8)],
         ];
     }
@@ -23,8 +23,8 @@ class SetPasswordRequest extends FormRequest
     public function toData(): array
     {
         return [
-            'token' => $this->string('token')->toString(),
-            'email' => $this->string('email')->toString(),
+            'token'    => $this->string('token')->toString(),
+            'email'    => $this->string('email')->toString(),
             'password' => $this->string('password')->toString(),
         ];
     }

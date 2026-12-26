@@ -8,6 +8,7 @@ use App\Enums\Meal;
 use App\Models\Dish;
 use App\Models\MealSetting;
 use Carbon\CarbonImmutable;
+use Carbon\Constants\UnitValue;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -16,8 +17,8 @@ class CopyMenu
     public function handle(CarbonImmutable $source, CarbonImmutable $target, bool $wholeWeek): int
     {
         if ($wholeWeek) {
-            $source = $source->startOfWeek(CarbonImmutable::MONDAY);
-            $target = $target->startOfWeek(CarbonImmutable::MONDAY);
+            $source = $source->startOfWeek(UnitValue::MONDAY);
+            $target = $target->startOfWeek(UnitValue::MONDAY);
         }
 
         if ($source->equalTo($target)) {
@@ -27,10 +28,10 @@ class CopyMenu
         return DB::transaction(function () use ($source, $target, $wholeWeek): int {
             MealSetting::query()->orderBy('id')->lockForUpdate()->get();
 
-            $lastDay = $wholeWeek ? 6 : 0;
+            $lastDay     = $wholeWeek ? 6 : 0;
             $sourceRange = [$source->toDateString(), $source->addDays($lastDay)->toDateString()];
             $targetRange = [$target->toDateString(), $target->addDays($lastDay)->toDateString()];
-            $dishes = Dish::query()->whereBetween('date', $sourceRange)->orderBy('position')->orderBy('id')->get()->groupBy($this->menuKey(...));
+            $dishes      = Dish::query()->whereBetween('date', $sourceRange)->orderBy('position')->orderBy('id')->get()->groupBy($this->menuKey(...));
 
             if ($dishes->isEmpty()) {
                 $this->fail($wholeWeek ? 'Essa semana não tem cardápio.' : 'Esse dia não tem cardápio.');
@@ -50,7 +51,7 @@ class CopyMenu
                 foreach (Meal::cases() as $meal) {
                     $menu = $dishes->get($source->addDays($offset)->toDateString() . $meal->value);
 
-                    if (! $menu || $filled->has($day->toDateString() . $meal->value)) {
+                    if (!$menu || $filled->has($day->toDateString() . $meal->value)) {
                         continue;
                     }
 

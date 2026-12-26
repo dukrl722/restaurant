@@ -25,13 +25,13 @@ class WeekReservationController extends Controller
         $range = [$today->toDateString(), $today->addDays(Reservation::MAX_DAYS_AHEAD)->toDateString()];
 
         $upcoming = $user->reservations()->active()->whereBetween('date', $range)->get();
-        $days = Dish::query()->whereBetween('date', $range)
+        $days     = Dish::query()->whereBetween('date', $range)
             ->whereNotIn('date', DB::table('closed_days')->select('date'))
             ->distinct()->orderBy('date')->get('date');
 
         return Inertia::render('ReservationsWeek', [
             'days' => $days->map(fn(Dish $dish): array => [
-                'date' => $dish->date->toDateString(),
+                'date'  => $dish->date->toDateString(),
                 'label' => $dish->date->isoFormat('ddd') . ' ' . $dish->date->format('d/m'),
                 'meals' => $listMealAvailability->handle($dish->date, $upcoming),
             ]),

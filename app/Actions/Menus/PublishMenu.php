@@ -20,7 +20,6 @@ class PublishMenu
         $scope = ['date' => $date, 'meal' => $meal->value];
 
         DB::transaction(function () use ($dishes, $scope, $meal): void {
-            // Mesma trava usada ao reservar: nenhuma reserva entra durante a troca do cardápio.
             MealSetting::query()->where('meal', $meal)->lockForUpdate()->firstOrFail();
 
             $names = array_column($dishes, 'name', 'id');
@@ -37,9 +36,9 @@ class PublishMenu
 
             foreach ($dishes as $position => $dish) {
                 Dish::query()->updateOrCreate(['id' => $dish['id'] ?? null, ...$scope], [
-                    'name' => $dish['name'],
+                    'name'        => $dish['name'],
                     'description' => $dish['description'] ?? null,
-                    'position' => $position,
+                    'position'    => $position,
                 ]);
             }
         });

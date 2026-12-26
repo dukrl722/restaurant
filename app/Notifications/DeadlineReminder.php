@@ -34,15 +34,15 @@ class DeadlineReminder extends Notification implements ShouldQueue
     public function shouldSend(User $user, string $channel): bool
     {
         return $user->active && $user->deadline_reminder
-            && ! $this->setting()->isLateFor(CarbonImmutable::parse($this->date))
+            && !$this->setting()->isLateFor(CarbonImmutable::parse($this->date))
             && $user->reservations()->where('date', $this->date)->where('meal', $this->meal)->doesntExist();
     }
 
     public function toMail(User $user): MailMessage
     {
         $setting = $this->setting();
-        $meal = mb_strtolower($this->meal->label());
-        $late = $setting->late_fee_cents > 0
+        $meal    = mb_strtolower($this->meal->label());
+        $late    = $setting->late_fee_cents > 0
             ? 'Depois desse horário, a refeição custa R$ ' . Money::toReais($setting->late_fee_cents) . ' a mais e a reserva não pode ser cancelada.'
             : 'Depois desse horário, a reserva não pode ser cancelada.';
 

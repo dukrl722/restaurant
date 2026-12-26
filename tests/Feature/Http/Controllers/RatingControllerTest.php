@@ -17,7 +17,7 @@ beforeEach(function (): void {
 
 test('customer rates and changes the rating for seven days', function (): void {
     $item = ($this->item)();
-    $url = route('ratings.update', $item);
+    $url  = route('ratings.update', $item);
     $this->get(route('history.index'))->assertInertia(fn(Assert $page) => $page->has('ratings', 1)->where('ratings.0.id', $item->id));
 
     $this->put($url, ['rating' => 5, 'comment' => 'Muito bom', 'dish_name' => 'Outro'])->assertSessionHasNoErrors();

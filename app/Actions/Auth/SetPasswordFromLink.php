@@ -21,7 +21,6 @@ class SetPasswordFromLink
             event(new PasswordReset($user));
         });
 
-        // Um único texto para token ou e-mail inválido, para não revelar quem é cliente.
         if ($status !== Password::PASSWORD_RESET) {
             throw ValidationException::withMessages(['email' => __('passwords.token')]);
         }

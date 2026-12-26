@@ -17,8 +17,8 @@ use Inertia\Testing\AssertableInertia as Assert;
 beforeEach(function (): void {
     $this->travelTo('2026-12-24 09:00:00');
     [$this->fish, $this->soup] = Dish::factory(2)->sequence(['name' => 'Peixe'], ['name' => 'Sopa'])->create(['date' => '2026-12-24']);
-    $this->customer = User::factory()->withBalance(7800)->create();
-    $this->reservation = Reservation::factory()->for($this->customer)->create(['date' => '2026-12-24']);
+    $this->customer            = User::factory()->withBalance(7800)->create();
+    $this->reservation         = Reservation::factory()->for($this->customer)->create(['date' => '2026-12-24']);
     ReservationItem::factory()->for($this->reservation)->create(['dish_id' => $this->fish->id, 'dish_name' => 'Peixe']);
     $this->actingAs($this->customer);
 

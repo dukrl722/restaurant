@@ -13,12 +13,12 @@ test('sales file lists the period without ratings', function (): void {
     foreach (['2026-12-23' => [], '2026-12-01' => ['served_at' => now()], '2026-12-02' => [], '2026-12-03' => ['cancelled_at' => now()], '2026-11-30' => []] as $date => $changes) {
         ReservationItem::factory()->create([
             'reservation_id' => Reservation::factory()->for($customer)->create(['date' => $date, 'quantity' => 2, 'late_fee_cents' => 800, 'total_cents' => 6000, ...$changes]),
-            'quantity' => 2, 'comment' => 'Segredo',
+            'quantity'       => 2, 'comment' => 'Segredo',
         ]);
     }
 
     $content = $this->actingAs(User::factory()->admin()->create())->get(route('admin.reports.sales.index', ['de' => '2026-12-01', 'ate' => '2026-12-23']))->assertOk()->streamedContent();
-    $rows = array_map(fn(string $line): array => str_getcsv($line, ';', '"', ''), explode("\r\n", rtrim($content)));
+    $rows    = array_map(fn(string $line): array => str_getcsv($line, ';', '"', ''), explode("\r\n", rtrim($content)));
 
     expect($content)->toStartWith("\u{FEFF}")->not->toContain('Segredo')
         ->and(array_column(array_slice($rows, 1), 0))->toBe(['01/12/2026', '02/12/2026', '03/12/2026', '23/12/2026'])

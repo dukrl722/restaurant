@@ -8,7 +8,7 @@ use App\Models\User;
 
 beforeEach(function (): void {
     $this->travelTo('2026-12-24 09:00:00');
-    $this->customer = User::factory()->withBalance(7800)->create();
+    $this->customer    = User::factory()->withBalance(7800)->create();
     $this->reservation = Reservation::factory()->for($this->customer)->create(['date' => '2026-12-24']);
     $this->actingAs($this->customer);
     $this->url = route('reservations.cancellation.store', $this->reservation);

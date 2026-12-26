@@ -16,8 +16,8 @@ class CreditRequestController extends Controller
     {
         return Inertia::render('Admin/Credits', [
             'instructions' => CreditSetting::current()->instructions,
-            'pending' => CreditRequest::query()->pending()->with('user', 'decider')->oldest('id')->get()->map($this->row(...)),
-            'closed' => CreditRequest::query()->whereNotNull('decided_at')->with('user', 'decider')->latest('decided_at')->latest('id')->paginate(20)->through($this->row(...)),
+            'pending'      => CreditRequest::query()->pending()->with('user', 'decider')->oldest('id')->get()->map($this->row(...)),
+            'closed'       => CreditRequest::query()->whereNotNull('decided_at')->with('user', 'decider')->latest('decided_at')->latest('id')->paginate(20)->through($this->row(...)),
         ]);
     }
 

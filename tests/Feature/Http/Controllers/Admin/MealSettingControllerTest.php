@@ -9,8 +9,8 @@ beforeEach(function (): void {
     $this->actingAs(User::factory()->admin()->create());
     $this->data = [
         'alerts' => ['low_balance' => '40', 'reminder_hours' => 3],
-        'meals' => [
-            'lunch' => ['price' => '23,90', 'deadline' => '09:30', 'late_fee' => '0', 'slots' => [['time' => '12:00', 'seats' => 10], ['time' => '12:45', 'seats' => 5]]],
+        'meals'  => [
+            'lunch'  => ['price' => '23,90', 'deadline' => '09:30', 'late_fee' => '0', 'slots' => [['time' => '12:00', 'seats' => 10], ['time' => '12:45', 'seats' => 5]]],
             'dinner' => ['price' => '28', 'deadline' => '15:00', 'late_fee' => '7,5', 'slots' => [['time' => '19:00', 'seats' => 8]]],
         ],
     ];
@@ -27,7 +27,7 @@ test('prices, deadlines, late fee, seats and alerts are saved', function (): voi
 
 test('invalid settings are rejected', function (): void {
     foreach (['slots' => [], 'price' => '0,00', 'deadline' => '25:00', 'late_fee' => '-1'] as $field => $value) {
-        $bad = $this->data;
+        $bad                           = $this->data;
         $bad['meals']['lunch'][$field] = $value;
         $this->put(route('admin.settings.update'), $bad)->assertSessionHasErrors("meals.lunch.{$field}");
     }

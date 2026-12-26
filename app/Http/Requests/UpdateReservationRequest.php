@@ -13,11 +13,11 @@ class UpdateReservationRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'time' => ['required', 'date_format:H:i'],
-            'notes' => ['nullable', 'string', 'max:255'],
-            'total' => ['required', 'integer'],
-            'items' => ['required', 'array', 'max:' . Reservation::MAX_MEALS],
-            'items.*.dish_id' => ['required', 'integer', 'distinct'],
+            'time'             => ['required', 'date_format:H:i'],
+            'notes'            => ['nullable', 'string', 'max:255'],
+            'total'            => ['required', 'integer'],
+            'items'            => ['required', 'array', 'max:' . Reservation::MAX_MEALS],
+            'items.*.dish_id'  => ['required', 'integer', 'distinct'],
             'items.*.quantity' => ['required', 'integer', 'min:1', 'max:' . Reservation::MAX_MEALS],
         ];
     }

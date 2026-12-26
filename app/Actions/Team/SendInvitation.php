@@ -15,6 +15,7 @@ class SendInvitation
     {
         /** @var PasswordBroker $broker */
         $broker = Password::broker('invitations');
+
         $user->notify(new AccountCreated($broker->createToken($user)));
     }
 }

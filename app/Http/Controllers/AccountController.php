@@ -21,7 +21,7 @@ class AccountController extends Controller
             'alerts' => $user->isCustomer() ? [
                 ...$user->only('low_balance_alert', 'deadline_reminder'),
                 'low_balance_cents' => $settings->low_balance_cents,
-                'reminder_hours' => $settings->reminder_hours,
+                'reminder_hours'    => $settings->reminder_hours,
             ] : null,
         ]);
     }

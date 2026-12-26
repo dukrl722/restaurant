@@ -51,12 +51,12 @@ class CreditRequest extends Model
     public function toRow(): array
     {
         return [
-            'id' => $this->id,
-            'amount' => $this->amount_cents,
-            'status' => $this->status,
+            'id'          => $this->id,
+            'amount'      => $this->amount_cents,
+            'status'      => $this->status,
             'statusLabel' => $this->status->label(),
-            'reason' => $this->reason,
-            'date' => $this->created_at->format('d/m/Y, H:i'),
+            'reason'      => $this->reason,
+            'date'        => $this->created_at->format('d/m/Y, H:i'),
         ];
     }
 }

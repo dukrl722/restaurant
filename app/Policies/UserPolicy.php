@@ -16,6 +16,6 @@ class UserPolicy
 
     public function manageMember(User $user, User $member): Response
     {
-        return $user->isAdmin() && ! $member->isCustomer() ? Response::allow() : Response::denyAsNotFound();
+        return $user->isAdmin() && !$member->isCustomer() ? Response::allow() : Response::denyAsNotFound();
     }
 }

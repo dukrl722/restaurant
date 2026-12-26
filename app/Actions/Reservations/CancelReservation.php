@@ -19,10 +19,10 @@ class CancelReservation
     public function handle(Reservation $reservation): void
     {
         DB::transaction(function () use ($reservation): void {
-            $user = User::query()->lockForUpdate()->findOrFail($reservation->user_id);
+            $user    = User::query()->lockForUpdate()->findOrFail($reservation->user_id);
             $current = Reservation::query()->lockForUpdate()->findOrFail($reservation->id);
 
-            if (! $current->isOpenForCustomer(MealSetting::query()->where('meal', $current->meal)->firstOrFail())) {
+            if (!$current->isOpenForCustomer(MealSetting::query()->where('meal', $current->meal)->firstOrFail())) {
                 throw ValidationException::withMessages(['reservation' => 'Esta reserva não pode mais ser cancelada.']);
             }
 

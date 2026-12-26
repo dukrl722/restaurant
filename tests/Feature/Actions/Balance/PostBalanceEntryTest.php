@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Notification;
 beforeEach(function (): void {
     Notification::fake();
     $this->customer = User::factory()->create();
-    $this->post = fn(EntryType $type, int $cents): BalanceEntry => resolve(PostBalanceEntry::class)->handle($this->customer, $type, $cents, 'x');
+    $this->post     = fn(EntryType $type, int $cents): BalanceEntry => resolve(PostBalanceEntry::class)->handle($this->customer, $type, $cents, 'x');
 });
 
 test('low balance is notified once until new credits arrive', function (): void {

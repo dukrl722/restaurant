@@ -21,7 +21,7 @@ class CloseCreditRequest
     {
         DB::transaction(function () use ($request, $status, $admin, $reason): void {
             $customer = User::query()->lockForUpdate()->findOrFail($request->user_id);
-            $current = CreditRequest::query()->lockForUpdate()->findOrFail($request->id);
+            $current  = CreditRequest::query()->lockForUpdate()->findOrFail($request->id);
 
             if ($current->status !== CreditRequestStatus::Pending) {
                 throw ValidationException::withMessages(['request' => "O pedido nº {$current->id} já foi encerrado: {$current->status->label()}."]);

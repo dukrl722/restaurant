@@ -18,8 +18,8 @@ class ResetPasswordController extends Controller
     {
         return Inertia::render('Auth/ResetPassword', [
             'action' => route('password.update', absolute: false),
-            'token' => $token,
-            'email' => $request->string('email')->toString(),
+            'token'  => $token,
+            'email'  => $request->string('email')->toString(),
         ]);
     }
 

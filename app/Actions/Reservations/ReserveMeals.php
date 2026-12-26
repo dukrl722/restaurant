@@ -35,10 +35,9 @@ class ReserveMeals
     public function handle(User $user, array $orders, ?string $notes, int $expectedTotal): array
     {
         return DB::transaction(function () use ($user, $orders, $notes, $expectedTotal): array {
-            // Ordem das travas: cliente, refeições, horários, reservas; leituras comuns só depois delas.
-            $locked = User::query()->lockForUpdate()->findOrFail($user->id);
+            $locked   = User::query()->lockForUpdate()->findOrFail($user->id);
             $settings = MealSetting::query()->orderBy('id')->sharedLock()->get()->keyBy(fn(MealSetting $setting): string => $setting->meal->value);
-            $slots = $this->lockSlots($orders);
+            $slots    = $this->lockSlots($orders);
 
             $plans = $this->planAll($user, $orders, $settings->all(), $slots);
             $total = array_sum(array_map(fn(array $plan): int => $plan['data']['total_cents'], $plans));
@@ -67,7 +66,7 @@ class ReserveMeals
 
         foreach ($keys as $key) {
             [$meal, $time] = explode(' ', $key);
-            $slots[$key] = TimeSlot::query()->where('meal', $meal)->where('time', $time)->lockForUpdate()->first();
+            $slots[$key]   = TimeSlot::query()->where('meal', $meal)->where('time', $time)->lockForUpdate()->first();
         }
 
         return $slots;
@@ -87,9 +86,9 @@ class ReserveMeals
      */
     private function planAll(User $user, array $orders, array $settings, array $slots): array
     {
-        $plans = [];
+        $plans  = [];
         $errors = [];
-        $seen = [];
+        $seen   = [];
 
         foreach ($orders as $i => $order) {
             $meal = $order['date']->toDateString() . $order['meal']->value;
@@ -100,7 +99,7 @@ class ReserveMeals
                 }
 
                 $seen[$meal] = true;
-                $plans[] = $this->plan($user, $order, $settings[$order['meal']->value], $slots[$this->slotKey($order)]);
+                $plans[]     = $this->plan($user, $order, $settings[$order['meal']->value], $slots[$this->slotKey($order)]);
             } catch (ValidationException $e) {
                 $errors["orders.{$i}"] = $e->errors()['reservation'];
             }
@@ -120,9 +119,9 @@ class ReserveMeals
     private function plan(User $user, array $order, MealSetting $setting, ?TimeSlot $slot): array
     {
         ['date' => $date, 'meal' => $meal, 'time' => $time, 'quantities' => $quantities] = $order;
-        $day = $date->toDateString();
-        $quantity = array_sum($quantities);
-        $today = CarbonImmutable::today();
+        $day                                                                             = $date->toDateString();
+        $quantity                                                                        = array_sum($quantities);
+        $today                                                                           = CarbonImmutable::today();
 
         if ($date->isBefore($today) || $date->isAfter($today->addDays(Reservation::MAX_DAYS_AHEAD))) {
             $this->fail('Este dia não está disponível para reserva.');
@@ -132,7 +131,7 @@ class ReserveMeals
             $this->fail('O restaurante está fechado neste dia.');
         }
 
-        if (! $slot instanceof TimeSlot || ! $date->setTimeFromTimeString($slot->time)->isFuture()) {
+        if (!$slot instanceof TimeSlot || !$date->setTimeFromTimeString($slot->time)->isFuture()) {
             $this->fail('Este horário não está mais disponível.');
         }
 
@@ -150,13 +149,13 @@ class ReserveMeals
 
         return [
             'data' => [
-                'date' => $day,
-                'meal' => $meal,
-                'time' => $time,
-                'quantity' => $quantity,
+                'date'             => $day,
+                'meal'             => $meal,
+                'time'             => $time,
+                'quantity'         => $quantity,
                 'unit_price_cents' => $setting->price_cents,
-                'late_fee_cents' => $lateFee,
-                'total_cents' => ($setting->price_cents + $lateFee) * $quantity,
+                'late_fee_cents'   => $lateFee,
+                'total_cents'      => ($setting->price_cents + $lateFee) * $quantity,
             ],
             'items' => $dishes,
         ];

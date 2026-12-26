@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Password;
 use Illuminate\Testing\TestResponse;
 
 beforeEach(function (): void {
-    $this->user = User::factory()->create();
+    $this->user  = User::factory()->create();
     $this->reset = fn(array $changes = []): TestResponse => $this->post(route('password.update'), [
         'token' => 'invalido', 'email' => $this->user->email, 'password' => 'nova-senha-1', 'password_confirmation' => 'nova-senha-1', ...$changes,
     ]);

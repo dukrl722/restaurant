@@ -16,7 +16,7 @@ beforeEach(function (): void {
 
 test('restaurant cancels one reservation even after the deadline, only once', function (): void {
     $reservation = Reservation::factory()->create(['date' => '2026-12-24', 'late_fee_cents' => 800, 'total_cents' => 3000]);
-    $url = route('admin.reservations.cancellation.store', $reservation);
+    $url         = route('admin.reservations.cancellation.store', $reservation);
     $this->post($url, ['reason' => ''])->assertSessionHasErrors('reason');
     $this->post($url, ['reason' => 'Falta de energia'])->assertSessionHasNoErrors();
     $this->post($url, ['reason' => 'De novo'])->assertSessionHasNoErrors();

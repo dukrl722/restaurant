@@ -17,11 +17,11 @@ class MealCancellationController extends Controller
     public function store(CancelMealRequest $request, #[CurrentUser] User $user, CancelReservationsByRestaurant $cancelReservationsByRestaurant): RedirectResponse
     {
         $reservations = Reservation::query()->active()->where($request->safe(['date', 'meal']))->get('id');
-        $count = $cancelReservationsByRestaurant->handle(array_values($reservations->modelKeys()), $request->string('reason')->toString(), $user);
+        $count        = $cancelReservationsByRestaurant->handle(array_values($reservations->modelKeys()), $request->string('reason')->toString(), $user);
 
         return back()->with('status', match ($count) {
-            0 => 'Nenhuma reserva para cancelar: já estavam canceladas ou servidas.',
-            1 => 'Reserva cancelada. O valor voltou para o saldo do cliente, que será avisado por e-mail.',
+            0       => 'Nenhuma reserva para cancelar: já estavam canceladas ou servidas.',
+            1       => 'Reserva cancelada. O valor voltou para o saldo do cliente, que será avisado por e-mail.',
             default => "{$count} reservas canceladas. Os valores voltaram para o saldo dos clientes, que serão avisados por e-mail.",
         });
     }

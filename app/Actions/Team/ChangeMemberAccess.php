@@ -21,10 +21,11 @@ class ChangeMemberAccess
         }
 
         DB::transaction(function () use ($actor, $member, $changes): void {
-            // Travar os dois impede que dois administradores se desativem ao mesmo tempo.
-            $locked = User::query()->whereKey([$actor->id, $member->id])->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+            $locked  = User::query()->whereKey([$actor->id, $member->id])->orderBy('id')->lockForUpdate()->get()->keyBy('id');
             $current = $locked->findOrFail($actor->id);
+
             abort_unless($current->isAdmin() && $current->active, Response::HTTP_FORBIDDEN);
+
             $locked->findOrFail($member->id)->forceFill($changes)->save();
         }, attempts: 3);
     }

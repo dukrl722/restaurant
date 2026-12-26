@@ -21,7 +21,7 @@ class CreditRequestController extends Controller
     {
         return Inertia::render('Credits', [
             'instructions' => CreditSetting::current()->instructions,
-            'requests' => CreditRequest::query()->where('user_id', $user->id)->latest('id')->limit(10)->get()->map(fn(CreditRequest $credit): array => $credit->toRow()),
+            'requests'     => CreditRequest::query()->where('user_id', $user->id)->latest('id')->limit(10)->get()->map(fn(CreditRequest $credit): array => $credit->toRow()),
         ]);
     }
 

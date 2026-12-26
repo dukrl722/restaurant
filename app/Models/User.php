@@ -30,13 +30,13 @@ class User extends Authenticatable
     protected function casts(): array
     {
         return [
-            'email_verified_at' => 'datetime',
-            'password' => 'hashed',
-            'role' => Role::class,
-            'active' => 'boolean',
-            'balance_cents' => 'integer',
-            'low_balance_alert' => 'boolean',
-            'deadline_reminder' => 'boolean',
+            'email_verified_at'       => 'datetime',
+            'password'                => 'hashed',
+            'role'                    => Role::class,
+            'active'                  => 'boolean',
+            'balance_cents'           => 'integer',
+            'low_balance_alert'       => 'boolean',
+            'deadline_reminder'       => 'boolean',
             'low_balance_notified_at' => 'datetime',
         ];
     }

@@ -19,20 +19,20 @@ class KitchenSheetController extends Controller
     public function show(CarbonImmutable $date, Meal $meal): Response
     {
         $reservations = Reservation::query()->active()->with(['items', 'user:id,name'])->where('date', $date->toDateString())->where('meal', $meal)->orderBy('time')->orderBy('id')->get();
-        $times = $reservations->pluck('time')->unique()->values();
+        $times        = $reservations->pluck('time')->unique()->values();
 
         return Inertia::render('Admin/KitchenSheet', [
-            'date' => $date->toDateString(),
-            'title' => $meal->label() . ', ' . $date->isoFormat('dddd, D [de] MMMM'),
+            'date'      => $date->toDateString(),
+            'title'     => $meal->label() . ', ' . $date->isoFormat('dddd, D [de] MMMM'),
             'printedAt' => now()->format('d/m/Y, H:i'),
-            'warning' => $this->warning($date, $meal),
-            'times' => $times->map(fn(string $time) => ['time' => $time, 'total' => $reservations->where('time', $time)->sum('quantity')]),
-            'total' => $reservations->sum('quantity'),
-            'dishes' => $reservations->flatMap(fn(Reservation $r) => $r->items->map(fn(ReservationItem $item) => ['name' => $item->dish_name, 'time' => $r->time, 'quantity' => $item->quantity]))
+            'warning'   => $this->warning($date, $meal),
+            'times'     => $times->map(fn(string $time) => ['time' => $time, 'total' => $reservations->where('time', $time)->sum('quantity')]),
+            'total'     => $reservations->sum('quantity'),
+            'dishes'    => $reservations->flatMap(fn(Reservation $r) => $r->items->map(fn(ReservationItem $item) => ['name' => $item->dish_name, 'time' => $r->time, 'quantity' => $item->quantity]))
                 ->groupBy('name')->sortKeys()->map(fn($items, string $name) => [
-                    'name' => $name,
+                    'name'       => $name,
                     'quantities' => $times->map(fn(string $time) => $items->where('time', $time)->sum('quantity')),
-                    'total' => $items->sum('quantity'),
+                    'total'      => $items->sum('quantity'),
                 ])->values(),
             'notes' => $reservations->filter(fn(Reservation $r) => filled($r->notes))
                 ->map(fn(Reservation $r) => ['id' => $r->id, 'time' => $r->time, 'customer' => $r->user->name, 'items' => $r->summary(), 'notes' => $r->notes])->values(),
@@ -43,7 +43,7 @@ class KitchenSheetController extends Controller
     {
         $setting = MealSetting::query()->where('meal', $meal)->firstOrFail();
 
-        if (! $setting->isLateFor($day)) {
+        if (!$setting->isLateFor($day)) {
             return "Os números ainda podem mudar: o prazo vai até as {$setting->deadline} do dia.";
         }
 

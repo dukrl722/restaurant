@@ -17,7 +17,7 @@ class CustomerBalanceEntryController extends Controller
 {
     public function store(StoreBalanceEntryRequest $request, #[CurrentUser] User $user, User $customer, PostBalanceEntry $postBalanceEntry): RedirectResponse
     {
-        $cents = Money::toCents($request->string('amount')->toString());
+        $cents  = Money::toCents($request->string('amount')->toString());
         $reason = $request->validated('reason');
 
         if ($request->validated('operation') === 'add') {

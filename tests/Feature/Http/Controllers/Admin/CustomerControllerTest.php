@@ -23,7 +23,7 @@ test('new customer is invited and never gets another role', function (): void {
 
 test('email must be unique except for the same customer', function (): void {
     [$customer, $other] = User::factory(2)->create();
-    $url = route('admin.customers.update', $customer);
+    $url                = route('admin.customers.update', $customer);
 
     $this->post(route('admin.customers.store'), ['name' => 'X', 'email' => $customer->email])->assertSessionHasErrors('email');
     $this->put($url, ['name' => 'Novo nome', 'email' => $other->email])->assertSessionHasErrors('email');

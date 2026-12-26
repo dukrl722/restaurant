@@ -16,9 +16,9 @@ class UpdateMenuRequest extends FormRequest
     public function rules(#[RouteParameter('date')] CarbonImmutable $date, #[RouteParameter('meal')] Meal $meal): array
     {
         return [
-            'dishes' => ['present', 'array', 'list', 'max:20'],
-            'dishes.*.id' => ['nullable', 'integer', 'distinct', Rule::exists('dishes', 'id')->where('date', $date->toDateString())->where('meal', $meal->value)],
-            'dishes.*.name' => ['required', 'string', 'max:120', 'distinct:ignore_case'],
+            'dishes'               => ['present', 'array', 'list', 'max:20'],
+            'dishes.*.id'          => ['nullable', 'integer', 'distinct', Rule::exists('dishes', 'id')->where('date', $date->toDateString())->where('meal', $meal->value)],
+            'dishes.*.name'        => ['required', 'string', 'max:120', 'distinct:ignore_case'],
             'dishes.*.description' => ['nullable', 'string', 'max:255'],
         ];
     }

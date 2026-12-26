@@ -24,7 +24,7 @@ class CustomerController extends Controller
         $search = $request->string('busca')->trim()->toString();
 
         return Inertia::render('Admin/Customers', [
-            'search' => $search,
+            'search'    => $search,
             'customers' => User::query()
                 ->where('role', Role::Customer)
                 ->when($search !== '', fn($query) => $query->whereAny(['name', 'email'], 'like', '%' . addcslashes($search, '%_\\') . '%'))
@@ -51,7 +51,7 @@ class CustomerController extends Controller
     {
         return Inertia::render('Admin/CustomerForm', [
             'customer' => [...$customer->only('id', 'name', 'email', 'active'), 'balance' => $customer->balance_cents],
-            'entries' => $customer->balanceEntries()->latest('id')->limit(10)->get()->map(fn(BalanceEntry $entry): array => $entry->toRow()),
+            'entries'  => $customer->balanceEntries()->latest('id')->limit(10)->get()->map(fn(BalanceEntry $entry): array => $entry->toRow()),
         ]);
     }
 

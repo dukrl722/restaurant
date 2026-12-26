@@ -41,12 +41,12 @@ class BalanceEntry extends Model
     public function toRow(): array
     {
         return [
-            'id' => $this->id,
-            'date' => $this->created_at->format('d/m/Y, H:i'),
-            'type' => $this->type->label(),
-            'title' => $this->title,
-            'detail' => $this->detail,
-            'amount' => $this->amount_cents,
+            'id'      => $this->id,
+            'date'    => $this->created_at->format('d/m/Y, H:i'),
+            'type'    => $this->type->label(),
+            'title'   => $this->title,
+            'detail'  => $this->detail,
+            'amount'  => $this->amount_cents,
             'balance' => $this->balance_after_cents,
         ];
     }

@@ -6,8 +6,8 @@ use App\Models\User;
 
 test('admin adjusts the balance but never below zero', function (): void {
     $customer = User::factory()->withBalance(10000)->create();
-    $admin = User::factory()->admin()->create();
-    $url = route('admin.customers.balance-entries.store', $customer);
+    $admin    = User::factory()->admin()->create();
+    $url      = route('admin.customers.balance-entries.store', $customer);
 
     $this->actingAs($admin)->post($url, ['operation' => 'add', 'amount' => '50,50'])->assertSessionHasNoErrors();
     $this->post($url, ['operation' => 'remove', 'amount' => '10'])->assertSessionHasErrors('reason');

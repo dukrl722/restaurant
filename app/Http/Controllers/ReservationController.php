@@ -33,12 +33,12 @@ class ReservationController extends Controller
         $range = [$today->toDateString(), $today->addDays(Reservation::MAX_DAYS_AHEAD)->toDateString()];
 
         /** @var Collection<int, string> $closed */
-        $closed = DB::table('closed_days')->whereBetween('date', $range)->pluck('date');
-        $withMenu = Dish::query()->whereBetween('date', $range)->distinct()->get('date')->map(fn(Dish $dish): string => $dish->date->toDateString())->toBase();
-        $days = $withMenu->merge($closed)->unique()->sort()->values();
-        $open = $days->diff($closed)->values();
+        $closed    = DB::table('closed_days')->whereBetween('date', $range)->pluck('date');
+        $withMenu  = Dish::query()->whereBetween('date', $range)->distinct()->get('date')->map(fn(Dish $dish): string => $dish->date->toDateString())->toBase();
+        $days      = $withMenu->merge($closed)->unique()->sort()->values();
+        $open      = $days->diff($closed)->values();
         $requested = $request->string('data')->toString();
-        $selected = $open->contains($requested) ? $requested : $open->first();
+        $selected  = $open->contains($requested) ? $requested : $open->first();
 
         $settings = MealSetting::byMeal();
         $upcoming = $user->reservations()->active()->with('items')
@@ -46,13 +46,13 @@ class ReservationController extends Controller
 
         return Inertia::render('Reservations', [
             'maxMeals' => Reservation::MAX_MEALS,
-            'date' => $selected,
-            'days' => $days->map(fn(string $day): array => $this->dayRow(CarbonImmutable::parse($day), $closed->contains($day))),
-            'meals' => $selected ? $listMealAvailability->handle(CarbonImmutable::parse($selected), $upcoming) : [],
+            'date'     => $selected,
+            'days'     => $days->map(fn(string $day): array => $this->dayRow(CarbonImmutable::parse($day), $closed->contains($day))),
+            'meals'    => $selected ? $listMealAvailability->handle(CarbonImmutable::parse($selected), $upcoming) : [],
             'upcoming' => $upcoming->map(fn(Reservation $r): array => [
-                'id' => $r->id,
-                'title' => $r->title(),
-                'detail' => $r->summary() . ($r->wasLate() ? ' (fora do prazo)' : ''),
+                'id'        => $r->id,
+                'title'     => $r->title(),
+                'detail'    => $r->summary() . ($r->wasLate() ? ' (fora do prazo)' : ''),
                 'canCancel' => $r->isOpenForCustomer($settings[$r->meal->value]),
             ]),
         ]);
@@ -66,20 +66,20 @@ class ReservationController extends Controller
         return to_route('reservations.index', ['data' => $date->toDateString()])->with('status', 'Reserva confirmada. O valor foi descontado do seu saldo.');
     }
 
-    public function edit(Reservation $reservation, ListMealAvailability $listMealAvailability): Response|RedirectResponse
+    public function edit(Reservation $reservation, ListMealAvailability $listMealAvailability): Response | RedirectResponse
     {
-        if (! $reservation->isOpenForCustomer(MealSetting::byMeal()[$reservation->meal->value])) {
+        if (!$reservation->isOpenForCustomer(MealSetting::byMeal()[$reservation->meal->value])) {
             return to_route('reservations.index')->withErrors(['reservation' => 'Esta reserva não pode mais ser alterada.']);
         }
 
         return Inertia::render('ReservationEdit', [
-            'maxMeals' => Reservation::MAX_MEALS,
+            'maxMeals'    => Reservation::MAX_MEALS,
             'reservation' => [
                 ...$reservation->only('id', 'time', 'quantity', 'notes'),
-                'title' => $reservation->title(),
-                'total' => $reservation->total_cents,
+                'title'  => $reservation->title(),
+                'total'  => $reservation->total_cents,
                 'prices' => $reservation->mealPrices(),
-                'items' => $reservation->items->map(fn(ReservationItem $item): array => $item->only('dish_id', 'dish_name', 'quantity')),
+                'items'  => $reservation->items->map(fn(ReservationItem $item): array => $item->only('dish_id', 'dish_name', 'quantity')),
             ],
             'meal' => collect($listMealAvailability->handle($reservation->date, collect()))->firstWhere('key', $reservation->meal->value),
         ]);
@@ -87,13 +87,13 @@ class ReservationController extends Controller
 
     public function update(UpdateReservationRequest $request, Reservation $reservation, ChangeReservation $changeReservation): RedirectResponse
     {
-        $changed = $changeReservation->handle($reservation, $request->string('time')->toString(), $request->toData(), $request->validated('notes'), $request->integer('total'));
+        $changed    = $changeReservation->handle($reservation, $request->string('time')->toString(), $request->toData(), $request->validated('notes'), $request->integer('total'));
         $difference = $changed->total_cents - $reservation->total_cents;
 
         return to_route('reservations.index', ['data' => $reservation->date->toDateString()])->with('status', 'Reserva alterada.' . match (true) {
             $difference > 0 => ' Descontamos R$ ' . Money::toReais($difference) . ' do seu saldo.',
             $difference < 0 => ' Devolvemos R$ ' . Money::toReais(-$difference) . ' ao seu saldo.',
-            default => '',
+            default         => '',
         });
     }
 
@@ -103,15 +103,15 @@ class ReservationController extends Controller
         $week = rtrim($day->isoFormat('ddd'), '.');
 
         return [
-            'date' => $day->toDateString(),
-            'week' => ucfirst($week),
+            'date'   => $day->toDateString(),
+            'week'   => ucfirst($week),
             'number' => $day->format('d'),
-            'label' => mb_strtolower($week) . ' ' . $day->format('d/m'),
+            'label'  => mb_strtolower($week) . ' ' . $day->format('d/m'),
             'closed' => $closed,
-            'tag' => match (true) {
-                $closed => 'Fechado',
+            'tag'    => match (true) {
+                $closed         => 'Fechado',
                 $day->isToday() => 'Hoje',
-                default => 'Aberto',
+                default         => 'Aberto',
             },
         ];
     }

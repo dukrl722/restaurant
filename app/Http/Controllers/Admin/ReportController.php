@@ -28,7 +28,7 @@ class ReportController extends Controller
     public function index(ReportPeriodRequest $request): Response
     {
         $period = $request->toData();
-        $range = $period->dates();
+        $range  = $period->dates();
 
         $sold = Reservation::query()->active()->whereBetween('date', $range)
             ->selectRaw('date, meal, sum(quantity) as meals, sum(total_cents) as revenue, sum(late_fee_cents * quantity) as late_fees')
@@ -48,24 +48,24 @@ class ReportController extends Controller
                 ->map(fn($dish) => ['name' => $dish->name, 'average' => round((float) $dish->average, 1), 'count' => (int) $dish->count]),
             'comments' => (clone $rated)->whereNotNull('comment')->latest('id')->limit(self::MAX_COMMENTS)->get()
                 ->map(fn(ReservationItem $item) => ['dish' => $item->dish_name, ...$item->only('rating', 'comment')]),
-            'from' => $range[0],
-            'to' => $range[1],
+            'from'    => $range[0],
+            'to'      => $range[1],
             'presets' => $this->presets(),
-            'totals' => [
-                'meals' => (int) $sold->sum('meals'),
-                'revenue' => (int) $sold->sum('revenue'),
-                'lateFees' => (int) $sold->sum('late_fees'),
-                'credits' => (int) ($entries->get(EntryType::Credit->value)->amount ?? 0),
+            'totals'  => [
+                'meals'         => (int) $sold->sum('meals'),
+                'revenue'       => (int) $sold->sum('revenue'),
+                'lateFees'      => (int) $sold->sum('late_fees'),
+                'credits'       => (int) ($entries->get(EntryType::Credit->value)->amount ?? 0),
                 'creditEntries' => (int) ($entries->get(EntryType::Credit->value)->entries ?? 0),
-                'withdrawn' => -(int) ($entries->get(EntryType::Adjustment->value)->amount ?? 0),
-                'cancelled' => (int) Reservation::query()->whereNotNull('cancelled_at')->whereBetween('date', $range)->sum('quantity'),
-                'notCollected' => (int) Reservation::query()->active()->whereNull('served_at')->whereBetween('date', $range)
+                'withdrawn'     => -(int) ($entries->get(EntryType::Adjustment->value)->amount ?? 0),
+                'cancelled'     => (int) Reservation::query()->whereNotNull('cancelled_at')->whereBetween('date', $range)->sum('quantity'),
+                'notCollected'  => (int) Reservation::query()->active()->whereNull('served_at')->whereBetween('date', $range)
                     ->where('date', '<', CarbonImmutable::today()->toDateString())->sum('quantity'),
                 'openBalance' => (int) User::query()->sum('balance_cents'),
             ],
             'grouping' => $this->isDaily($period) ? 'day' : 'month',
-            'series' => $this->series($sold, $period),
-            'dishes' => ReservationItem::query()->join('reservations', 'reservations.id', '=', 'reservation_items.reservation_id')
+            'series'   => $this->series($sold, $period),
+            'dishes'   => ReservationItem::query()->join('reservations', 'reservations.id', '=', 'reservation_items.reservation_id')
                 ->whereNull('reservations.cancelled_at')->whereBetween('reservations.date', $range)
                 ->selectRaw('dish_name as name, sum(reservation_items.quantity) as quantity')
                 ->groupBy('dish_name')->orderByDesc('quantity')->orderBy('name')->limit(10)->toBase()->get()
@@ -76,7 +76,7 @@ class ReportController extends Controller
     /** @return list<array{label: string, from: string, to: string}> */
     private function presets(): array
     {
-        $today = CarbonImmutable::today();
+        $today     = CarbonImmutable::today();
         $lastMonth = $today->startOfMonth()->subMonth();
 
         return array_map(fn(array $p) => ['label' => $p[0], 'from' => $p[1]->toDateString(), 'to' => $p[2]->toDateString()], [
@@ -98,20 +98,21 @@ class ReportController extends Controller
      */
     private function series(Collection $sold, Period $period): array
     {
-        $daily = $this->isDaily($period);
+        $daily  = $this->isDaily($period);
         $length = $daily ? 10 : 7;
         $groups = $sold->groupBy(fn($row) => substr($row->date, 0, $length));
 
         $series = [];
+
         for ($day = $daily ? $period->from : $period->from->startOfMonth(); $day->lessThanOrEqualTo($period->to); $day = $daily ? $day->addDay() : $day->addMonth()) {
-            $key = substr($day->toDateString(), 0, $length);
-            $rows = $groups->get($key, collect());
+            $key      = substr($day->toDateString(), 0, $length);
+            $rows     = $groups->get($key, collect());
             $series[] = [
-                'key' => $key,
-                'short' => $daily ? $day->format('d/m') : rtrim($day->isoFormat('MMM'), '.'),
-                'label' => $daily ? rtrim($day->isoFormat('ddd'), '.') . ' ' . $day->format('d/m') : $day->isoFormat('MMMM [de] YYYY'),
-                'lunch' => (int) $rows->where('meal', Meal::Lunch->value)->sum('meals'),
-                'dinner' => (int) $rows->where('meal', Meal::Dinner->value)->sum('meals'),
+                'key'     => $key,
+                'short'   => $daily ? $day->format('d/m') : rtrim($day->isoFormat('MMM'), '.'),
+                'label'   => $daily ? rtrim($day->isoFormat('ddd'), '.') . ' ' . $day->format('d/m') : $day->isoFormat('MMMM [de] YYYY'),
+                'lunch'   => (int) $rows->where('meal', Meal::Lunch->value)->sum('meals'),
+                'dinner'  => (int) $rows->where('meal', Meal::Dinner->value)->sum('meals'),
                 'revenue' => (int) $rows->sum('revenue'),
             ];
         }

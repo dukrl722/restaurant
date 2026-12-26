@@ -20,16 +20,16 @@ class ReservationController extends Controller
 {
     public function index(IndexReservationRequest $request, #[CurrentUser] User $user): Response
     {
-        $today = CarbonImmutable::today();
-        $day = $request->filled('data') ? CarbonImmutable::parse($request->string('data')->toString()) : $today;
+        $today        = CarbonImmutable::today();
+        $day          = $request->filled('data') ? CarbonImmutable::parse($request->string('data')->toString()) : $today;
         $reservations = Reservation::query()->active()->with(['items', 'user'])->where('date', $day->toDateString())->orderBy('time')->orderBy('id')->get();
 
         return Inertia::render('Admin/Reservations', [
-            'date' => $day->toDateString(),
+            'date'      => $day->toDateString(),
             'dateLabel' => $day->isoFormat('dddd, D [de] MMMM'),
-            'canCancel' => $user->isAdmin() && ! $day->isBefore($today),
-            'canServe' => ! $day->isAfter($today),
-            'meals' => array_map(fn(Meal $meal): array => $this->mealRow($meal, $reservations->where('meal', $meal)->values(), $user->isAdmin()), Meal::cases()),
+            'canCancel' => $user->isAdmin() && !$day->isBefore($today),
+            'canServe'  => !$day->isAfter($today),
+            'meals'     => array_map(fn(Meal $meal): array => $this->mealRow($meal, $reservations->where('meal', $meal)->values(), $user->isAdmin()), Meal::cases()),
         ]);
     }
 
@@ -40,21 +40,21 @@ class ReservationController extends Controller
     private function mealRow(Meal $meal, Collection $reservations, bool $showMoney): array
     {
         return [
-            'key' => $meal->value,
-            'name' => $meal->label(),
-            'total' => $reservations->sum('quantity'),
+            'key'    => $meal->value,
+            'name'   => $meal->label(),
+            'total'  => $reservations->sum('quantity'),
             'served' => $reservations->whereNotNull('served_at')->sum('quantity'),
             'refund' => $showMoney ? $reservations->whereNull('served_at')->sum('total_cents') : null,
             'dishes' => $reservations->toBase()->flatMap(fn(Reservation $r) => $r->items->all())->groupBy('dish_name')
                 ->map(fn($items, $name): array => ['name' => $name, 'quantity' => $items->sum(fn(ReservationItem $item): int => $item->quantity)])->values(),
             'reservations' => $reservations->map(fn(Reservation $r): array => [
-                'id' => $r->id,
-                'time' => $r->time,
+                'id'       => $r->id,
+                'time'     => $r->time,
                 'customer' => $r->user->name,
-                'items' => $r->summary(),
-                'notes' => $r->notes,
-                'refund' => $showMoney ? $r->total_cents : null,
-                'served' => $r->served_at?->format('H:i'),
+                'items'    => $r->summary(),
+                'notes'    => $r->notes,
+                'refund'   => $showMoney ? $r->total_cents : null,
+                'served'   => $r->served_at?->format('H:i'),
             ]),
         ];
     }

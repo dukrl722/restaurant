@@ -16,7 +16,7 @@ class BalanceExportController extends Controller
     public function index(ReportPeriodRequest $request): StreamedResponse
     {
         $period = $request->toData();
-        $rows = BalanceEntry::query()->with('user:id,name', 'author:id,name')
+        $rows   = BalanceEntry::query()->with('user:id,name', 'author:id,name')
             ->whereBetween('created_at', $period->moments())
             ->lazyById(500)
             ->map(fn(BalanceEntry $entry) => [

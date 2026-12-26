@@ -25,16 +25,15 @@ class ChangeReservation
     public function handle(Reservation $reservation, string $time, array $quantities, ?string $notes, int $expectedTotal): Reservation
     {
         return DB::transaction(function () use ($reservation, $time, $quantities, $notes, $expectedTotal): Reservation {
-            // Ordem das travas: cliente, refeições, horários, reservas; leituras comuns só depois delas.
-            $user = User::query()->lockForUpdate()->findOrFail($reservation->user_id);
+            $user    = User::query()->lockForUpdate()->findOrFail($reservation->user_id);
             $setting = MealSetting::query()->where('meal', $reservation->meal)->sharedLock()->firstOrFail();
-            $slot = TimeSlot::query()->where('meal', $reservation->meal)->where('time', $time)->lockForUpdate()->first();
+            $slot    = TimeSlot::query()->where('meal', $reservation->meal)->where('time', $time)->lockForUpdate()->first();
             $current = Reservation::query()->lockForUpdate()->findOrFail($reservation->id);
 
-            $day = $current->date->toDateString();
+            $day      = $current->date->toDateString();
             $quantity = array_sum($quantities);
 
-            if (! $current->isOpenForCustomer($setting)) {
+            if (!$current->isOpenForCustomer($setting)) {
                 $this->fail('Esta reserva não pode mais ser alterada.');
             }
 
@@ -46,7 +45,7 @@ class ChangeReservation
             $this->ensureSeats($current, $slot, $time, $quantity);
 
             $prices = array_pad(array_slice($current->mealPrices(), 0, $quantity), $quantity, $setting->price_cents);
-            $total = array_sum($prices);
+            $total  = array_sum($prices);
 
             if ($total !== $expectedTotal) {
                 $this->fail('O preço mudou. Confira o novo valor e confirme de novo.');
@@ -75,7 +74,7 @@ class ChangeReservation
             return;
         }
 
-        if (! $slot instanceof TimeSlot || ! $current->date->setTimeFromTimeString($slot->time)->isFuture()) {
+        if (!$slot instanceof TimeSlot || !$current->date->setTimeFromTimeString($slot->time)->isFuture()) {
             $this->fail('Este horário não está mais disponível.');
         }
 

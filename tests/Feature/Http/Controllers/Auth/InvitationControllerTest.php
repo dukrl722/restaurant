@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Password;
 beforeEach(function (): void {
     $this->freezeTime();
     $this->customer = User::factory()->create();
-    $this->data = ['token' => Password::broker('invitations')->createToken($this->customer), 'email' => $this->customer->email, 'password' => 'senha-da-ana', 'password_confirmation' => 'senha-da-ana'];
+    $this->data     = ['token' => Password::broker('invitations')->createToken($this->customer), 'email' => $this->customer->email, 'password' => 'senha-da-ana', 'password_confirmation' => 'senha-da-ana'];
 });
 
 test('invitation sets the password within a week', function (): void {

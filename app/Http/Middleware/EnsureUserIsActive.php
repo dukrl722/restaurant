@@ -13,7 +13,7 @@ class EnsureUserIsActive
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if (! $request->user()?->active) {
+        if (!$request->user()?->active) {
             Auth::logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();

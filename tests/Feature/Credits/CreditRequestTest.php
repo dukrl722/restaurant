@@ -13,7 +13,7 @@ use Inertia\Testing\AssertableInertia as Assert;
 beforeEach(function (): void {
     Notification::fake();
     $this->customer = User::factory()->create();
-    $this->admin = User::factory()->admin()->create();
+    $this->admin    = User::factory()->admin()->create();
 });
 
 test('balance changes only when the payment is confirmed, and only once', function (): void {
@@ -37,7 +37,7 @@ test('balance changes only when the payment is confirmed, and only once', functi
 
 test('rejection needs a reason, keeps the balance and tells the customer', function (): void {
     $credit = CreditRequest::factory()->for($this->customer)->create();
-    $url = route('admin.credits.rejection.store', $credit);
+    $url    = route('admin.credits.rejection.store', $credit);
     $this->actingAs($this->admin)->post($url)->assertSessionHasErrors('reason');
     $this->post($url, ['reason' => 'Pix não encontrado'])->assertSessionHasNoErrors();
 
@@ -58,7 +58,7 @@ test('invalid amounts and a second open request are rejected', function (): void
 
 test('customer cancels only their own request, which can no longer be approved', function (): void {
     $credit = CreditRequest::factory()->for($this->customer)->create();
-    $url = route('credits.cancellation.store', $credit);
+    $url    = route('credits.cancellation.store', $credit);
 
     $this->actingAs(User::factory()->create())->post($url)->assertNotFound();
     $this->flushSession()->actingAs($this->customer)->post($url)->assertSessionHasNoErrors();

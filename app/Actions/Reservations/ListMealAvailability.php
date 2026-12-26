@@ -20,26 +20,26 @@ class ListMealAvailability
      */
     public function handle(CarbonImmutable $day, Collection $upcoming): array
     {
-        $date = $day->toDateString();
-        $settings = MealSetting::byMeal();
-        $dishes = Dish::query()->where('date', $date)->orderBy('position')->orderBy('id')->get();
-        $slots = TimeSlot::query()->orderBy('time')->get();
+        $date         = $day->toDateString();
+        $settings     = MealSetting::byMeal();
+        $dishes       = Dish::query()->where('date', $date)->orderBy('position')->orderBy('id')->get();
+        $slots        = TimeSlot::query()->orderBy('time')->get();
         $reservations = Reservation::query()->active()->where('date', $date)->get(['id', 'meal', 'time', 'quantity']);
 
         return array_map(function (Meal $meal) use ($day, $date, $settings, $dishes, $slots, $reservations, $upcoming): array {
             $setting = $settings[$meal->value];
-            $late = $setting->isLateFor($day);
+            $late    = $setting->isLateFor($day);
 
             return [
-                'key' => $meal->value,
-                'name' => $meal->label(),
+                'key'      => $meal->value,
+                'name'     => $meal->label(),
                 'deadline' => $setting->deadline,
-                'late' => $late,
-                'lateFee' => $setting->late_fee_cents,
-                'price' => $setting->price_cents + ($late ? $setting->late_fee_cents : 0),
+                'late'     => $late,
+                'lateFee'  => $setting->late_fee_cents,
+                'price'    => $setting->price_cents + ($late ? $setting->late_fee_cents : 0),
                 'reserved' => $upcoming->contains(fn(Reservation $r): bool => $r->meal === $meal && $r->date->toDateString() === $date),
-                'dishes' => array_values($dishes->where('meal', $meal)->map(fn(Dish $dish): array => ['id' => $dish->id, 'name' => $dish->name, 'description' => $dish->description])->all()),
-                'slots' => array_values($slots->where('meal', $meal)
+                'dishes'   => array_values($dishes->where('meal', $meal)->map(fn(Dish $dish): array => ['id' => $dish->id, 'name' => $dish->name, 'description' => $dish->description])->all()),
+                'slots'    => array_values($slots->where('meal', $meal)
                     ->filter(fn(TimeSlot $slot): bool => $day->setTimeFromTimeString($slot->time)->isFuture())
                     ->map(fn(TimeSlot $slot): array => ['time' => $slot->time, 'left' => max(0, $slot->seats - (int) $reservations->where('meal', $meal)->where('time', $slot->time)->sum('quantity'))])->all()),
             ];

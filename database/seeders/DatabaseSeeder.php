@@ -13,7 +13,7 @@ class DatabaseSeeder extends Seeder
 {
     public function run(PostBalanceEntry $postBalanceEntry): void
     {
-        if (! app()->environment('local', 'testing')) {
+        if (!app()->environment('local', 'testing')) {
             $this->command?->warn('Contas de teste só são criadas em ambiente local.');
 
             return;

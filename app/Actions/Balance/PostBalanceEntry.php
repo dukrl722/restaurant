@@ -19,7 +19,7 @@ class PostBalanceEntry
     public function handle(User $user, EntryType $type, int $amountCents, string $title, ?string $detail = null, ?Reservation $reservation = null, ?User $author = null): BalanceEntry
     {
         return DB::transaction(function () use ($user, $type, $amountCents, $title, $detail, $reservation, $author): BalanceEntry {
-            $locked = User::query()->lockForUpdate()->findOrFail($user->id);
+            $locked  = User::query()->lockForUpdate()->findOrFail($user->id);
             $balance = $locked->balance_cents + $amountCents;
 
             if ($balance < 0) {
@@ -27,20 +27,24 @@ class PostBalanceEntry
             }
 
             $locked->balance_cents = $balance;
+
             $this->updateLowBalanceAlert($locked, $type, $amountCents);
+
             $locked->save();
+
             $user->balance_cents = $balance;
+
             $user->syncOriginalAttribute('balance_cents');
 
             return BalanceEntry::query()->create([
-                'user_id' => $user->id,
-                'reservation_id' => $reservation?->id,
-                'created_by' => $author?->id,
-                'type' => $type,
-                'amount_cents' => $amountCents,
+                'user_id'             => $user->id,
+                'reservation_id'      => $reservation?->id,
+                'created_by'          => $author?->id,
+                'type'                => $type,
+                'amount_cents'        => $amountCents,
                 'balance_after_cents' => $balance,
-                'title' => $title,
-                'detail' => $detail,
+                'title'               => $title,
+                'detail'              => $detail,
             ]);
         });
     }
@@ -53,7 +57,7 @@ class PostBalanceEntry
             return;
         }
 
-        $canAlert = $amountCents < 0 && $user->active && $user->low_balance_alert && ! $user->low_balance_notified_at;
+        $canAlert = $amountCents < 0 && $user->active && $user->low_balance_alert && !$user->low_balance_notified_at;
 
         if ($canAlert && $user->balance_cents < AlertSetting::current()->low_balance_cents) {
             $user->low_balance_notified_at = now();

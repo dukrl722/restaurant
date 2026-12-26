@@ -21,38 +21,38 @@ class MenuController extends Controller
 {
     public function edit(CountReservedMeals $countReservedMeals, CountReservedPortions $countReservedPortions, ?CarbonImmutable $date = null, Meal $meal = Meal::Lunch): Response
     {
-        $day = $date ?? CarbonImmutable::today();
+        $day    = $date ?? CarbonImmutable::today();
         $monday = $day->startOfWeek(CarbonImmutable::MONDAY);
-        $week = [$monday->toDateString(), $monday->addDays(6)->toDateString()];
+        $week   = [$monday->toDateString(), $monday->addDays(6)->toDateString()];
 
         $closed = DB::table('closed_days')->whereBetween('date', $week)->pluck('date');
         $filled = Dish::query()->whereBetween('date', $week)->distinct()->get('date')->map(fn(Dish $dish): string => $dish->date->toDateString());
 
         return Inertia::render('Admin/Menu', [
-            'date' => $day->toDateString(),
-            'dateLabel' => $day->isoFormat('dddd, D [de] MMMM'),
-            'meal' => $meal->value,
-            'meals' => array_map(fn(Meal $m): array => ['key' => $m->value, 'name' => $m->label()], Meal::cases()),
+            'date'         => $day->toDateString(),
+            'dateLabel'    => $day->isoFormat('dddd, D [de] MMMM'),
+            'meal'         => $meal->value,
+            'meals'        => array_map(fn(Meal $m): array => ['key' => $m->value, 'name' => $m->label()], Meal::cases()),
             'previousWeek' => $monday->subWeek()->toDateString(),
-            'nextWeek' => $monday->addWeek()->toDateString(),
-            'days' => array_map(function (int $offset) use ($monday, $closed, $filled): array {
+            'nextWeek'     => $monday->addWeek()->toDateString(),
+            'days'         => array_map(function (int $offset) use ($monday, $closed, $filled): array {
                 $weekDay = $monday->addDays($offset);
-                $key = $weekDay->toDateString();
+                $key     = $weekDay->toDateString();
 
                 return [
-                    'date' => $key,
-                    'week' => ucfirst(rtrim($weekDay->isoFormat('ddd'), '.')),
+                    'date'   => $key,
+                    'week'   => ucfirst(rtrim($weekDay->isoFormat('ddd'), '.')),
                     'number' => $weekDay->format('d'),
-                    'tag' => match (true) {
+                    'tag'    => match (true) {
                         $closed->contains($key) => 'Fechado',
                         $filled->contains($key) => 'Com cardápio',
-                        default => 'Sem cardápio',
+                        default                 => 'Sem cardápio',
                     },
                 ];
             }, range(0, 6)),
-            'closed' => $closed->contains($day->toDateString()),
-            'editable' => ! $day->isBefore(CarbonImmutable::today()),
-            'dishes' => Dish::query()->where('date', $day->toDateString())->where('meal', $meal)
+            'closed'   => $closed->contains($day->toDateString()),
+            'editable' => !$day->isBefore(CarbonImmutable::today()),
+            'dishes'   => Dish::query()->where('date', $day->toDateString())->where('meal', $meal)
                 ->orderBy('position')->orderBy('id')->get(['id', 'name', 'description'])
                 ->map(fn(Dish $dish): array => [...$dish->only('id', 'name', 'description'), 'reserved' => $countReservedPortions->handle($dish)]),
             'dayReserved' => $countReservedMeals->handle($day->toDateString()),

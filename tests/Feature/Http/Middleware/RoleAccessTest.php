@@ -12,9 +12,9 @@ use Inertia\Testing\AssertableInertia as Assert;
 beforeEach(function (): void {
     $this->travelTo('2026-12-24 12:00:00');
     $this->assertBlocked = function (User $user, string $area): void {
-        $item = ReservationItem::factory()->for(Reservation::factory()->create(['date' => '2026-12-24']))->create();
+        $item       = ReservationItem::factory()->for(Reservation::factory()->create(['date' => '2026-12-24']))->create();
         $parameters = [
-            '{date}' => '2026-12-24', '{date?}' => '2026-12-24', '{meal}' => 'lunch', '{meal?}' => 'lunch', '{item}' => $item->id, '{reservation}' => $item->reservation_id,
+            '{date}'   => '2026-12-24', '{date?}' => '2026-12-24', '{meal}' => 'lunch', '{meal?}' => 'lunch', '{item}' => $item->id, '{reservation}' => $item->reservation_id,
             '{credit}' => CreditRequest::factory()->create()->id, '{customer}' => $item->reservation->user_id, '{member}' => User::factory()->admin()->create()->id,
         ];
         $routes = collect(Route::getRoutes())->filter(fn($route): bool => in_array($area, $route->middleware(), true));

@@ -19,8 +19,7 @@ class CancelReservationsByRestaurant
     public function handle(array $ids, string $reason, User $admin): int
     {
         return DB::transaction(function () use ($ids, $reason, $admin): int {
-            // Clientes antes das reservas e em ordem de id, para não travar com as outras operações.
-            $users = User::query()->whereIn('id', Reservation::query()->whereIn('id', $ids)->pluck('user_id'))->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+            $users        = User::query()->whereIn('id', Reservation::query()->whereIn('id', $ids)->pluck('user_id'))->orderBy('id')->lockForUpdate()->get()->keyBy('id');
             $reservations = Reservation::query()->active()->whereNull('served_at')->whereIn('id', $ids)->orderBy('id')->lockForUpdate()->get();
 
             foreach ($reservations as $reservation) {
