@@ -48,9 +48,24 @@ const links = computed(() => {
 <template>
     <Head :title="title" />
     <header class="border-b border-line bg-surface">
-        <div class="mx-auto flex max-w-[1160px] flex-wrap items-center justify-between gap-x-4 gap-y-3 px-6 py-3">
+        <div class="mx-auto flex max-w-[1160px] flex-wrap items-center justify-between gap-x-4 gap-y-1 px-6 py-3">
             <div class="font-display text-xl font-bold">{{ $page.props.appName }}</div>
-            <nav :aria-label="t('Main')" class="flex flex-wrap gap-1">
+            <div
+                class="flex min-w-0 items-center gap-1 text-ink-soft"
+                :class="{ 'lg:order-last': user.role !== 'admin' }"
+            >
+                <ThemeToggle />
+                <span v-if="user.role !== 'customer'" class="max-w-[104px] truncate sm:max-w-xs">{{ user.name }}</span>
+                <template v-else
+                    ><span class="max-sm:sr-only">{{ t('Balance') }}</span>
+                    <strong class="text-xl text-ink tabular-nums">{{ brl(user.balance) }}</strong></template
+                >
+            </div>
+            <nav
+                :aria-label="t('Main')"
+                :class="{ 'lg:w-auto': user.role !== 'admin' }"
+                class="-mx-2 flex w-full flex-wrap gap-1"
+            >
                 <Link
                     v-for="link in links"
                     :key="link.href"
@@ -71,14 +86,6 @@ const links = computed(() => {
                     >{{ t('Sign out') }}</Link
                 >
             </nav>
-            <div class="flex items-center gap-1 text-ink-soft">
-                <ThemeToggle />
-                <template v-if="user.role !== 'customer'">{{ user.name }}</template>
-                <template v-else
-                    >{{ t('Balance') }}
-                    <strong class="text-xl text-ink tabular-nums">{{ brl(user.balance) }}</strong></template
-                >
-            </div>
         </div>
     </header>
     <main class="mx-auto flex max-w-[1160px] flex-col gap-7 px-6 pt-8 pb-12">
