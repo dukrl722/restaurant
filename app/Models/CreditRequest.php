@@ -13,7 +13,21 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property int $id
+ * @property int $user_id
+ * @property int $amount_cents
+ * @property CreditRequestStatus $status
+ * @property string|null $reason
+ * @property int|null $decided_by
+ * @property Carbon|null $decided_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read User $user
+ * @property-read User|null $decider
+ */
 #[Fillable(['user_id', 'amount_cents', 'status', 'reason', 'decided_by', 'decided_at'])]
 class CreditRequest extends Model
 {

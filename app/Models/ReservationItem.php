@@ -13,6 +13,16 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property int $id
+ * @property int $reservation_id
+ * @property int|null $dish_id
+ * @property string $dish_name
+ * @property int $quantity
+ * @property int|null $rating
+ * @property string|null $comment
+ * @property-read Reservation $reservation
+ */
 #[Fillable(['dish_id', 'dish_name', 'quantity', 'rating', 'comment'])]
 #[WithoutTimestamps]
 class ReservationItem extends Model

@@ -6,15 +6,37 @@ namespace App\Models;
 
 use App\Enums\Meal;
 use App\Support\DateLabel;
+use Carbon\CarbonImmutable;
 use Database\Factories\ReservationFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property int $id
+ * @property int $user_id
+ * @property CarbonImmutable $date
+ * @property Meal $meal
+ * @property string $time
+ * @property int $quantity
+ * @property int $unit_price_cents
+ * @property int $late_fee_cents
+ * @property int $total_cents
+ * @property string|null $notes
+ * @property Carbon|null $cancelled_at
+ * @property Carbon|null $served_at
+ * @property array<int, int>|null $meal_prices
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read User $user
+ * @property-read Collection<int, ReservationItem> $items
+ */
 #[Fillable(['user_id', 'date', 'meal', 'time', 'quantity', 'unit_price_cents', 'late_fee_cents', 'total_cents', 'notes', 'cancelled_at', 'served_at', 'meal_prices'])]
 class Reservation extends Model
 {

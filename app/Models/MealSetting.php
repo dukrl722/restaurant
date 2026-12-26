@@ -10,7 +10,17 @@ use Database\Factories\MealSettingFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property int $id
+ * @property Meal $meal
+ * @property int $price_cents
+ * @property string $deadline
+ * @property int $late_fee_cents
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ */
 #[Fillable(['price_cents', 'deadline', 'late_fee_cents'])]
 class MealSetting extends Model
 {

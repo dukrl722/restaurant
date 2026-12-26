@@ -11,7 +11,22 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property int $id
+ * @property int $user_id
+ * @property int|null $reservation_id
+ * @property int|null $created_by
+ * @property EntryType $type
+ * @property int $amount_cents
+ * @property int $balance_after_cents
+ * @property string $title
+ * @property string|null $detail
+ * @property Carbon $created_at
+ * @property-read User $user
+ * @property-read User|null $author
+ */
 #[Fillable(['user_id', 'reservation_id', 'created_by', 'type', 'amount_cents', 'balance_after_cents', 'title', 'detail'])]
 class BalanceEntry extends Model
 {
