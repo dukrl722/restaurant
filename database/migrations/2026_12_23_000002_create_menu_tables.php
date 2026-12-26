@@ -19,7 +19,6 @@ return new class extends Migration {
             $table->timestamps();
         });
 
-        // Valores iniciais; a administração altera em "Preços e prazos".
         DB::table('meal_settings')->insert([
             ['meal' => 'lunch', 'price_cents' => 2200, 'deadline' => '10:00', 'late_fee_cents' => 800, 'created_at' => now(), 'updated_at' => now()],
             ['meal' => 'dinner', 'price_cents' => 2600, 'deadline' => '16:00', 'late_fee_cents' => 800, 'created_at' => now(), 'updated_at' => now()],

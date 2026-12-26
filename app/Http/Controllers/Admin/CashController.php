@@ -25,20 +25,19 @@ class CashController extends Controller
             ->whereBetween('created_at', [$day->startOfDay(), $day->endOfDay()])
             ->orderBy('id')->get();
 
-        $paid    = $entries->whereIn('payment_method', [PaymentMethod::Pix, PaymentMethod::Cash, PaymentMethod::Card]);
-        $unknown = $entries->whereNull('payment_method');
+        $paidMethods = [PaymentMethod::Pix, PaymentMethod::Cash, PaymentMethod::Card];
 
         return Inertia::render('Admin/Cash', [
             'date'      => $day->toDateString(),
             'dateLabel' => DateLabel::format($day, 'long'),
             'methods'   => array_map(
                 fn(PaymentMethod $method): array => $this->sumRow($method->value, $method->label(), $entries->where('payment_method', $method)),
-                [PaymentMethod::Pix, PaymentMethod::Cash, PaymentMethod::Card],
+                $paidMethods,
             ),
-            'total'   => $this->sumRow('total', __('Total received'), $paid),
+            'total'   => $this->sumRow('total', __('Total received'), $entries->whereIn('payment_method', $paidMethods)),
             'outside' => array_values(array_filter([
                 $this->sumRow('none', PaymentMethod::None->label(), $entries->where('payment_method', PaymentMethod::None)),
-                $this->sumRow('unknown', __('Not informed'), $unknown),
+                $this->sumRow('unknown', __('Not informed'), $entries->whereNull('payment_method')),
             ], fn(array $row): bool => $row['count'] > 0)),
             'entries' => $entries->map(fn(BalanceEntry $entry): array => [
                 'id'       => $entry->id,

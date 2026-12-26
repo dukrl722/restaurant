@@ -11,7 +11,6 @@ return new class extends Migration {
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            // Sem sinal: o banco recusa qualquer débito que deixe o saldo negativo.
             $table->unsignedInteger('balance_cents')->default(0)->after('active');
         });
 
@@ -24,7 +23,6 @@ return new class extends Migration {
             $table->unique(['meal', 'time']);
         });
 
-        // Valores iniciais; a administração altera em "Preços e horários".
         foreach (['lunch' => ['11:30', '12:00', '12:30', '13:00'], 'dinner' => ['18:30', '19:00', '19:30', '20:00']] as $meal => $times) {
             foreach ($times as $time) {
                 DB::table('time_slots')->insert(['meal' => $meal, 'time' => $time, 'seats' => 30, 'created_at' => now(), 'updated_at' => now()]);

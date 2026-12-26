@@ -4,6 +4,8 @@ declare(strict_types = 1);
 
 namespace App\Enums;
 
+use Illuminate\Support\Str;
+
 enum Locale: string
 {
     case English    = 'en';
@@ -15,7 +17,7 @@ enum Locale: string
     {
         foreach ($languages as $language) {
             foreach (self::cases() as $locale) {
-                if (\Illuminate\Support\Str::startsWith($locale->value, strtolower(substr($language, 0, 2)))) {
+                if (Str::startsWith($locale->value, strtolower(substr($language, 0, 2)))) {
                     return $locale;
                 }
             }

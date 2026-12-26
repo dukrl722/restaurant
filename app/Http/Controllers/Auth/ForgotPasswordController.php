@@ -20,7 +20,6 @@ class ForgotPasswordController extends Controller
 
     public function store(SendResetLinkRequest $request): RedirectResponse
     {
-        // Mesma resposta exista ou não a conta, para não revelar quem é cliente.
         Password::sendResetLink($request->only('email'));
 
         return back()->with('status', 'link-sent');

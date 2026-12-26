@@ -13,7 +13,6 @@ return new class extends Migration {
             $table->boolean('active')->default(true)->after('role');
         });
 
-        // Separada de password_reset_tokens porque o convite vale por mais tempo.
         Schema::create('invitation_tokens', function (Blueprint $table) {
             $table->string('email')->primary();
             $table->string('token');

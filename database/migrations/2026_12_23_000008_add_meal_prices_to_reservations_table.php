@@ -9,7 +9,6 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration {
     public function up(): void
     {
-        // Preço de cada refeição, na ordem em que entrou. Vazio: todas custaram unit_price_cents.
         Schema::table('reservations', fn(Blueprint $table) => $table->json('meal_prices')->nullable());
     }
 

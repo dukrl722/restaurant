@@ -22,7 +22,6 @@ services:
       mysql:
         condition: service_healthy
 
-  # Envia os e-mails que ficam na fila.
   queue:
     image: sail-8.6/app
     command: php artisan queue:listen --timeout=60
@@ -40,7 +39,6 @@ services:
       mysql:
         condition: service_healthy
 
-  # Dispara os lembretes de prazo no horário.
   scheduler:
     image: sail-8.6/app
     command: php artisan schedule:work
@@ -58,7 +56,6 @@ services:
       mysql:
         condition: service_healthy
 
-  # Caixa de e-mails local: nada sai da máquina.
   mailpit:
     image: 'axllent/mailpit:latest'
     ports:

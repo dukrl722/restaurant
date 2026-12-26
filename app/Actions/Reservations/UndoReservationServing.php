@@ -16,7 +16,7 @@ class UndoReservationServing
             $current = Reservation::query()->lockForUpdate()->findOrFail($reservation->id);
 
             if ($current->cancelled_at) {
-                throw ValidationException::withMessages(['reservation' => "A reserva de {$current->user->name} foi cancelada."]);
+                throw ValidationException::withMessages(['reservation' => __('The reservation of :name was cancelled.', ['name' => $current->user->name])]);
             }
 
             $current->update(['served_at' => null]);

@@ -102,7 +102,6 @@ return [
             'throttle' => 60,
         ],
 
-        // Primeiro acesso de clientes cadastrados pela administração: 7 dias.
         'invitations' => [
             'provider' => 'users',
             'table'    => 'invitation_tokens',

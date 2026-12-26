@@ -7,7 +7,6 @@ namespace App\Support;
 use GuzzleHttp\Psr7\Utils;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use SplFileObject;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class Csv
@@ -19,13 +18,13 @@ class Csv
     public static function download(string $filename, array $header, iterable $rows): StreamedResponse
     {
         return response()->streamDownload(function () use ($header, $rows): void {
-            $out = new SplFileObject('php://output', 'w');
-            $out->fwrite("\u{FEFF}");
-            $out->fputcsv($header, ';', '"', '', "\r\n");
-            // Na mesma transação, todas as partes leem o mesmo retrato dos dados.
+            $out = Utils::tryFopen('php://output', 'w');
+            fwrite($out, "\u{FEFF}");
+            fputcsv($out, $header, ';', '"', '', "\r\n");
+            // Keeps every chunk of the lazy query on the same database snapshot.
             DB::transaction(function () use ($out, $rows): void {
                 foreach ($rows as $row) {
-                    $out->fputcsv(array_map(self::cell(...), $row), ';', '"', '', "\r\n");
+                    fputcsv($out, array_map(self::escapeFormula(...), $row), ';', '"', '', "\r\n");
                 }
             });
         }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8', 'Cache-Control' => 'no-store, private']);
@@ -53,11 +52,10 @@ class Csv
         return $rows;
     }
 
-    private static function cell(string | int | null $value): string
+    private static function escapeFormula(string | int | null $value): string
     {
         $value = (string) $value;
 
-        // Texto que começa como fórmula seria executado pela planilha; o apóstrofo impede.
         return preg_match('/^\s*[=+\-@\t\r]/', $value) && !preg_match('/^-\d+(,\d+)?$/', $value) ? "'" . $value : $value;
     }
 }

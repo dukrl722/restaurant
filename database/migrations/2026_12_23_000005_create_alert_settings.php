@@ -10,13 +10,13 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration {
     public function up(): void
     {
-        // Uma linha só; a administração altera em "Preços e horários".
         Schema::create('alert_settings', function (Blueprint $table) {
             $table->id();
             $table->unsignedInteger('low_balance_cents');
             $table->unsignedTinyInteger('reminder_hours');
             $table->timestamps();
         });
+
         DB::table('alert_settings')->insert(['low_balance_cents' => 3000, 'reminder_hours' => 2, 'created_at' => now(), 'updated_at' => now()]);
 
         Schema::table('users', function (Blueprint $table) {
@@ -25,7 +25,6 @@ return new class extends Migration {
             $table->timestamp('low_balance_notified_at')->nullable();
         });
 
-        // Garante um lembrete por cliente, dia e refeição.
         Schema::create('deadline_reminders', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
