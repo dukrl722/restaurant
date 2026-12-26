@@ -21,11 +21,13 @@ const links = computed(() => {
     const byRole: Record<Role, NavLink[]> = {
         attendant: [
             { label: t('Reservations'), href: '/admin/reservations' },
+            { label: t('Entrance'), href: '/admin/entries/create' },
             { label: t('My account'), href: '/account' },
         ],
         admin: [
             { label: t('Menu'), href: '/admin/menu' },
             { label: t('Reservations'), href: '/admin/reservations' },
+            { label: t('Entrance'), href: '/admin/entries/create' },
             { label: t('Prices and times'), href: '/admin/settings' },
             { label: t('Customers'), href: '/admin/customers' },
             { label: t('Team'), href: '/admin/team' },
@@ -34,6 +36,7 @@ const links = computed(() => {
         ],
         customer: [
             { label: t('Reserve'), href: '/reservations' },
+            { label: t('My code'), href: '/barcode' },
             { label: t('History'), href: '/history' },
             { label: t('My account'), href: '/account' },
         ],

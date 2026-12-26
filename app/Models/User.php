@@ -89,6 +89,11 @@ class User extends Authenticatable implements HasLocalePreference
         $this->notify(new ResetPassword($token));
     }
 
+    public function entryCode(): string
+    {
+        return $this->registration ?? "#{$this->id}";
+    }
+
     public function isCustomer(): bool
     {
         return $this->role === Role::Customer;

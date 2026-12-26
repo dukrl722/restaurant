@@ -14,6 +14,7 @@ use App\Http\Controllers\Admin\CustomerInvitationController;
 use App\Http\Controllers\Admin\CustomerReactivationController;
 use App\Http\Controllers\Admin\DayClosingController;
 use App\Http\Controllers\Admin\DayReopeningController;
+use App\Http\Controllers\Admin\EntryController;
 use App\Http\Controllers\Admin\KitchenSheetController;
 use App\Http\Controllers\Admin\MealCancellationController;
 use App\Http\Controllers\Admin\MealSettingController;
@@ -34,6 +35,7 @@ use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\InvitationController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\ResetPasswordController;
+use App\Http\Controllers\BarcodeController;
 use App\Http\Controllers\HistoryController;
 use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\RatingController;
@@ -72,12 +74,15 @@ Route::middleware(['auth', 'active'])->group(function (): void {
         Route::get('/reservations/{reservation}/edit', [ReservationController::class, 'edit'])->can('update', 'reservation')->name('reservations.edit');
         Route::put('/reservations/{reservation}', [ReservationController::class, 'update'])->can('update', 'reservation')->name('reservations.update');
         Route::post('/reservations/{reservation}/cancellation', [ReservationCancellationController::class, 'store'])->can('update', 'reservation')->name('reservations.cancellation.store');
+        Route::get('/barcode', [BarcodeController::class, 'show'])->name('barcode.show');
         Route::get('/history', [HistoryController::class, 'index'])->name('history.index');
         Route::put('/ratings/{item}', [RatingController::class, 'update'])->can('rate', 'item')->name('ratings.update');
         Route::put('/account/alerts', [AlertPreferenceController::class, 'update'])->name('account.alerts.update');
     });
 
     Route::middleware('staff')->prefix('admin')->name('admin.')->group(function (): void {
+        Route::get('/entries/create', [EntryController::class, 'create'])->name('entries.create');
+        Route::post('/entries', [EntryController::class, 'store'])->name('entries.store');
         Route::get('/reservations', [AdminReservationController::class, 'index'])->name('reservations.index');
         Route::get('/reservations/{date}/{meal}/kitchen-sheet', [KitchenSheetController::class, 'show'])->name('kitchen-sheet.show');
         Route::post('/reservations/{reservation}/serving', [ReservationServingController::class, 'store'])->can('serve', 'reservation')->name('reservations.serving.store');
