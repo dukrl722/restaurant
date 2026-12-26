@@ -39,8 +39,8 @@ const base = '/administracao/equipe'
                 <tbody>
                     <tr v-for="member in members" :key="member.id" class="border-b border-line last:border-0">
                         <th scope="row" class="px-5 py-2 font-semibold">
-                            {{ member.name
-                            }}<span v-if="member.self" class="font-normal text-ink-soft"> {{ t('(you)') }}</span>
+                            {{ member.name }}
+                            <span v-if="member.self" class="font-normal text-ink-soft">{{ t('(you)') }}</span>
                         </th>
                         <td class="px-5 py-2">{{ member.email }}</td>
                         <td class="px-5 py-2">{{ member.role }}</td>

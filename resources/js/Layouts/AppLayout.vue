@@ -75,7 +75,7 @@ const links = computed(() => {
                 >
                     {{ link.label
                     }}<span v-if="link.count" class="ml-1.5 rounded-full bg-sun px-2 text-sm font-bold text-on-sun"
-                        >{{ link.count }}<span class="sr-only"> {{ t('awaiting') }}</span></span
+                        >{{ link.count }}<span class="sr-only">{{ ` ${t('awaiting')}` }}</span></span
                     >
                 </Link>
                 <Link

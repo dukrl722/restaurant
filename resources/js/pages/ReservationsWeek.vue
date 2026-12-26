@@ -172,10 +172,10 @@ const book = () => {
                         <p v-if="meal.late" class="text-[15px] text-ink-soft">
                             {{
                                 meal.lateFee
-                                    ? t(
-                                          'After the :deadline deadline: includes a late fee of :fee. Cannot be cancelled.',
-                                          { deadline: meal.deadline, fee: brl(meal.lateFee) },
-                                      )
+                                    ? t('After the :deadline deadline, with a late fee of :fee. Cannot be cancelled.', {
+                                          deadline: meal.deadline,
+                                          fee: brl(meal.lateFee),
+                                      })
                                     : t('After the :deadline deadline. Cannot be cancelled.', {
                                           deadline: meal.deadline,
                                       })
@@ -228,7 +228,7 @@ const book = () => {
                         v-model="notes"
                         rows="2"
                         maxlength="255"
-                        :placeholder="t('E.g.: lactose-free')"
+                        :placeholder="t('E.g., lactose-free')"
                         class="w-full rounded-xl border border-line-strong bg-surface px-4 py-3"
                     />
                 </div>

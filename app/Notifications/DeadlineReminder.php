@@ -58,7 +58,7 @@ class DeadlineReminder extends Notification implements ShouldQueue
 
         return $mail
             ->action(__('Reserve'), route('reservations.index', ['data' => $this->date]))
-            ->line(__('To stop receiving this reminder, turn it off in "My account".'));
+            ->line(__('To stop receiving this reminder, turn it off in “My account”.'));
     }
 
     private function setting(): MealSetting

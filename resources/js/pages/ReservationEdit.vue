@@ -143,7 +143,7 @@ const save = () =>
                         v-model="notes"
                         rows="2"
                         maxlength="255"
-                        :placeholder="t('E.g.: lactose-free')"
+                        :placeholder="t('E.g., lactose-free')"
                         class="w-full rounded-xl border border-line-strong bg-surface px-4 py-3"
                     />
                 </section>

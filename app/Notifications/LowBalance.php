@@ -38,6 +38,6 @@ class LowBalance extends Notification implements ShouldQueue
             ->subject(__('Your balance is low'))
             ->line(__('Your current balance is R$ :amount.', ['amount' => Money::toReais($user->balance_cents)]))
             ->action(__('Add credits'), route('credits.index'))
-            ->line(__('To stop receiving this alert, turn it off in "My account".'));
+            ->line(__('To stop receiving this alert, turn it off in “My account”.'));
     }
 }

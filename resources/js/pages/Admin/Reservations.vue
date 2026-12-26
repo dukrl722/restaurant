@@ -247,8 +247,8 @@ const submit = () => {
                     <strong>{{ brl(target.refund ?? 0) }}</strong>
                     {{
                         target.data.meal
-                            ? t('goes back to the customers’ balances, with an email notice.')
-                            : t('goes back to the customer’s balance, with an email notice.')
+                            ? t("goes back to the customers' balances, with an email notice.")
+                            : t("goes back to the customer's balance, with an email notice.")
                     }}
                 </p>
                 <div class="flex flex-wrap justify-end gap-3">

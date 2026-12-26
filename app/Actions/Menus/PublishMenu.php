@@ -28,7 +28,7 @@ class PublishMenu
                 $changed = ($names[$dish->id] ?? null) !== $dish->name;
 
                 if ($changed && $this->countReservedPortions->handle($dish) > 0) {
-                    throw ValidationException::withMessages(['dishes' => __('":dish" has reservations. It cannot be removed or renamed.', ['dish' => $dish->name])]);
+                    throw ValidationException::withMessages(['dishes' => __('“:dish” has reservations. It cannot be removed or renamed.', ['dish' => $dish->name])]);
                 }
             }
 

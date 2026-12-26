@@ -171,7 +171,7 @@ const action =
                             <span class="flex flex-col">
                                 <span class="text-lg font-bold">{{ item.name }}</span>
                                 <span v-if="item.late && item.lateFee" class="text-sm">{{
-                                    t('After the :deadline deadline: + :fee', {
+                                    t('After the :deadline deadline (+ :fee)', {
                                         deadline: item.deadline,
                                         fee: brl(item.lateFee),
                                     })
@@ -224,7 +224,7 @@ const action =
                             v-model="notes"
                             rows="2"
                             maxlength="255"
-                            :placeholder="t('E.g.: lactose-free')"
+                            :placeholder="t('E.g., lactose-free')"
                             class="w-full rounded-xl border border-line-strong bg-surface px-4 py-3"
                         />
                     </section>
@@ -261,13 +261,12 @@ const action =
                         </div>
                     </div>
                     <p v-if="!blocker && meal.late" class="text-[#ffd77a]">
-                        <template v-if="meal.lateFee"
-                            >{{
-                                t('Includes :amount for reserving after the deadline.', {
-                                    amount: brl(meal.lateFee * quantity),
-                                })
-                            }} </template
-                        >{{ t('This reservation cannot be cancelled.') }}
+                        <template v-if="meal.lateFee">{{
+                            t('Includes :amount for reserving after the deadline.', {
+                                amount: brl(meal.lateFee * quantity),
+                            })
+                        }}</template>
+                        {{ t('This reservation cannot be cancelled.') }}
                     </p>
                     <p v-if="error" role="alert" class="rounded-xl bg-surface px-4 py-3 font-semibold text-danger">
                         {{ error }}
