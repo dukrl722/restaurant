@@ -16,7 +16,7 @@ const props = defineProps<{
     entries?: BalanceEntry[]
 }>()
 
-const base = '/administracao/clientes'
+const base = '/admin/customers'
 const customerUrl = `${base}/${props.customer?.id}`
 const form = useForm({ name: props.customer?.name ?? '', email: props.customer?.email ?? '' })
 const save = () => (props.customer ? form.put(customerUrl) : form.post(base))
@@ -24,7 +24,7 @@ const save = () => (props.customer ? form.put(customerUrl) : form.post(base))
 const balance = useForm({ operation: 'add', amount: '', reason: '' })
 const balanceErrors = computed<Record<string, string | undefined>>(() => balance.errors)
 const saveBalance = () =>
-    balance.post(`${customerUrl}/lancamentos`, { preserveScroll: true, onSuccess: () => balance.reset() })
+    balance.post(`${customerUrl}/balance-entries`, { preserveScroll: true, onSuccess: () => balance.reset() })
 </script>
 
 <template>
@@ -61,7 +61,7 @@ const saveBalance = () =>
             </div>
         </form>
 
-        <section v-if="customer" id="saldo" class="flex flex-col gap-4 rounded-xl border border-line bg-surface p-6">
+        <section v-if="customer" id="balance" class="flex flex-col gap-4 rounded-xl border border-line bg-surface p-6">
             <h2 class="text-lg font-bold">{{ t('Balance: :amount', { amount: brl(customer.balance) }) }}</h2>
             <form class="flex flex-wrap items-start gap-4" @submit.prevent="saveBalance">
                 <div class="flex flex-[0_1_180px] flex-col gap-2">
@@ -111,11 +111,11 @@ const saveBalance = () =>
                 }}
             </p>
             <div class="flex flex-wrap gap-3">
-                <SecondaryButton v-if="customer.active" @click="router.post(`${customerUrl}/convite`)">{{
+                <SecondaryButton v-if="customer.active" @click="router.post(`${customerUrl}/invitation`)">{{
                     t('Resend invitation')
                 }}</SecondaryButton>
                 <SecondaryButton
-                    @click="router.post(`${customerUrl}/${customer.active ? 'desativacao' : 'reativacao'}`)"
+                    @click="router.post(`${customerUrl}/${customer.active ? 'deactivation' : 'reactivation'}`)"
                 >
                     {{ customer.active ? t('Deactivate access') : t('Reactivate access') }}
                 </SecondaryButton>

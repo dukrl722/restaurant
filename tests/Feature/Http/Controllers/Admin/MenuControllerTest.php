@@ -48,6 +48,6 @@ test('dishes with reservations keep their name and stay on the menu', function (
 test('past days are read only and impossible dates do not exist', function (): void {
     $this->get(route('admin.menu.edit', ['2026-12-22', 'lunch']))->assertInertia(fn(Assert $page) => $page->where('editable', false));
     $this->put(route('admin.menu.update', ['2026-12-22', 'lunch']), ['dishes' => []])->assertForbidden();
-    $this->get('/administracao/cardapio/2026-02-31/lunch')->assertNotFound();
-    $this->get('/administracao/cardapio/amanha/lunch')->assertNotFound();
+    $this->get('/admin/menu/2026-02-31/lunch')->assertNotFound();
+    $this->get('/admin/menu/amanha/lunch')->assertNotFound();
 });

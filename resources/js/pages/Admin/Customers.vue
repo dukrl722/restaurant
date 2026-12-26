@@ -14,8 +14,8 @@ const props = defineProps<{
     search: string
 }>()
 
-const base = '/administracao/clientes'
-const form = useForm({ busca: props.search })
+const base = '/admin/customers'
+const form = useForm({ search: props.search })
 </script>
 
 <template>
@@ -23,7 +23,7 @@ const form = useForm({ busca: props.search })
         <div class="flex flex-wrap items-end justify-between gap-4">
             <form role="search" class="flex flex-[0_1_460px] items-end gap-2" @submit.prevent="form.get(base)">
                 <TextField
-                    v-model="form.busca"
+                    v-model="form.search"
                     :label="t('Search by name or email')"
                     type="search"
                     class-name="flex-1"
@@ -31,7 +31,7 @@ const form = useForm({ busca: props.search })
                 <SecondaryButton type="submit" class="min-h-[52px]">{{ t('Search') }}</SecondaryButton>
             </form>
             <Link
-                :href="`${base}/novo`"
+                :href="`${base}/create`"
                 class="flex min-h-[54px] items-center rounded-xl bg-leaf px-6 text-[17px] font-bold text-white hover:bg-leaf-dark"
                 >{{ t('Add customer') }}</Link
             >
@@ -65,13 +65,13 @@ const form = useForm({ busca: props.search })
                         <td class="px-5 py-2 text-right tabular-nums">{{ brl(customer.balance_cents) }}</td>
                         <td class="px-5 py-2 text-right whitespace-nowrap">
                             <Link
-                                :href="`${base}/${customer.id}/edicao#saldo`"
+                                :href="`${base}/${customer.id}/edit#balance`"
                                 :aria-label="t('Add credits for :name', { name: customer.name })"
                                 class="mr-5 inline-flex min-h-11 items-center font-semibold text-link"
                                 >{{ t('Add credits') }}</Link
                             >
                             <Link
-                                :href="`${base}/${customer.id}/edicao`"
+                                :href="`${base}/${customer.id}/edit`"
                                 :aria-label="t('Edit :name', { name: customer.name })"
                                 class="inline-flex min-h-11 items-center font-semibold text-link"
                                 >{{ t('Edit') }}</Link

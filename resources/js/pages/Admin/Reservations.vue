@@ -49,7 +49,7 @@ const props = defineProps<{
 const open = (event: Event) => {
     const date = (event.target as HTMLInputElement).value
     if (date) {
-        router.get('/administracao/reservas', { data: date })
+        router.get('/admin/reservations', { date })
     }
 }
 
@@ -63,7 +63,7 @@ const pending = (meal: DayMeal) => meal.reservations.filter((item) => !item.serv
 const busy = ref<number | null>(null)
 const serve = (item: DayReservation, served: boolean) =>
     router.post(
-        `/administracao/reservas/${item.id}/${served ? 'entrega' : 'entrega-desfeita'}`,
+        `/admin/reservations/${item.id}/${served ? 'serving' : 'serving-reversal'}`,
         {},
         {
             preserveScroll: true,
@@ -84,7 +84,7 @@ const ask = (next: Cancellation) => {
 }
 const askOne = (meal: DayMeal, item: DayReservation) =>
     ask({
-        url: `/administracao/reservas/${item.id}/cancelamento`,
+        url: `/admin/reservations/${item.id}/cancellation`,
         data: {},
         title: t('Cancel the reservation of :name?', { name: item.customer }),
         detail: `${t(':meal at :time', { meal: meal.name, time: item.time })}: ${item.items}`,
@@ -92,7 +92,7 @@ const askOne = (meal: DayMeal, item: DayReservation) =>
     })
 const askMeal = (meal: DayMeal) =>
     ask({
-        url: '/administracao/reservas/cancelamentos',
+        url: '/admin/reservations/cancellations',
         data: { date: props.date, meal: meal.key },
         title: meal.served
             ? t('Cancel the remaining reservations: :meal?', { meal: meal.name.toLowerCase() })
@@ -143,7 +143,7 @@ const submit = () => {
                 <div class="flex flex-wrap gap-3">
                     <Link
                         v-if="meal.total"
-                        :href="`/administracao/reservas/${date}/${meal.key}/cozinha`"
+                        :href="`/admin/reservations/${date}/${meal.key}/kitchen-sheet`"
                         :aria-label="t('Kitchen sheet: :meal', { meal: meal.name.toLowerCase() })"
                         class="flex min-h-11 items-center rounded-[10px] border border-line-strong bg-surface px-4 font-semibold hover:bg-ground"
                         >{{ t('Kitchen sheet') }}</Link

@@ -44,7 +44,7 @@ const save = () =>
             ...data,
             meals: { lunch: withoutKeys(data.meals.lunch), dinner: withoutKeys(data.meals.dinner) },
         }))
-        .put('/administracao/precos', { preserveScroll: true, preserveState: 'errors' })
+        .put('/admin/settings', { preserveScroll: true, preserveState: 'errors' })
 
 const currency = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
 const toNumber = (text: string) => (/^\d+([.,]\d{1,2})?$/.test(text) ? Number(text.replace(',', '.')) : null)

@@ -35,9 +35,9 @@ test('search lists only matching customers', function (): void {
     $match = User::factory()->create(['name' => 'Beatriz Lima', 'email' => 'bia@example.com']);
     User::factory()->create(['name' => 'Carlos', 'email' => 'carlos@example.com']);
 
-    $this->get(route('admin.customers.index', ['busca' => 'lima']))->assertInertia(fn(Assert $page) => $page->has('customers.data', 1)->where('customers.data.0.id', $match->id));
+    $this->get(route('admin.customers.index', ['search' => 'lima']))->assertInertia(fn(Assert $page) => $page->has('customers.data', 1)->where('customers.data.0.id', $match->id));
     $this->get(route('admin.customers.index'))->assertInertia(fn(Assert $page) => $page->has('customers.data', 2));
-    $this->get(route('admin.customers.index', ['busca' => '%']))->assertInertia(fn(Assert $page) => $page->has('customers.data', 0));
+    $this->get(route('admin.customers.index', ['search' => '%']))->assertInertia(fn(Assert $page) => $page->has('customers.data', 0));
 });
 
 test('staff accounts are not managed as customers', function (): void {

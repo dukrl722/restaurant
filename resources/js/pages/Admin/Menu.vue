@@ -27,7 +27,7 @@ const props = defineProps<{
     dayReserved: number
 }>()
 
-const base = '/administracao/cardapio'
+const base = '/admin/menu'
 let nextKey = 0
 const row = (dish?: MenuDish) => ({
     key: nextKey++,
@@ -42,11 +42,7 @@ const mealReserved = computed(() => props.dishes.reduce((sum, dish) => sum + dis
 
 const save = () => form.put(`${base}/${props.date}/${props.meal}`, { preserveScroll: true, preserveState: 'errors' })
 const toggleDay = () =>
-    router.post(
-        `/administracao/dias/${props.date}/${props.closed ? 'reabertura' : 'fechamento'}`,
-        {},
-        { preserveScroll: true },
-    )
+    router.post(`/admin/days/${props.date}/${props.closed ? 'reopening' : 'closing'}`, {}, { preserveScroll: true })
 
 const copying = ref(false)
 const daysBefore = (count: number) => {
@@ -54,7 +50,7 @@ const daysBefore = (count: number) => {
     return new Date(Date.UTC(year, month - 1, day - count)).toISOString().slice(0, 10)
 }
 const copyForm = useForm({ scope: 'day', from: daysBefore(7) })
-const copy = () => copyForm.post(`${base}/${props.date}/copias`, { preserveScroll: true, preserveState: 'errors' })
+const copy = () => copyForm.post(`${base}/${props.date}/copies`, { preserveScroll: true, preserveState: 'errors' })
 
 const stopGuard = router.on('before', ({ detail: { visit } }) => {
     if (visit.method === 'get' && !visit.prefetch && form.isDirty) {

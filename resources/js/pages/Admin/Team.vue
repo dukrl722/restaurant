@@ -6,7 +6,7 @@ import { t } from '../../lib/i18n'
 
 defineProps<{ members: { id: number; name: string; email: string; active: boolean; role: string; self: boolean }[] }>()
 
-const base = '/administracao/equipe'
+const base = '/admin/team'
 </script>
 
 <template>
@@ -20,7 +20,7 @@ const base = '/administracao/equipe'
                 }}
             </p>
             <Link
-                :href="`${base}/novo`"
+                :href="`${base}/create`"
                 class="flex min-h-[54px] items-center rounded-xl bg-leaf px-6 text-[17px] font-bold text-white hover:bg-leaf-dark"
                 >{{ t('Add person') }}</Link
             >
@@ -49,7 +49,7 @@ const base = '/administracao/equipe'
                         </td>
                         <td class="px-5 py-2 text-right">
                             <Link
-                                :href="`${base}/${member.id}/edicao`"
+                                :href="`${base}/${member.id}/edit`"
                                 :aria-label="t('Edit :name', { name: member.name })"
                                 class="inline-flex min-h-11 items-center font-semibold text-link"
                                 >{{ t('Edit') }}</Link

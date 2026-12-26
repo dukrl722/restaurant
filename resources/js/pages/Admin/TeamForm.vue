@@ -12,7 +12,7 @@ const props = defineProps<{
     member: { id: number; name: string; email: string; active: boolean; role: Role; self: boolean } | null
 }>()
 
-const base = '/administracao/equipe'
+const base = '/admin/team'
 const memberUrl = `${base}/${props.member?.id}`
 const roles = [
     {
@@ -107,11 +107,11 @@ const save = () => (props.member ? form.put(memberUrl) : form.post(base))
                     }}
                 </p>
                 <div class="flex flex-wrap gap-3">
-                    <SecondaryButton v-if="member.active" @click="router.post(`${memberUrl}/convite`)">{{
+                    <SecondaryButton v-if="member.active" @click="router.post(`${memberUrl}/invitation`)">{{
                         t('Resend invitation')
                     }}</SecondaryButton>
                     <SecondaryButton
-                        @click="router.post(`${memberUrl}/${member.active ? 'desativacao' : 'reativacao'}`)"
+                        @click="router.post(`${memberUrl}/${member.active ? 'deactivation' : 'reactivation'}`)"
                         >{{ member.active ? t('Deactivate access') : t('Reactivate access') }}</SecondaryButton
                     >
                 </div>

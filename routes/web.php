@@ -44,12 +44,12 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', [LoginController::class, 'create'])->name('login');
     Route::post('/login', [LoginController::class, 'store'])->name('login.store');
-    Route::get('/recuperacao-de-senha', [ForgotPasswordController::class, 'create'])->name('password.request');
-    Route::post('/recuperacao-de-senha', [ForgotPasswordController::class, 'store'])->middleware('throttle:6,1')->name('password.email');
-    Route::get('/nova-senha/{token}', [ResetPasswordController::class, 'create'])->name('password.reset');
-    Route::post('/nova-senha', [ResetPasswordController::class, 'store'])->middleware('throttle:6,1')->name('password.update');
-    Route::get('/convite/{token}', [InvitationController::class, 'create'])->name('invitation.create');
-    Route::post('/convite', [InvitationController::class, 'store'])->middleware('throttle:6,1')->name('invitation.store');
+    Route::get('/forgot-password', [ForgotPasswordController::class, 'create'])->name('password.request');
+    Route::post('/forgot-password', [ForgotPasswordController::class, 'store'])->middleware('throttle:6,1')->name('password.email');
+    Route::get('/reset-password/{token}', [ResetPasswordController::class, 'create'])->name('password.reset');
+    Route::post('/reset-password', [ResetPasswordController::class, 'store'])->middleware('throttle:6,1')->name('password.update');
+    Route::get('/invitation/{token}', [InvitationController::class, 'create'])->name('invitation.create');
+    Route::post('/invitation', [InvitationController::class, 'store'])->middleware('throttle:6,1')->name('invitation.store');
 });
 
 Route::middleware(['auth', 'active'])->group(function (): void {
@@ -59,63 +59,63 @@ Route::middleware(['auth', 'active'])->group(function (): void {
         default         => 'reservations.index',
     }))->name('home');
     Route::delete('/login', [LoginController::class, 'destroy'])->name('logout');
-    Route::get('/minha-conta', [AccountController::class, 'edit'])->name('account.edit');
-    Route::put('/minha-conta/senha', [PasswordController::class, 'update'])->middleware('throttle:6,1')->name('account.password.update');
+    Route::get('/account', [AccountController::class, 'edit'])->name('account.edit');
+    Route::put('/account/password', [PasswordController::class, 'update'])->middleware('throttle:6,1')->name('account.password.update');
 
     Route::middleware('customer')->group(function (): void {
-        Route::get('/reservas', [ReservationController::class, 'index'])->name('reservations.index');
-        Route::post('/reservas', [ReservationController::class, 'store'])->name('reservations.store');
-        Route::get('/reservas/semana', [WeekReservationController::class, 'create'])->name('reservations.week.create');
-        Route::post('/reservas/semana', [WeekReservationController::class, 'store'])->name('reservations.week.store');
-        Route::get('/reservas/{reservation}/edicao', [ReservationController::class, 'edit'])->can('update', 'reservation')->name('reservations.edit');
-        Route::put('/reservas/{reservation}', [ReservationController::class, 'update'])->can('update', 'reservation')->name('reservations.update');
-        Route::post('/reservas/{reservation}/cancelamento', [ReservationCancellationController::class, 'store'])->can('update', 'reservation')->name('reservations.cancellation.store');
-        Route::get('/historico', [HistoryController::class, 'index'])->name('history.index');
-        Route::put('/avaliacoes/{item}', [RatingController::class, 'update'])->can('rate', 'item')->name('ratings.update');
-        Route::put('/minha-conta/avisos', [AlertPreferenceController::class, 'update'])->name('account.alerts.update');
+        Route::get('/reservations', [ReservationController::class, 'index'])->name('reservations.index');
+        Route::post('/reservations', [ReservationController::class, 'store'])->name('reservations.store');
+        Route::get('/reservations/week', [WeekReservationController::class, 'create'])->name('reservations.week.create');
+        Route::post('/reservations/week', [WeekReservationController::class, 'store'])->name('reservations.week.store');
+        Route::get('/reservations/{reservation}/edit', [ReservationController::class, 'edit'])->can('update', 'reservation')->name('reservations.edit');
+        Route::put('/reservations/{reservation}', [ReservationController::class, 'update'])->can('update', 'reservation')->name('reservations.update');
+        Route::post('/reservations/{reservation}/cancellation', [ReservationCancellationController::class, 'store'])->can('update', 'reservation')->name('reservations.cancellation.store');
+        Route::get('/history', [HistoryController::class, 'index'])->name('history.index');
+        Route::put('/ratings/{item}', [RatingController::class, 'update'])->can('rate', 'item')->name('ratings.update');
+        Route::put('/account/alerts', [AlertPreferenceController::class, 'update'])->name('account.alerts.update');
     });
 
-    Route::middleware('staff')->prefix('administracao')->name('admin.')->group(function (): void {
-        Route::get('/reservas', [AdminReservationController::class, 'index'])->name('reservations.index');
-        Route::get('/reservas/{date}/{meal}/cozinha', [KitchenSheetController::class, 'show'])->name('kitchen-sheet.show');
-        Route::post('/reservas/{reservation}/entrega', [ReservationServingController::class, 'store'])->can('serve', 'reservation')->name('reservations.serving.store');
-        Route::post('/reservas/{reservation}/entrega-desfeita', [ReservationServingReversalController::class, 'store'])->can('serve', 'reservation')->name('reservations.serving-reversal.store');
+    Route::middleware('staff')->prefix('admin')->name('admin.')->group(function (): void {
+        Route::get('/reservations', [AdminReservationController::class, 'index'])->name('reservations.index');
+        Route::get('/reservations/{date}/{meal}/kitchen-sheet', [KitchenSheetController::class, 'show'])->name('kitchen-sheet.show');
+        Route::post('/reservations/{reservation}/serving', [ReservationServingController::class, 'store'])->can('serve', 'reservation')->name('reservations.serving.store');
+        Route::post('/reservations/{reservation}/serving-reversal', [ReservationServingReversalController::class, 'store'])->can('serve', 'reservation')->name('reservations.serving-reversal.store');
     });
 
-    Route::middleware('admin')->prefix('administracao')->name('admin.')->group(function (): void {
-        Route::get('/cardapio/{date?}/{meal?}', [MenuController::class, 'edit'])->name('menu.edit');
-        Route::put('/cardapio/{date}/{meal}', [MenuController::class, 'update'])->middleware('not-past')->name('menu.update');
-        Route::post('/cardapio/{date}/copias', [MenuCopyController::class, 'store'])->middleware('not-past')->name('menu.copies.store');
-        Route::post('/dias/{date}/fechamento', [DayClosingController::class, 'store'])->middleware('not-past')->name('days.closing.store');
-        Route::post('/dias/{date}/reabertura', [DayReopeningController::class, 'store'])->middleware('not-past')->name('days.reopening.store');
+    Route::middleware('admin')->prefix('admin')->name('admin.')->group(function (): void {
+        Route::get('/menu/{date?}/{meal?}', [MenuController::class, 'edit'])->name('menu.edit');
+        Route::put('/menu/{date}/{meal}', [MenuController::class, 'update'])->middleware('not-past')->name('menu.update');
+        Route::post('/menu/{date}/copies', [MenuCopyController::class, 'store'])->middleware('not-past')->name('menu.copies.store');
+        Route::post('/days/{date}/closing', [DayClosingController::class, 'store'])->middleware('not-past')->name('days.closing.store');
+        Route::post('/days/{date}/reopening', [DayReopeningController::class, 'store'])->middleware('not-past')->name('days.reopening.store');
 
-        Route::post('/reservas/cancelamentos', [MealCancellationController::class, 'store'])->name('meal-cancellations.store');
-        Route::post('/reservas/{reservation}/cancelamento', [AdminReservationCancellationController::class, 'store'])->can('cancelAsRestaurant', 'reservation')->name('reservations.cancellation.store');
+        Route::post('/reservations/cancellations', [MealCancellationController::class, 'store'])->name('meal-cancellations.store');
+        Route::post('/reservations/{reservation}/cancellation', [AdminReservationCancellationController::class, 'store'])->can('cancelAsRestaurant', 'reservation')->name('reservations.cancellation.store');
 
-        Route::get('/relatorios', [ReportController::class, 'index'])->name('reports.index');
-        Route::get('/relatorios/vendas.csv', [SalesExportController::class, 'index'])->name('reports.sales.index');
-        Route::get('/relatorios/saldo.csv', [BalanceExportController::class, 'index'])->name('reports.balance.index');
+        Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+        Route::get('/reports/sales.csv', [SalesExportController::class, 'index'])->name('reports.sales.index');
+        Route::get('/reports/balance.csv', [BalanceExportController::class, 'index'])->name('reports.balance.index');
 
-        Route::get('/precos', [MealSettingController::class, 'edit'])->name('settings.edit');
-        Route::put('/precos', [MealSettingController::class, 'update'])->name('settings.update');
+        Route::get('/settings', [MealSettingController::class, 'edit'])->name('settings.edit');
+        Route::put('/settings', [MealSettingController::class, 'update'])->name('settings.update');
 
-        Route::get('/equipe', [MemberController::class, 'index'])->name('team.index');
-        Route::get('/equipe/novo', [MemberController::class, 'create'])->name('team.create');
-        Route::post('/equipe', [MemberController::class, 'store'])->name('team.store');
-        Route::get('/equipe/{member}/edicao', [MemberController::class, 'edit'])->can('manageMember', 'member')->name('team.edit');
-        Route::put('/equipe/{member}', [MemberController::class, 'update'])->can('manageMember', 'member')->name('team.update');
-        Route::post('/equipe/{member}/desativacao', [MemberDeactivationController::class, 'store'])->can('manageMember', 'member')->name('team.deactivation.store');
-        Route::post('/equipe/{member}/reativacao', [MemberReactivationController::class, 'store'])->can('manageMember', 'member')->name('team.reactivation.store');
-        Route::post('/equipe/{member}/convite', [MemberInvitationController::class, 'store'])->can('manageMember', 'member')->middleware('throttle:20,1')->name('team.invitation.store');
+        Route::get('/team', [MemberController::class, 'index'])->name('team.index');
+        Route::get('/team/create', [MemberController::class, 'create'])->name('team.create');
+        Route::post('/team', [MemberController::class, 'store'])->name('team.store');
+        Route::get('/team/{member}/edit', [MemberController::class, 'edit'])->can('manageMember', 'member')->name('team.edit');
+        Route::put('/team/{member}', [MemberController::class, 'update'])->can('manageMember', 'member')->name('team.update');
+        Route::post('/team/{member}/deactivation', [MemberDeactivationController::class, 'store'])->can('manageMember', 'member')->name('team.deactivation.store');
+        Route::post('/team/{member}/reactivation', [MemberReactivationController::class, 'store'])->can('manageMember', 'member')->name('team.reactivation.store');
+        Route::post('/team/{member}/invitation', [MemberInvitationController::class, 'store'])->can('manageMember', 'member')->middleware('throttle:20,1')->name('team.invitation.store');
 
-        Route::get('/clientes', [CustomerController::class, 'index'])->name('customers.index');
-        Route::get('/clientes/novo', [CustomerController::class, 'create'])->name('customers.create');
-        Route::post('/clientes', [CustomerController::class, 'store'])->name('customers.store');
-        Route::get('/clientes/{customer}/edicao', [CustomerController::class, 'edit'])->can('manageCustomer', 'customer')->name('customers.edit');
-        Route::put('/clientes/{customer}', [CustomerController::class, 'update'])->can('manageCustomer', 'customer')->name('customers.update');
-        Route::post('/clientes/{customer}/desativacao', [CustomerDeactivationController::class, 'store'])->can('manageCustomer', 'customer')->name('customers.deactivation.store');
-        Route::post('/clientes/{customer}/reativacao', [CustomerReactivationController::class, 'store'])->can('manageCustomer', 'customer')->name('customers.reactivation.store');
-        Route::post('/clientes/{customer}/convite', [CustomerInvitationController::class, 'store'])->can('manageCustomer', 'customer')->middleware('throttle:20,1')->name('customers.invitation.store');
-        Route::post('/clientes/{customer}/lancamentos', [CustomerBalanceEntryController::class, 'store'])->can('manageCustomer', 'customer')->name('customers.balance-entries.store');
+        Route::get('/customers', [CustomerController::class, 'index'])->name('customers.index');
+        Route::get('/customers/create', [CustomerController::class, 'create'])->name('customers.create');
+        Route::post('/customers', [CustomerController::class, 'store'])->name('customers.store');
+        Route::get('/customers/{customer}/edit', [CustomerController::class, 'edit'])->can('manageCustomer', 'customer')->name('customers.edit');
+        Route::put('/customers/{customer}', [CustomerController::class, 'update'])->can('manageCustomer', 'customer')->name('customers.update');
+        Route::post('/customers/{customer}/deactivation', [CustomerDeactivationController::class, 'store'])->can('manageCustomer', 'customer')->name('customers.deactivation.store');
+        Route::post('/customers/{customer}/reactivation', [CustomerReactivationController::class, 'store'])->can('manageCustomer', 'customer')->name('customers.reactivation.store');
+        Route::post('/customers/{customer}/invitation', [CustomerInvitationController::class, 'store'])->can('manageCustomer', 'customer')->middleware('throttle:20,1')->name('customers.invitation.store');
+        Route::post('/customers/{customer}/balance-entries', [CustomerBalanceEntryController::class, 'store'])->can('manageCustomer', 'customer')->name('customers.balance-entries.store');
     });
 });

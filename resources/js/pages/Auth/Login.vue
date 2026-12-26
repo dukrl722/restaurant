@@ -39,7 +39,7 @@ const submit = () => form.post('/login', { onFinish: () => form.reset('password'
             />
             <PrimaryButton class="w-full" :disabled="form.processing">{{ t('Sign in') }}</PrimaryButton>
         </form>
-        <Link href="/recuperacao-de-senha" class="flex min-h-11 items-center self-center font-semibold text-link">{{
+        <Link href="/forgot-password" class="flex min-h-11 items-center self-center font-semibold text-link">{{
             t('I forgot my password')
         }}</Link>
         <p class="border-t border-line pt-5 text-center text-balance text-ink-soft">

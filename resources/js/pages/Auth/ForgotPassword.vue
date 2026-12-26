@@ -18,7 +18,7 @@ const form = useForm({ email: '' })
     </AuthLayout>
     <AuthLayout v-else :title="t('Recover password')">
         <p>{{ t('Enter your email to receive a link and create a new password.') }}</p>
-        <form class="flex flex-col gap-6" @submit.prevent="form.post('/recuperacao-de-senha')">
+        <form class="flex flex-col gap-6" @submit.prevent="form.post('/forgot-password')">
             <TextField
                 v-model="form.email"
                 :label="t('Email')"

@@ -22,7 +22,7 @@ class ReservationController extends Controller
     public function index(IndexReservationRequest $request, #[CurrentUser] User $user): Response
     {
         $today        = CarbonImmutable::today();
-        $day          = $request->filled('data') ? CarbonImmutable::parse($request->string('data')->toString()) : $today;
+        $day          = $request->filled('date') ? CarbonImmutable::parse($request->string('date')->toString()) : $today;
         $reservations = Reservation::query()->active()->with(['items', 'user'])->where('date', $day->toDateString())->orderBy('time')->orderBy('id')->get();
 
         return Inertia::render('Admin/Reservations', [

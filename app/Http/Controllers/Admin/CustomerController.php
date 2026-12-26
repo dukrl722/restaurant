@@ -21,7 +21,7 @@ class CustomerController extends Controller
 {
     public function index(Request $request): Response
     {
-        $search = $request->string('busca')->trim()->toString();
+        $search = $request->string('search')->trim()->toString();
 
         return Inertia::render('Admin/Customers', [
             'search'    => $search,

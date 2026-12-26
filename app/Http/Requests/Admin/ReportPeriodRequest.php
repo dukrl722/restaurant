@@ -15,8 +15,8 @@ class ReportPeriodRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'de'  => ['nullable', 'required_with:ate', 'date_format:Y-m-d'],
-            'ate' => ['nullable', 'required_with:de', 'date_format:Y-m-d', 'after_or_equal:de', new WithinOneYearOf($this->string('de')->toString())],
+            'from' => ['nullable', 'required_with:to', 'date_format:Y-m-d'],
+            'to'   => ['nullable', 'required_with:from', 'date_format:Y-m-d', 'after_or_equal:from', new WithinOneYearOf($this->string('from')->toString())],
         ];
     }
 
@@ -32,10 +32,10 @@ class ReportPeriodRequest extends FormRequest
 
     public function toData(): Period
     {
-        if (!$this->filled('de')) {
+        if (!$this->filled('from')) {
             return new Period(CarbonImmutable::today()->startOfMonth(), CarbonImmutable::today());
         }
 
-        return new Period(CarbonImmutable::parse($this->string('de')->toString()), CarbonImmutable::parse($this->string('ate')->toString()));
+        return new Period(CarbonImmutable::parse($this->string('from')->toString()), CarbonImmutable::parse($this->string('to')->toString()));
     }
 }

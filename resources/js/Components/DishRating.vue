@@ -12,7 +12,7 @@ const props = defineProps<{ item: RateableDish }>()
 const editing = ref(!props.item.rating)
 const form = useForm({ rating: props.item.rating, comment: props.item.comment ?? '' })
 const save = () =>
-    form.put(`/avaliacoes/${props.item.id}`, {
+    form.put(`/ratings/${props.item.id}`, {
         preserveScroll: true,
         preserveState: true,
         onSuccess: () => (editing.value = false),

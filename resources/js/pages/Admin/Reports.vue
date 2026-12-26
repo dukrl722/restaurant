@@ -33,15 +33,15 @@ const props = defineProps<{
     comments: { dish: string; rating: number; comment: string }[]
 }>()
 
-const base = '/administracao/relatorios'
+const base = '/admin/reports'
 const files = [
-    { path: 'vendas.csv', label: t('Download sales') },
-    { path: 'saldo.csv', label: t('Download balance entries') },
+    { path: 'sales.csv', label: t('Download sales') },
+    { path: 'balance.csv', label: t('Download balance entries') },
 ]
 const from = ref(props.from)
 const to = ref(props.to)
 const apply = () =>
-    router.get(base, { de: from.value, ate: to.value }, { preserveScroll: true, preserveState: 'errors' })
+    router.get(base, { from: from.value, to: to.value }, { preserveScroll: true, preserveState: 'errors' })
 
 const counted = (key: string, count: number) => tc(key, count, { count: number(count) })
 
@@ -81,7 +81,7 @@ const filled = computed(() => props.series.filter((item) => item.lunch + item.di
                 <Link
                     v-for="preset in presets"
                     :key="preset.label"
-                    :href="`${base}?de=${preset.from}&ate=${preset.to}`"
+                    :href="`${base}?from=${preset.from}&to=${preset.to}`"
                     :aria-current="preset.from === props.from && preset.to === props.to ? 'true' : undefined"
                     class="flex min-h-11 items-center rounded-[10px] border border-line bg-surface px-4 font-semibold aria-[current=true]:border-leaf aria-[current=true]:bg-leaf aria-[current=true]:text-white"
                 >
@@ -89,8 +89,8 @@ const filled = computed(() => props.series.filter((item) => item.lunch + item.di
                 </Link>
             </nav>
             <form class="flex flex-wrap items-start gap-3" @submit.prevent="apply">
-                <TextField v-model="from" :label="t('From')" type="date" required :error="$page.props.errors.de" />
-                <TextField v-model="to" :label="t('To')" type="date" required :error="$page.props.errors.ate" />
+                <TextField v-model="from" :label="t('From')" type="date" required :error="$page.props.errors.from" />
+                <TextField v-model="to" :label="t('To')" type="date" required :error="$page.props.errors.to" />
                 <SecondaryButton type="submit" class="mt-8 min-h-[52px]">{{ t('View period') }}</SecondaryButton>
             </form>
         </div>
@@ -219,7 +219,7 @@ const filled = computed(() => props.series.filter((item) => item.lunch + item.di
                 <a
                     v-for="file in files"
                     :key="file.path"
-                    :href="`${base}/${file.path}?de=${props.from}&ate=${props.to}`"
+                    :href="`${base}/${file.path}?from=${props.from}&to=${props.to}`"
                     download
                     class="flex min-h-11 items-center rounded-[10px] border border-line-strong bg-surface px-4 font-semibold hover:bg-ground"
                 >

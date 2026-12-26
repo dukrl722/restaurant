@@ -33,9 +33,9 @@ test('reservation charges right away and shows in the history', function (): voi
     ($this->reserve)()->assertSessionHasNoErrors();
 
     expect($this->customer->fresh()->balance_cents)->toBe(5600);
-    $this->get(route('history.index', ['tipo' => 'reservation']))->assertInertia(fn(Assert $page) => $page->has('entries.data', 1)->where('entries.data.0.amount', -4400)->where('entries.data.0.balance', 5600));
-    $this->get(route('history.index', ['tipo' => 'credit']))->assertInertia(fn(Assert $page) => $page->has('entries.data', 0));
-    $this->get(route('reservations.index', ['data' => '2026-12-24']))->assertInertia(fn(Assert $page) => $page
+    $this->get(route('history.index', ['type' => 'reservation']))->assertInertia(fn(Assert $page) => $page->has('entries.data', 1)->where('entries.data.0.amount', -4400)->where('entries.data.0.balance', 5600));
+    $this->get(route('history.index', ['type' => 'credit']))->assertInertia(fn(Assert $page) => $page->has('entries.data', 0));
+    $this->get(route('reservations.index', ['date' => '2026-12-24']))->assertInertia(fn(Assert $page) => $page
         ->where('date', '2026-12-24')->where('auth.user.balance', 5600)->where('meals.0.reserved', true)->where('meals.0.slots.1.left', 28)->where('upcoming.0.canCancel', true)->where('upcoming.0.total', 4400));
 });
 

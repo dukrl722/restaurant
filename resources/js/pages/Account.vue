@@ -22,13 +22,13 @@ const props = defineProps<{
 const isAdmin = useUser().value.role === 'admin'
 const form = useForm({ current_password: '', password: '', password_confirmation: '' })
 const submit = () =>
-    form.put('/minha-conta/senha', { preserveScroll: true, preserveState: 'errors', onError: () => form.reset() })
+    form.put('/account/password', { preserveScroll: true, preserveState: 'errors', onError: () => form.reset() })
 
 const alertsForm = useForm({
     low_balance_alert: props.alerts?.low_balance_alert ?? false,
     deadline_reminder: props.alerts?.deadline_reminder ?? false,
 })
-const saveAlerts = () => alertsForm.put('/minha-conta/avisos', { preserveScroll: true, preserveState: true })
+const saveAlerts = () => alertsForm.put('/account/alerts', { preserveScroll: true, preserveState: true })
 </script>
 
 <template>

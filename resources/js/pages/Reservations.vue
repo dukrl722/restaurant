@@ -105,7 +105,7 @@ const book = () => {
         return
     }
     router.post(
-        '/reservas',
+        '/reservations',
         {
             date: props.date,
             meal: meal.value.key,
@@ -126,7 +126,7 @@ const askCancellation = (item: Upcoming) => {
 const cancel = () => {
     if (target.value) {
         router.post(
-            `/reservas/${target.value.id}/cancelamento`,
+            `/reservations/${target.value.id}/cancellation`,
             {},
             { ...options, onError: () => cancellation.value?.close() },
         )
@@ -154,7 +154,7 @@ const action =
                             :is="item.closed ? 'div' : Link"
                             v-for="item in days"
                             :key="item.date"
-                            :href="item.closed ? undefined : `/reservas?data=${item.date}`"
+                            :href="item.closed ? undefined : `/reservations?date=${item.date}`"
                             :preserve-scroll="item.closed ? undefined : true"
                             :aria-current="item.date === date ? 'date' : undefined"
                             class="flex min-h-[88px] flex-col items-center justify-center p-2"
@@ -308,7 +308,7 @@ const action =
                         </div>
                         <div v-if="item.canCancel" class="flex flex-none flex-col gap-2">
                             <Link
-                                :href="`/reservas/${item.id}/edicao`"
+                                :href="`/reservations/${item.id}/edit`"
                                 :aria-label="t('Change :name', { name: item.title })"
                                 :class="action"
                                 >{{ t('Change') }}</Link

@@ -42,7 +42,7 @@ test('credits count on the day they were added', function (): void {
     BalanceEntry::factory()->withdrawal()->create(['amount_cents' => -200, 'created_at' => '2026-12-05 10:00:00']);
     BalanceEntry::factory()->create(['type' => EntryType::Refund, 'created_at' => '2026-12-05 10:00:00']);
 
-    $this->get(route('admin.reports.index', ['de' => '2026-12-01', 'ate' => '2026-12-10']))->assertInertia(fn(Assert $page) => $page
+    $this->get(route('admin.reports.index', ['from' => '2026-12-01', 'to' => '2026-12-10']))->assertInertia(fn(Assert $page) => $page
         ->where('totals.credits', 8000)->where('totals.creditEntries', 2)->where('totals.withdrawn', 200));
 });
 
@@ -50,7 +50,7 @@ test('long periods are grouped by month', function (): void {
     ($this->sale)('2026-01-31', 'Frango', 1);
     ($this->sale)('2026-02-01', 'Sopa', 2, ['meal' => 'dinner']);
 
-    $this->get(route('admin.reports.index', ['de' => '2026-01-31', 'ate' => '2026-04-15']))->assertInertia(fn(Assert $page) => $page
+    $this->get(route('admin.reports.index', ['from' => '2026-01-31', 'to' => '2026-04-15']))->assertInertia(fn(Assert $page) => $page
         ->where('grouping', 'month')->has('series', 4)->where('series.0.lunch', 1)->where('series.1.dinner', 2)->where('series.3.key', '2026-04'));
 });
 
@@ -67,11 +67,11 @@ test('ratings show averages and comments without names', function (): void {
 });
 
 test('invalid periods are rejected', function (): void {
-    $period = fn(?string $from, ?string $to): TestResponse => $this->get(route('admin.reports.index', array_filter(['de' => $from, 'ate' => $to])));
+    $period = fn(?string $from, ?string $to): TestResponse => $this->get(route('admin.reports.index', array_filter(['from' => $from, 'to' => $to])));
 
-    $period('2026-12-10', '2026-12-01')->assertSessionHasErrors('ate');
-    $period('2025-01-01', '2026-12-01')->assertSessionHasErrors('ate');
-    $period('ontem', '2026-12-01')->assertSessionHasErrors('de');
-    $period('2026-12-01', null)->assertSessionHasErrors('ate');
+    $period('2026-12-10', '2026-12-01')->assertSessionHasErrors('to');
+    $period('2025-01-01', '2026-12-01')->assertSessionHasErrors('to');
+    $period('ontem', '2026-12-01')->assertSessionHasErrors('from');
+    $period('2026-12-01', null)->assertSessionHasErrors('to');
     $period('2026-01-01', '2026-12-31')->assertSessionHasNoErrors();
 });

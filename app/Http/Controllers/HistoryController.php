@@ -17,7 +17,7 @@ class HistoryController extends Controller
 {
     public function index(Request $request, #[CurrentUser] User $user): Response
     {
-        $type = $request->enum('tipo', EntryType::class);
+        $type = $request->enum('type', EntryType::class);
 
         return Inertia::render('History', [
             'type'    => $type?->value,

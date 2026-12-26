@@ -17,7 +17,7 @@ test('sales file lists the period without ratings', function (): void {
         ]);
     }
 
-    $content = $this->actingAs(User::factory()->admin()->create())->get(route('admin.reports.sales.index', ['de' => '2026-12-01', 'ate' => '2026-12-23']))->assertOk()->streamedContent();
+    $content = $this->actingAs(User::factory()->admin()->create())->get(route('admin.reports.sales.index', ['from' => '2026-12-01', 'to' => '2026-12-23']))->assertOk()->streamedContent();
     $rows    = array_map(fn(string $line): array => str_getcsv($line, ';', '"', ''), explode("\r\n", rtrim($content)));
 
     expect($content)->toStartWith("\u{FEFF}")->not->toContain('Segredo')

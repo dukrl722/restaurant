@@ -104,7 +104,7 @@ const save = () =>
             total: total.value,
             items: picked.value.map((dish) => ({ dish_id: dish.id, quantity: dish.quantity })),
         }))
-        .put(`/reservas/${props.reservation.id}`, {
+        .put(`/reservations/${props.reservation.id}`, {
             preserveScroll: true,
             preserveState: 'errors',
             onError: () => confirmation.value?.close(),
@@ -192,7 +192,7 @@ const save = () =>
                 >
                     {{ t('Confirm change') }}
                 </button>
-                <Link href="/reservas" class="flex min-h-11 items-center justify-center font-semibold underline">{{
+                <Link href="/reservations" class="flex min-h-11 items-center justify-center font-semibold underline">{{
                     t('Go back without changing')
                 }}</Link>
             </section>

@@ -97,7 +97,7 @@ const book = () => {
     failed.value = {}
     problems.value = []
     router.post(
-        '/reservas/semana',
+        '/reservations/week',
         {
             notes: notes.value,
             total: total.value,

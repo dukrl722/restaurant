@@ -36,7 +36,7 @@ const refreshAndPrint = () =>
         <div class="flex flex-wrap gap-3 print:hidden">
             <SecondaryButton :disabled="loading" @click="refreshAndPrint">{{ t('Print') }}</SecondaryButton>
             <Link
-                :href="`/administracao/reservas?data=${date}`"
+                :href="`/admin/reservations?date=${date}`"
                 class="flex min-h-11 items-center px-2 font-semibold text-link"
                 >{{ t('Back to reservations') }}</Link
             >

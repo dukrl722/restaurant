@@ -35,7 +35,7 @@ defineProps<{
             <Link
                 v-for="item in [{ key: null, name: t('All') }, ...types]"
                 :key="item.key ?? 'all'"
-                :href="item.key ? `/historico?tipo=${item.key}` : '/historico'"
+                :href="item.key ? `/history?type=${item.key}` : '/history'"
                 :aria-current="item.key === type ? 'true' : undefined"
                 class="flex min-h-11 items-center rounded-[10px] border border-line bg-surface px-4 font-semibold aria-[current=true]:border-leaf aria-[current=true]:bg-leaf aria-[current=true]:text-white"
             >

@@ -42,8 +42,8 @@ const submit = () => form.post(props.action, { onFinish: () => form.reset('passw
             <PrimaryButton class="w-full" :disabled="form.processing">{{ t('Save password') }}</PrimaryButton>
         </form>
         <Link
-            v-if="action === '/nova-senha'"
-            href="/recuperacao-de-senha"
+            v-if="action === '/reset-password'"
+            href="/forgot-password"
             class="flex min-h-11 items-center self-center font-semibold text-link"
             >{{ t('Request another link') }}</Link
         >

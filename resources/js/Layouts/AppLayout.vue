@@ -20,22 +20,22 @@ const user = useUser()
 const links = computed(() => {
     const byRole: Record<Role, NavLink[]> = {
         attendant: [
-            { label: t('Reservations'), href: '/administracao/reservas' },
-            { label: t('My account'), href: '/minha-conta' },
+            { label: t('Reservations'), href: '/admin/reservations' },
+            { label: t('My account'), href: '/account' },
         ],
         admin: [
-            { label: t('Menu'), href: '/administracao/cardapio' },
-            { label: t('Reservations'), href: '/administracao/reservas' },
-            { label: t('Prices and times'), href: '/administracao/precos' },
-            { label: t('Customers'), href: '/administracao/clientes' },
-            { label: t('Team'), href: '/administracao/equipe' },
-            { label: t('Reports'), href: '/administracao/relatorios' },
-            { label: t('My account'), href: '/minha-conta' },
+            { label: t('Menu'), href: '/admin/menu' },
+            { label: t('Reservations'), href: '/admin/reservations' },
+            { label: t('Prices and times'), href: '/admin/settings' },
+            { label: t('Customers'), href: '/admin/customers' },
+            { label: t('Team'), href: '/admin/team' },
+            { label: t('Reports'), href: '/admin/reports' },
+            { label: t('My account'), href: '/account' },
         ],
         customer: [
-            { label: t('Reserve'), href: '/reservas' },
-            { label: t('History'), href: '/historico' },
-            { label: t('My account'), href: '/minha-conta' },
+            { label: t('Reserve'), href: '/reservations' },
+            { label: t('History'), href: '/history' },
+            { label: t('My account'), href: '/account' },
         ],
     }
     return byRole[user.value.role]

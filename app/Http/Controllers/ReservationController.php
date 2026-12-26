@@ -38,7 +38,7 @@ class ReservationController extends Controller
         $withMenu  = Dish::query()->whereBetween('date', $range)->distinct()->get('date')->map(fn(Dish $dish): string => $dish->date->toDateString())->toBase();
         $days      = $withMenu->merge($closed)->unique()->sort()->values();
         $open      = $days->diff($closed)->values();
-        $requested = $request->string('data')->toString();
+        $requested = $request->string('date')->toString();
         $selected  = $open->contains($requested) ? $requested : $open->first();
 
         $settings = MealSetting::byMeal();
@@ -65,7 +65,7 @@ class ReservationController extends Controller
         $date = CarbonImmutable::parse($request->string('date')->toString());
         $reserveMeal->handle($user, $date, Meal::from($request->string('meal')->toString()), $request->string('time')->toString(), $request->toData(), $request->validated('notes'), $request->integer('total'));
 
-        return to_route('reservations.index', ['data' => $date->toDateString()])->with('status', __('Reservation confirmed. The amount was charged to your balance.'));
+        return to_route('reservations.index', ['date' => $date->toDateString()])->with('status', __('Reservation confirmed. The amount was charged to your balance.'));
     }
 
     public function edit(Reservation $reservation, ListMealAvailability $listMealAvailability): Response | RedirectResponse
@@ -92,7 +92,7 @@ class ReservationController extends Controller
         $changed    = $changeReservation->handle($reservation, $request->string('time')->toString(), $request->toData(), $request->validated('notes'), $request->integer('total'));
         $difference = $changed->total_cents - $reservation->total_cents;
 
-        return to_route('reservations.index', ['data' => $reservation->date->toDateString()])->with('status', match (true) {
+        return to_route('reservations.index', ['date' => $reservation->date->toDateString()])->with('status', match (true) {
             $difference > 0 => __('Reservation changed. We charged R$ :amount to your balance.', ['amount' => Money::toReais($difference)]),
             $difference < 0 => __('Reservation changed. We returned R$ :amount to your balance.', ['amount' => Money::toReais(-$difference)]),
             default         => __('Reservation changed.'),

@@ -12,7 +12,7 @@ class IndexReservationRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'data' => ['nullable', 'date_format:Y-m-d'],
+            'date' => ['nullable', 'date_format:Y-m-d'],
         ];
     }
 }
