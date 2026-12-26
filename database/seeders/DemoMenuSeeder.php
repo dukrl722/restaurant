@@ -24,11 +24,11 @@ class DemoMenuSeeder extends Seeder
         ],
     ];
 
-    public function run(): void
+    public function run(?CarbonImmutable $from = null, int $days = 5): void
     {
-        $day = CarbonImmutable::today();
+        $day = $from ?? CarbonImmutable::today();
 
-        for ($i = 0; $i < 5; $day = $day->addDay()) {
+        for ($i = 0; $i < $days; $day = $day->addDay()) {
             if ($day->isWeekend()) {
                 continue;
             }

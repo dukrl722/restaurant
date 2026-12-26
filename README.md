@@ -28,7 +28,7 @@ Se alguma porta já estiver em uso, troque `APP_PORT` (e a porta em `APP_URL`), 
 
 O sistema abre em http://localhost. Ao editar as telas, use `./vendor/bin/sail pnpm run dev` no lugar do `build`. Para parar, `./vendor/bin/sail stop`.
 
-O MySQL fica acessível na porta 3307 da máquina. As contas de teste estão em `database/seeders/DatabaseSeeder.php`. No desenvolvimento, os e-mails caem em uma caixa local: http://localhost:8025.
+O MySQL fica acessível na porta 3307 da máquina. As contas de teste estão em `database/seeders/DatabaseSeeder.php`. Para testar com o sistema já em uso (clientes, reservas, créditos e avaliações das últimas semanas), rode `./vendor/bin/sail artisan db:seed --class=DemoDataSeeder`. No desenvolvimento, os e-mails caem em uma caixa local: http://localhost:8025.
 
 ## Idiomas
 
