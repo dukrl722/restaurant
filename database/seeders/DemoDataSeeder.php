@@ -144,7 +144,7 @@ class DemoDataSeeder extends Seeder
             if (($i + $n) % 3 !== 0) {
                 $isLate = ($i + $n) % 13 === 0;
                 Date::setTestNow($day->setTime($isLate ? 10 : 9, 5 + $i));
-                $reservations[] = $this->reserve($customer, $day, Meal::Lunch, $i + $n, ($i + $n) % 7 === 0 ? 2 : 1);
+                $reservations[] = $this->reserve($customer, $day, Meal::Lunch, $i + $n);
             }
 
             if (($i + $n) % 4 === 0) {
@@ -202,12 +202,12 @@ class DemoDataSeeder extends Seeder
 
         $next = $today->nextWeekday();
 
-        foreach (array_slice($customers, 1, 8) as $i => $customer) {
-            $this->reserve($customer, $next, Meal::Lunch, 1, $i < 7 ? 4 : 2);
+        foreach (array_slice($customers, 1, 8) as $customer) {
+            $this->reserve($customer, $next, Meal::Lunch, 1);
         }
 
         $after = $next->nextWeekday();
-        $this->reserve($customers[0], $after, Meal::Lunch, 2, 2);
+        $this->reserve($customers[0], $after, Meal::Lunch, 2);
         $this->reserve($customers[0], $after, Meal::Dinner, 1);
 
         foreach (array_slice($customers, 1, 5) as $i => $customer) {
@@ -240,13 +240,13 @@ class DemoDataSeeder extends Seeder
         }
     }
 
-    private function reserve(User $customer, CarbonImmutable $day, Meal $meal, int $seed, int $quantity = 1): Reservation
+    private function reserve(User $customer, CarbonImmutable $day, Meal $meal, int $seed): Reservation
     {
         $setting = MealSetting::query()->where('meal', $meal)->firstOrFail();
         $dishes  = Dish::query()->where('date', $day->toDateString())->where('meal', $meal)->orderBy('position')->pluck('id');
         $price   = $setting->priceFor($customer->category) + ($setting->isLateFor($day) ? $setting->late_fee_cents : 0);
         $notes   = $seed % 9 === 0 ? self::NOTES[$seed % count(self::NOTES)] : null;
 
-        return $this->reserveMeal->handle($customer, $day, $meal, self::TIMES[$meal->value][$seed % 4], [$dishes[$seed % $dishes->count()] => $quantity], $notes, $price * $quantity);
+        return $this->reserveMeal->handle($customer, $day, $meal, self::TIMES[$meal->value][$seed % 4], $dishes[$seed % $dishes->count()], $notes, $price);
     }
 }

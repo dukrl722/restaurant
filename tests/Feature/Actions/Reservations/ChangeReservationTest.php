@@ -22,11 +22,7 @@ beforeEach(function (): void {
     ReservationItem::factory()->for($this->reservation)->create(['dish_id' => $this->fish->id, 'dish_name' => 'Peixe']);
     $this->actingAs($this->customer);
 
-    $this->change = function (int $fish, int $soup, int $total, array $changes = []): TestResponse {
-        $items = collect([$this->fish->id => $fish, $this->soup->id => $soup])->filter()->map(fn(int $quantity, int $id): array => ['dish_id' => $id, 'quantity' => $quantity])->values()->all();
-
-        return $this->put(route('reservations.update', $this->reservation), ['time' => '12:00', 'notes' => null, 'total' => $total, 'items' => $items, ...$changes]);
-    };
+    $this->change         = fn(Dish $dish, array $changes = []): TestResponse => $this->put(route('reservations.update', $this->reservation), ['time' => '12:00', 'notes' => null, 'dish_id' => $dish->id, ...$changes]);
     $this->assertRejected = function (TestResponse $response, string $key = 'reservation'): void {
         $response->assertSessionHasErrors($key);
         $current = $this->reservation->fresh();
@@ -38,7 +34,7 @@ beforeEach(function (): void {
 });
 
 test('dish, time and notes change without touching the balance', function (): void {
-    ($this->change)(0, 1, 2200, ['time' => '12:30', 'notes' => 'sem sal'])->assertSessionHasNoErrors();
+    ($this->change)($this->soup, ['time' => '12:30', 'notes' => 'sem sal'])->assertSessionHasNoErrors();
 
     $current = $this->reservation->fresh();
     expect($current->only('time', 'quantity', 'notes'))->toBe(['time' => '12:30', 'quantity' => 1, 'notes' => 'sem sal'])
@@ -47,58 +43,60 @@ test('dish, time and notes change without touching the balance', function (): vo
         ->and(BalanceEntry::query()->count())->toBe(0);
 });
 
-test('only added meals pay the new price, and they leave first', function (): void {
-    MealSetting::query()->where('meal', 'lunch')->update(['prices_cents->student' => 2500]);
-    ($this->change)(1, 1, 4400)->assertSessionHasErrors('reservation');
-    ($this->change)(1, 1, 4700)->assertSessionHasNoErrors();
+test('changing keeps the price paid even when the price goes up', function (): void {
     MealSetting::query()->where('meal', 'lunch')->update(['prices_cents->student' => 3000]);
-    ($this->change)(2, 1, 7700)->assertSessionHasNoErrors();
-    expect($this->reservation->fresh()->mealPrices())->toBe([2200, 2500, 3000])->and($this->customer->fresh()->balance_cents)->toBe(2300);
+    ($this->change)($this->soup)->assertSessionHasNoErrors();
 
-    ($this->change)(0, 1, 2200)->assertSessionHasNoErrors();
-    expect(BalanceEntry::query()->oldest('id')->pluck('amount_cents')->all())->toBe([-2500, -3000, 5500])
-        ->and(BalanceEntry::query()->latest('id')->first()->type)->toBe(EntryType::Refund)
-        ->and($this->customer->fresh()->balance_cents)->toBe(7800);
+    expect($this->reservation->fresh()->total_cents)->toBe(2200)->and($this->customer->fresh()->balance_cents)->toBe(7800);
+});
+
+test('an older reservation with several meals becomes one and refunds the rest', function (): void {
+    $this->reservation->update(['quantity' => 3, 'total_cents' => 7700, 'meal_prices' => [2200, 2500, 3000]]);
+    $this->reservation->items()->update(['quantity' => 3]);
+    ($this->change)($this->fish)->assertSessionHasNoErrors();
+
+    $current = $this->reservation->fresh();
+    expect($current->only('quantity', 'total_cents'))->toBe(['quantity' => 1, 'total_cents' => 2200])
+        ->and($current->items()->sole()->quantity)->toBe(1)
+        ->and(BalanceEntry::query()->sole()->only('type', 'amount_cents'))->toBe(['type' => EntryType::Refund, 'amount_cents' => 5500])
+        ->and($this->customer->fresh()->balance_cents)->toBe(13300);
 });
 
 test('seats are checked without counting your own', function (): void {
-    TimeSlot::query()->where('time', '12:00')->update(['seats' => 1]);
+    TimeSlot::query()->where('time', '12:00')->update(['seats' => 0]);
     TimeSlot::query()->where('time', '12:30')->update(['seats' => 0]);
-    ($this->assertRejected)(($this->change)(2, 0, 4400));
-    ($this->assertRejected)(($this->change)(1, 0, 2200, ['time' => '12:30']));
-    ($this->assertRejected)(($this->change)(1, 0, 2200, ['time' => '15:00']));
+    ($this->change)($this->fish)->assertSessionHasNoErrors();
+    ($this->assertRejected)(($this->change)($this->fish, ['time' => '12:30']));
+    ($this->assertRejected)(($this->change)($this->fish, ['time' => '15:00']));
 });
 
 test('who is already in a removed time still changes the dish', function (): void {
     TimeSlot::query()->where('time', '12:00')->delete();
-    ($this->change)(0, 1, 2200)->assertSessionHasNoErrors();
+    ($this->change)($this->soup)->assertSessionHasNoErrors();
 });
 
 test('invalid changes keep the original', function (): void {
     $other = Dish::factory()->dinner()->create(['date' => '2026-12-24']);
-    ($this->assertRejected)(($this->change)(0, 0, 0), 'items');
-    ($this->assertRejected)(($this->change)(3, 2, 11000));
-    ($this->assertRejected)(($this->change)(1, 0, 2200, ['items' => [['dish_id' => $other->id, 'quantity' => 1]]]));
-    MealSetting::query()->where('meal', 'lunch')->update(['prices_cents->student' => 9000]);
-    ($this->assertRejected)(($this->change)(2, 0, 11200), 'balance');
+    ($this->assertRejected)(($this->change)($this->fish, ['dish_id' => null]), 'dish_id');
+    ($this->assertRejected)(($this->change)($other));
     DB::table('closed_days')->insert(['date' => '2026-12-24']);
-    ($this->assertRejected)(($this->change)(0, 1, 2200));
+    ($this->assertRejected)(($this->change)($this->soup));
 });
 
 test('served or late reservations no longer change', function (): void {
     $this->reservation->update(['served_at' => now()]);
-    ($this->assertRejected)(($this->change)(0, 1, 2200));
+    ($this->assertRejected)(($this->change)($this->soup));
     $this->reservation->update(['served_at' => null]);
 
     $this->travelTo('2026-12-24 10:01:00');
-    ($this->assertRejected)(($this->change)(0, 1, 2200));
+    ($this->assertRejected)(($this->change)($this->soup));
     $this->get(route('reservations.edit', $this->reservation))->assertSessionHasErrors('reservation');
 });
 
 test('only the owner opens and changes the reservation', function (): void {
-    $this->get(route('reservations.edit', $this->reservation))->assertInertia(fn(Assert $page) => $page->where('reservation.prices', [2200])->where('meal.key', 'lunch')->has('meal.dishes', 2));
+    $this->get(route('reservations.edit', $this->reservation))->assertInertia(fn(Assert $page) => $page->where('reservation.price', 2200)->where('meal.key', 'lunch')->has('meal.dishes', 2));
 
     $this->flushSession()->actingAs(User::factory()->create());
     $this->get(route('reservations.edit', $this->reservation))->assertNotFound();
-    ($this->change)(0, 1, 2200)->assertNotFound();
+    ($this->change)($this->soup)->assertNotFound();
 });

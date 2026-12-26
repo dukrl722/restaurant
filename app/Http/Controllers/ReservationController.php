@@ -46,7 +46,6 @@ class ReservationController extends Controller
             ->where('date', '>=', $today->toDateString())->orderBy('date')->orderBy('time')->get();
 
         return Inertia::render('Reservations', [
-            'maxMeals' => Reservation::MAX_MEALS,
             'date'     => $selected,
             'days'     => $days->map(fn(string $day): array => $this->dayRow(CarbonImmutable::parse($day), $closed->contains($day))),
             'meals'    => $selected ? $listMealAvailability->handle(CarbonImmutable::parse($selected), $upcoming, $user->category) : [],
@@ -63,7 +62,7 @@ class ReservationController extends Controller
     public function store(StoreReservationRequest $request, #[CurrentUser] User $user, ReserveMeal $reserveMeal): RedirectResponse
     {
         $date = CarbonImmutable::parse($request->string('date')->toString());
-        $reserveMeal->handle($user, $date, Meal::from($request->string('meal')->toString()), $request->string('time')->toString(), $request->toData(), $request->validated('notes'), $request->integer('total'));
+        $reserveMeal->handle($user, $date, Meal::from($request->string('meal')->toString()), $request->string('time')->toString(), $request->integer('dish_id'), $request->validated('notes'), $request->integer('total'));
 
         return to_route('reservations.index', ['date' => $date->toDateString()])->with('status', __('Reservation confirmed. The amount was charged to your balance.'));
     }
@@ -75,13 +74,12 @@ class ReservationController extends Controller
         }
 
         return Inertia::render('ReservationEdit', [
-            'maxMeals'    => Reservation::MAX_MEALS,
             'reservation' => [
                 ...$reservation->only('id', 'time', 'quantity', 'notes'),
-                'title'  => $reservation->title(),
-                'total'  => $reservation->total_cents,
-                'prices' => $reservation->mealPrices(),
-                'items'  => $reservation->items->map(fn(ReservationItem $item): array => $item->only('dish_id', 'dish_name', 'quantity')),
+                'title' => $reservation->title(),
+                'total' => $reservation->total_cents,
+                'price' => $reservation->mealPrices()[0],
+                'items' => $reservation->items->map(fn(ReservationItem $item): array => $item->only('dish_id', 'dish_name', 'quantity')),
             ],
             'meal' => collect($listMealAvailability->handle($reservation->date, collect(), $reservation->user->category))->firstWhere('key', $reservation->meal->value),
         ]);
@@ -89,14 +87,12 @@ class ReservationController extends Controller
 
     public function update(UpdateReservationRequest $request, Reservation $reservation, ChangeReservation $changeReservation): RedirectResponse
     {
-        $changed    = $changeReservation->handle($reservation, $request->string('time')->toString(), $request->toData(), $request->validated('notes'), $request->integer('total'));
-        $difference = $changed->total_cents - $reservation->total_cents;
+        $changed = $changeReservation->handle($reservation, $request->string('time')->toString(), $request->integer('dish_id'), $request->validated('notes'));
+        $refund  = $reservation->total_cents - $changed->total_cents;
 
-        return to_route('reservations.index', ['date' => $reservation->date->toDateString()])->with('status', match (true) {
-            $difference > 0 => __('Reservation changed. We charged R$ :amount to your balance.', ['amount' => Money::toReais($difference)]),
-            $difference < 0 => __('Reservation changed. We returned R$ :amount to your balance.', ['amount' => Money::toReais(-$difference)]),
-            default         => __('Reservation changed.'),
-        });
+        return to_route('reservations.index', ['date' => $reservation->date->toDateString()])->with('status', $refund > 0
+            ? __('Reservation changed. We returned R$ :amount to your balance.', ['amount' => Money::toReais($refund)])
+            : __('Reservation changed.'));
     }
 
     /** @return array{date: string, week: string, number: string, label: string, closed: bool, tag: string} */

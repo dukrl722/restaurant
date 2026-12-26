@@ -14,11 +14,10 @@ class ReserveMeal
 {
     public function __construct(private readonly ReserveMeals $reserveMeals) {}
 
-    /** @param  array<int, int>  $quantities */
-    public function handle(User $user, CarbonImmutable $date, Meal $meal, string $time, array $quantities, ?string $notes, int $expectedTotal): Reservation
+    public function handle(User $user, CarbonImmutable $date, Meal $meal, string $time, int $dishId, ?string $notes, int $expectedTotal): Reservation
     {
         try {
-            return $this->reserveMeals->handle($user, [['date' => $date, 'meal' => $meal, 'time' => $time, 'quantities' => $quantities]], $notes, $expectedTotal)[0];
+            return $this->reserveMeals->handle($user, [['date' => $date, 'meal' => $meal, 'time' => $time, 'dish_id' => $dishId]], $notes, $expectedTotal)[0];
         } catch (ValidationException $e) {
             $messages = $e->errors()['orders.0'] ?? null;
 

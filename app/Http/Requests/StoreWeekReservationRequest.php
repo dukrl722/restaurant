@@ -26,14 +26,14 @@ class StoreWeekReservationRequest extends FormRequest
         ];
     }
 
-    /** @return list<array{date: CarbonImmutable, meal: Meal, time: string, quantities: array<int, int>}> */
+    /** @return list<array{date: CarbonImmutable, meal: Meal, time: string, dish_id: int}> */
     public function toData(): array
     {
         return array_values($this->collect('orders')->map(fn(array $order): array => [
-            'date'       => CarbonImmutable::parse($order['date']),
-            'meal'       => Meal::from($order['meal']),
-            'time'       => (string) $order['time'],
-            'quantities' => [(int) $order['dish_id'] => 1],
+            'date'    => CarbonImmutable::parse($order['date']),
+            'meal'    => Meal::from($order['meal']),
+            'time'    => (string) $order['time'],
+            'dish_id' => (int) $order['dish_id'],
         ])->all());
     }
 }

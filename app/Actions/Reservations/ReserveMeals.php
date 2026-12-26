@@ -17,14 +17,14 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
- * @phpstan-type Order array{date: CarbonImmutable, meal: Meal, time: string, quantities: array<int, int>}
- * @phpstan-type Plan array{data: array{date: string, meal: Meal, time: string, quantity: int, unit_price_cents: int, late_fee_cents: int, total_cents: int}, items: list<array{dish_id: int, dish_name: string, quantity: int}>}
+ * @phpstan-type Order array{date: CarbonImmutable, meal: Meal, time: string, dish_id: int}
+ * @phpstan-type Plan array{data: array{date: string, meal: Meal, time: string, quantity: int, unit_price_cents: int, late_fee_cents: int, total_cents: int}, item: array{dish_id: int, dish_name: string, quantity: int}}
  */
 class ReserveMeals
 {
     public function __construct(
         private readonly PostBalanceEntry $postBalanceEntry,
-        private readonly ResolveOrderedDishes $resolveOrderedDishes,
+        private readonly ResolveOrderedDish $resolveOrderedDish,
         private readonly CountTakenSeats $countTakenSeats,
     ) {}
 
@@ -118,10 +118,9 @@ class ReserveMeals
      */
     private function plan(User $user, array $order, MealSetting $setting, ?TimeSlot $slot): array
     {
-        ['date' => $date, 'meal' => $meal, 'time' => $time, 'quantities' => $quantities] = $order;
-        $day                                                                             = $date->toDateString();
-        $quantity                                                                        = array_sum($quantities);
-        $today                                                                           = CarbonImmutable::today();
+        ['date' => $date, 'meal' => $meal, 'time' => $time, 'dish_id' => $dishId] = $order;
+        $day                                                                      = $date->toDateString();
+        $today                                                                    = CarbonImmutable::today();
 
         if ($date->isBefore($today) || $date->isAfter($today->addDays(Reservation::MAX_DAYS_AHEAD))) {
             $this->fail(__('This day is not available for reservations.'));
@@ -139,9 +138,9 @@ class ReserveMeals
             $this->fail(__('You already have a reservation for this meal.'));
         }
 
-        $dishes = $this->resolveOrderedDishes->handle($day, $meal, $quantities);
+        $item = $this->resolveOrderedDish->handle($day, $meal, $dishId);
 
-        if ($quantity > $slot->seats - $this->countTakenSeats->handle($day, $meal, $time)) {
+        if (1 > $slot->seats - $this->countTakenSeats->handle($day, $meal, $time)) {
             $this->fail(__('There are not enough seats at this time.'));
         }
 
@@ -153,12 +152,12 @@ class ReserveMeals
                 'date'             => $day,
                 'meal'             => $meal,
                 'time'             => $time,
-                'quantity'         => $quantity,
+                'quantity'         => 1,
                 'unit_price_cents' => $price,
                 'late_fee_cents'   => $lateFee,
-                'total_cents'      => ($price + $lateFee) * $quantity,
+                'total_cents'      => $price + $lateFee,
             ],
-            'items' => $dishes,
+            'item' => $item,
         ];
     }
 
@@ -166,7 +165,7 @@ class ReserveMeals
     private function store(User $user, array $plan, ?string $notes): Reservation
     {
         $reservation = Reservation::query()->create([...$plan['data'], 'user_id' => $user->id, 'notes' => $notes]);
-        $reservation->items()->createMany($plan['items']);
+        $reservation->items()->create($plan['item']);
         $detail = $reservation->wasLate() ? __(':dishes (late reservation)', ['dishes' => $reservation->summary()]) : $reservation->summary();
         $this->postBalanceEntry->handle($user, EntryType::Reservation, -$reservation->total_cents, $reservation->title(), $detail, $reservation);
 

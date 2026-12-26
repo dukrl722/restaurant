@@ -43,8 +43,6 @@ class Reservation extends Model
     /** @use HasFactory<ReservationFactory> */
     use HasFactory;
 
-    public const int MAX_MEALS = 4;
-
     public const int MAX_DAYS_AHEAD = 13;
 
     /** @return array<string, string> */

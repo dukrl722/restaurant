@@ -140,11 +140,7 @@ const book = () => {
         <div v-else class="flex flex-col gap-8 lg:flex-row lg:items-start">
             <div class="flex min-w-0 flex-1 flex-col gap-5">
                 <p class="text-ink-soft">
-                    {{
-                        t(
-                            'Choose a dish on the days you want, for lunch, dinner or both. It is one meal at a time: for more people, use “One day”.',
-                        )
-                    }}
+                    {{ t('Choose a dish on the days you want, for lunch, dinner or both.') }}
                 </p>
                 <div role="group" :aria-label="t('Meal')" class="flex gap-2">
                     <button
@@ -292,7 +288,7 @@ const book = () => {
                 >
                     {{ generalError }}
                 </p>
-                <p v-if="!chosen.length" aria-live="polite">{{ t('Choose at least one dish to reserve.') }}</p>
+                <p v-if="!chosen.length" aria-live="polite">{{ t('Choose a dish to reserve.') }}</p>
                 <p v-else-if="missing > 0" aria-live="polite">
                     {{
                         t(

@@ -17,21 +17,19 @@ class ChangeReservation
 {
     public function __construct(
         private readonly PostBalanceEntry $postBalanceEntry,
-        private readonly ResolveOrderedDishes $resolveOrderedDishes,
+        private readonly ResolveOrderedDish $resolveOrderedDish,
         private readonly CountTakenSeats $countTakenSeats,
     ) {}
 
-    /** @param  array<int, int>  $quantities */
-    public function handle(Reservation $reservation, string $time, array $quantities, ?string $notes, int $expectedTotal): Reservation
+    public function handle(Reservation $reservation, string $time, int $dishId, ?string $notes): Reservation
     {
-        return DB::transaction(function () use ($reservation, $time, $quantities, $notes, $expectedTotal): Reservation {
+        return DB::transaction(function () use ($reservation, $time, $dishId, $notes): Reservation {
             $user    = User::query()->lockForUpdate()->findOrFail($reservation->user_id);
             $setting = MealSetting::query()->where('meal', $reservation->meal)->sharedLock()->firstOrFail();
             $slot    = TimeSlot::query()->where('meal', $reservation->meal)->where('time', $time)->lockForUpdate()->first();
             $current = Reservation::query()->lockForUpdate()->findOrFail($reservation->id);
 
-            $day      = $current->date->toDateString();
-            $quantity = array_sum($quantities);
+            $day = $current->date->toDateString();
 
             if (!$current->isOpenForCustomer($setting)) {
                 $this->fail(__('This reservation can no longer be changed.'));
@@ -41,36 +39,27 @@ class ChangeReservation
                 $this->fail(__('The restaurant is closed on this day.'));
             }
 
-            $dishes = $this->resolveOrderedDishes->handle($day, $current->meal, $quantities);
-            $this->ensureSeats($current, $slot, $time, $quantity);
+            $item = $this->resolveOrderedDish->handle($day, $current->meal, $dishId);
+            $this->ensureSeat($current, $slot, $time);
 
-            $prices = array_pad(array_slice($current->mealPrices(), 0, $quantity), $quantity, $setting->priceFor($user->category));
-            $total  = array_sum($prices);
-
-            if ($total !== $expectedTotal) {
-                $this->fail(__('The price has changed. Check the new amount and confirm again.'));
-            }
-
-            $difference = $total - $current->total_cents;
-            $current->update(['time' => $time, 'quantity' => $quantity, 'total_cents' => $total, 'meal_prices' => $prices, 'notes' => $notes]);
+            $price  = $current->mealPrices()[0];
+            $refund = $current->total_cents - $price;
+            $current->update(['time' => $time, 'quantity' => 1, 'total_cents' => $price, 'meal_prices' => [$price], 'notes' => $notes]);
             $current->items()->delete();
-            $current->items()->createMany($dishes);
+            $current->items()->create($item);
             $current->load('items');
 
-            if ($difference !== 0) {
-                $type = $difference > 0 ? EntryType::Reservation : EntryType::Refund;
-                $this->postBalanceEntry->handle($user, $type, -$difference, 'Reservation changed', "{$current->title()}: {$current->summary()}", $current);
+            if ($refund > 0) {
+                $this->postBalanceEntry->handle($user, EntryType::Refund, $refund, 'Reservation changed', "{$current->title()}: {$current->summary()}", $current);
             }
 
             return $current;
         }, attempts: 3);
     }
 
-    private function ensureSeats(Reservation $current, ?TimeSlot $slot, string $time, int $quantity): void
+    private function ensureSeat(Reservation $current, ?TimeSlot $slot, string $time): void
     {
-        $needed = $time === $current->time ? $quantity - $current->quantity : $quantity;
-
-        if ($needed <= 0) {
+        if ($time === $current->time) {
             return;
         }
 
@@ -78,7 +67,7 @@ class ChangeReservation
             $this->fail(__('This time is no longer available.'));
         }
 
-        if ($needed > $slot->seats - $this->countTakenSeats->handle($current->date->toDateString(), $current->meal, $time)) {
+        if (1 > $slot->seats - $this->countTakenSeats->handle($current->date->toDateString(), $current->meal, $time)) {
             $this->fail(__('There are not enough seats at this time.'));
         }
     }

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link, router, usePage } from '@inertiajs/vue3'
-import { computed, reactive, ref } from 'vue'
+import { computed, ref } from 'vue'
 
 import DishPicker from '../Components/DishPicker.vue'
 import ReservationConfirmation from '../Components/ReservationConfirmation.vue'
@@ -8,9 +8,9 @@ import ReservationTabs from '../Components/ReservationTabs.vue'
 import TimePicker from '../Components/TimePicker.vue'
 import AppLayout from '../Layouts/AppLayout.vue'
 import { useUser } from '../lib/auth'
-import { t, tc } from '../lib/i18n'
+import { t } from '../lib/i18n'
 import { brl } from '../lib/money'
-import type { Dish, MealKey, MealOption } from '../types'
+import type { MealKey, MealOption } from '../types'
 
 interface Upcoming {
     id: number
@@ -21,7 +21,6 @@ interface Upcoming {
 }
 
 const props = defineProps<{
-    maxMeals: number
     date: string | null
     days: { date: string; week: string; number: string; label: string; closed: boolean; tag: string }[]
     meals: MealOption[]
@@ -40,14 +39,8 @@ const mealKey = ref<MealKey | undefined>(
 const meal = computed(() => props.meals.find((item) => item.key === mealKey.value))
 const day = computed(() => props.days.find((item) => item.date === props.date))
 
-const counts = reactive<Record<number, number>>({})
-const picked = computed(() =>
-    (meal.value?.dishes ?? [])
-        .filter((dish) => counts[dish.id] > 0)
-        .map((dish) => ({ ...dish, quantity: counts[dish.id] })),
-)
-const quantity = computed(() => picked.value.reduce((sum, dish) => sum + dish.quantity, 0))
-const change = (dish: Dish, by: number) => (counts[dish.id] = (counts[dish.id] ?? 0) + by)
+const dishId = ref<number | null>(null)
+const dish = computed(() => meal.value?.dishes.find((item) => item.id === dishId.value))
 
 const chosenTime = ref<string | null>(null)
 const slot = computed(() => {
@@ -55,7 +48,7 @@ const slot = computed(() => {
     return free.find((item) => item.time === chosenTime.value) ?? free[0]
 })
 
-const total = computed(() => (meal.value?.price ?? 0) * quantity.value)
+const total = computed(() => (dish.value ? (meal.value?.price ?? 0) : 0))
 const missing = computed(() => total.value - balance.value)
 const blocker = computed(() => {
     if (!meal.value) {
@@ -73,15 +66,8 @@ const blocker = computed(() => {
     if (!slot.value) {
         return t('There are no seats left for this meal.')
     }
-    if (!quantity.value) {
-        return t('Choose at least one dish to reserve.')
-    }
-    if (quantity.value > slot.value.left) {
-        return tc(
-            'There is only :count seat left at :time. Choose another time.|There are only :count seats left at :time. Choose another time.',
-            slot.value.left,
-            { time: slot.value.time },
-        )
+    if (!dish.value) {
+        return t('Choose a dish to reserve.')
     }
     if (missing.value > 0) {
         return t('Insufficient balance. You need :amount more. To add credits, contact the administration.', {
@@ -101,7 +87,7 @@ const options = {
     onFinish: () => (sending.value = false),
 }
 const book = () => {
-    if (!meal.value || !slot.value) {
+    if (!meal.value || !slot.value || !dish.value) {
         return
     }
     router.post(
@@ -112,7 +98,7 @@ const book = () => {
             time: slot.value.time,
             notes: notes.value,
             total: total.value,
-            items: picked.value.map((dish) => ({ dish_id: dish.id, quantity: dish.quantity })),
+            dish_id: dish.value.id,
         },
         { ...options, onError: () => confirmation.value?.close() },
     )
@@ -206,18 +192,8 @@ const action =
 
                 <template v-if="meal.dishes.length">
                     <section class="flex flex-col gap-2.5">
-                        <h2 class="text-lg font-bold">
-                            {{ t('Dishes') }}
-                            <span class="text-[15px] font-normal text-ink-soft">{{
-                                t('(up to :count meals per reservation)', { count: maxMeals })
-                            }}</span>
-                        </h2>
-                        <DishPicker
-                            :dishes="meal.dishes"
-                            :counts="counts"
-                            :full="quantity >= maxMeals"
-                            @change="change"
-                        />
+                        <h2 class="text-lg font-bold">{{ t('Dish') }}</h2>
+                        <DishPicker v-model="dishId" :dishes="meal.dishes" />
                     </section>
 
                     <section v-if="meal.slots.length" class="flex flex-col gap-2.5">
@@ -256,9 +232,7 @@ const action =
                                     : `${meal.name}, ${day.label}`
                             }}
                         </h2>
-                        <p v-for="dish in picked" :key="dish.id" class="text-[#cfe0d6]">
-                            {{ dish.quantity }}× {{ dish.name }}
-                        </p>
+                        <p v-if="dish" class="text-[#cfe0d6]">{{ dish.name }}</p>
                     </div>
                     <div class="flex flex-col gap-1.5 border-t border-[#3f6955] pt-4 tabular-nums">
                         <div class="flex justify-between text-[#cfe0d6]">
@@ -274,7 +248,7 @@ const action =
                     <p v-if="!blocker && meal.late" class="text-[#ffd77a]">
                         <template v-if="meal.lateFee">{{
                             t('Includes :amount for reserving after the deadline.', {
-                                amount: brl(meal.lateFee * quantity),
+                                amount: brl(meal.lateFee),
                             })
                         }}</template>
                         {{ t('This reservation cannot be cancelled.') }}
@@ -352,7 +326,7 @@ const action =
                 <p class="font-semibold">
                     {{ t(':meal, :day at :time', { meal: meal.name, day: day.label, time: slot.time }) }}
                 </p>
-                <p v-for="dish in picked" :key="dish.id">{{ dish.quantity }}× {{ dish.name }}</p>
+                <p v-if="dish">{{ dish.name }}</p>
                 <p v-if="notes.trim()" class="break-words text-ink-soft">
                     {{ t('Notes: :notes', { notes: notes.trim() }) }}
                 </p>
