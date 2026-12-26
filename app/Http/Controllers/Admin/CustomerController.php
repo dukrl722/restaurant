@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Actions\Team\SendInvitation;
 use App\Enums\CustomerCategory;
+use App\Enums\PaymentMethod;
 use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreCustomerRequest;
@@ -51,9 +52,10 @@ class CustomerController extends Controller
     public function edit(User $customer): Response
     {
         return Inertia::render('Admin/CustomerForm', [
-            'customer'   => [...$customer->only('id', 'name', 'email', 'active', 'category', 'registration'), 'balance' => $customer->balance_cents],
-            'categories' => CustomerCategory::options(),
-            'entries'    => $customer->balanceEntries()->latest('id')->limit(10)->get()->map(fn(BalanceEntry $entry): array => $entry->toRow()),
+            'customer'       => [...$customer->only('id', 'name', 'email', 'active', 'category', 'registration'), 'balance' => $customer->balance_cents],
+            'categories'     => CustomerCategory::options(),
+            'paymentMethods' => PaymentMethod::options(),
+            'entries'        => $customer->balanceEntries()->latest('id')->limit(10)->get()->map(fn(BalanceEntry $entry): array => $entry->toRow()),
         ]);
     }
 

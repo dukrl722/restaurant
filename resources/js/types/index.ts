@@ -50,6 +50,7 @@ export interface BalanceEntry {
     type: string
     title: string
     detail: string | null
+    payment: string | null
     amount: number
     balance: number
 }

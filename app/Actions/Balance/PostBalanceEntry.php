@@ -5,6 +5,7 @@ declare(strict_types = 1);
 namespace App\Actions\Balance;
 
 use App\Enums\EntryType;
+use App\Enums\PaymentMethod;
 use App\Models\AlertSetting;
 use App\Models\BalanceEntry;
 use App\Models\Reservation;
@@ -16,9 +17,9 @@ use Illuminate\Validation\ValidationException;
 
 class PostBalanceEntry
 {
-    public function handle(User $user, EntryType $type, int $amountCents, string $title, ?string $detail = null, ?Reservation $reservation = null, ?User $author = null): BalanceEntry
+    public function handle(User $user, EntryType $type, int $amountCents, string $title, ?string $detail = null, ?Reservation $reservation = null, ?User $author = null, ?PaymentMethod $paymentMethod = null): BalanceEntry
     {
-        return DB::transaction(function () use ($user, $type, $amountCents, $title, $detail, $reservation, $author): BalanceEntry {
+        return DB::transaction(function () use ($user, $type, $amountCents, $title, $detail, $reservation, $author, $paymentMethod): BalanceEntry {
             $locked  = User::query()->lockForUpdate()->findOrFail($user->id);
             $balance = $locked->balance_cents + $amountCents;
 
@@ -41,6 +42,7 @@ class PostBalanceEntry
                 'reservation_id'      => $reservation?->id,
                 'created_by'          => $author?->id,
                 'type'                => $type,
+                'payment_method'      => $paymentMethod,
                 'amount_cents'        => $amountCents,
                 'balance_after_cents' => $balance,
                 'title'               => $title,

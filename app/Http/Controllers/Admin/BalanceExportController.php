@@ -29,8 +29,9 @@ class BalanceExportController extends Controller
                 Money::toReais($entry->amount_cents),
                 Money::toReais($entry->balance_after_cents),
                 $entry->author?->name,
+                $entry->payment_method?->label(),
             ]);
 
-        return Csv::download($period->filename(__('balance')), [__('Date and time'), __('Customer'), __('Type'), __('Description'), __('Detail'), __('Amount (R$)'), __('Balance after (R$)'), __('Entered by')], $rows);
+        return Csv::download($period->filename(__('balance')), [__('Date and time'), __('Customer'), __('Type'), __('Description'), __('Detail'), __('Amount (R$)'), __('Balance after (R$)'), __('Entered by'), __('Payment method')], $rows);
     }
 }

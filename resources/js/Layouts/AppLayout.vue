@@ -31,6 +31,7 @@ const links = computed(() => {
             { label: t('Prices and times'), href: '/admin/settings' },
             { label: t('Customers'), href: '/admin/customers' },
             { label: t('Team'), href: '/admin/team' },
+            { label: t('Cash register'), href: '/admin/cash' },
             { label: t('Reports'), href: '/admin/reports' },
             { label: t('My account'), href: '/account' },
         ],

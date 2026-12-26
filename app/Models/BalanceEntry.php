@@ -5,6 +5,7 @@ declare(strict_types = 1);
 namespace App\Models;
 
 use App\Enums\EntryType;
+use App\Enums\PaymentMethod;
 use App\Support\DateLabel;
 use Database\Factories\BalanceEntryFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -19,6 +20,7 @@ use Illuminate\Support\Carbon;
  * @property int|null $reservation_id
  * @property int|null $created_by
  * @property EntryType $type
+ * @property PaymentMethod|null $payment_method
  * @property int $amount_cents
  * @property int $balance_after_cents
  * @property string $title
@@ -27,7 +29,7 @@ use Illuminate\Support\Carbon;
  * @property-read User $user
  * @property-read User|null $author
  */
-#[Fillable(['user_id', 'reservation_id', 'created_by', 'type', 'amount_cents', 'balance_after_cents', 'title', 'detail'])]
+#[Fillable(['user_id', 'reservation_id', 'created_by', 'type', 'payment_method', 'amount_cents', 'balance_after_cents', 'title', 'detail'])]
 class BalanceEntry extends Model
 {
     /** @use HasFactory<BalanceEntryFactory> */
@@ -38,7 +40,7 @@ class BalanceEntry extends Model
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['type' => EntryType::class, 'amount_cents' => 'integer', 'balance_after_cents' => 'integer'];
+        return ['type' => EntryType::class, 'payment_method' => PaymentMethod::class, 'amount_cents' => 'integer', 'balance_after_cents' => 'integer'];
     }
 
     /** @return BelongsTo<User, $this> */
@@ -62,6 +64,7 @@ class BalanceEntry extends Model
             'type'    => $this->type->label(),
             'title'   => __($this->title),
             'detail'  => $this->detail,
+            'payment' => $this->payment_method?->label(),
             'amount'  => $this->amount_cents,
             'balance' => $this->balance_after_cents,
         ];

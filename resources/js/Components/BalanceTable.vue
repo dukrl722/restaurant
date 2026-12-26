@@ -24,6 +24,7 @@ defineProps<{ entries: BalanceEntry[] }>()
                     <td class="px-5 py-3.5 font-semibold">{{ entry.type }}</td>
                     <td class="px-5 py-3.5">
                         <div>{{ entry.title }}</div>
+                        <div v-if="entry.payment" class="text-[15px]">{{ entry.payment }}</div>
                         <div v-if="entry.detail" class="text-[15px] text-ink-soft">{{ entry.detail }}</div>
                     </td>
                     <td

@@ -22,6 +22,7 @@ const props = defineProps<{
         balance: number
     } | null
     categories: Category[]
+    paymentMethods?: { value: string; name: string }[]
     entries?: BalanceEntry[]
 }>()
 
@@ -35,7 +36,7 @@ const form = useForm({
 })
 const save = () => (props.customer ? form.put(customerUrl) : form.post(base))
 
-const balance = useForm({ operation: 'add', amount: '', reason: '' })
+const balance = useForm({ operation: 'add', amount: '', payment_method: '', reason: '' })
 const balanceErrors = computed<Record<string, string | undefined>>(() => balance.errors)
 const saveBalance = () =>
     balance.post(`${customerUrl}/balance-entries`, { preserveScroll: true, onSuccess: () => balance.reset() })
@@ -122,6 +123,26 @@ const saveBalance = () =>
                     class-name="flex-[0_1_160px]"
                     :error="balanceErrors.amount ?? balanceErrors.balance"
                 />
+                <div class="flex flex-[0_1_200px] flex-col gap-2">
+                    <label for="payment-method" class="font-semibold">{{
+                        balance.operation === 'add' ? t('Payment method') : t('Returned by')
+                    }}</label>
+                    <select
+                        id="payment-method"
+                        v-model="balance.payment_method"
+                        required
+                        aria-describedby="payment-help"
+                        class="min-h-[52px] rounded-xl border border-line-strong bg-surface px-3 text-[17px]"
+                    >
+                        <option value="" disabled>{{ t('Choose') }}</option>
+                        <option v-for="item in paymentMethods" :key="item.value" :value="item.value">
+                            {{ item.name }}
+                        </option>
+                    </select>
+                    <p v-if="balance.errors.payment_method" role="alert" class="text-danger">
+                        {{ balance.errors.payment_method }}
+                    </p>
+                </div>
                 <TextField
                     v-model="balance.reason"
                     :label="balance.operation === 'add' ? t('Note (optional)') : t('Reason')"
@@ -134,6 +155,15 @@ const saveBalance = () =>
                     balance.operation === 'add' ? t('Add credits') : t('Withdraw credits')
                 }}</PrimaryButton>
             </form>
+            <p id="payment-help" class="text-[15px] text-ink-soft">
+                {{
+                    balance.operation === 'add'
+                        ? t('Use “No payment” for credits given for free, such as a grant.')
+                        : t(
+                              'To correct a wrong entry, choose the same payment method it had, so that the cash adds up.',
+                          )
+                }}
+            </p>
             <template v-if="entries?.length">
                 <h3 class="font-semibold">{{ t('Latest entries') }}</h3>
                 <BalanceTable :entries="entries" />

@@ -15,6 +15,7 @@ use App\Actions\Reservations\ServeReservation;
 use App\Enums\CustomerCategory;
 use App\Enums\EntryType;
 use App\Enums\Meal;
+use App\Enums\PaymentMethod;
 use App\Enums\Role;
 use App\Models\BalanceEntry;
 use App\Models\Dish;
@@ -42,7 +43,7 @@ class DemoDataSeeder extends Seeder
 
     private const array NOTES = ['Alergia a amendoim', 'Sem cebola, por favor', 'Intolerância a lactose', 'Pouco sal'];
 
-    private const array PAYMENTS = ['Pago em dinheiro', 'Pago com Pix', 'Pago com cartão'];
+    private const array PAYMENTS = [PaymentMethod::Cash, PaymentMethod::Pix, PaymentMethod::Card];
 
     private const array REVIEWS = [
         [5, 'Muito bom, bem temperado.'], [4, null], [5, null], [3, 'Chegou um pouco frio.'],
@@ -226,7 +227,7 @@ class DemoDataSeeder extends Seeder
 
         foreach ([[$lowBalance, 1500], [$noBalance, 0], [$inactive, 0]] as [$customer, $target]) {
             $balance = $customer->refresh()->balance_cents;
-            $this->postBalanceEntry->handle($customer, EntryType::Adjustment, $target - $balance, 'Credits removed', 'Ajuste de teste', author: $admin);
+            $this->postBalanceEntry->handle($customer, EntryType::Adjustment, $target - $balance, 'Credits removed', 'Ajuste de teste', author: $admin, paymentMethod: PaymentMethod::None);
         }
 
         $inactive->forceFill(['active' => false])->save();
@@ -235,7 +236,7 @@ class DemoDataSeeder extends Seeder
     private function topUp(User $customer, User $admin, int $minimum, int $amount): void
     {
         if ($customer->refresh()->balance_cents < $minimum) {
-            $this->addCredits->handle($customer, $amount, self::PAYMENTS[$customer->id % count(self::PAYMENTS)], $admin);
+            $this->addCredits->handle($customer, $amount, self::PAYMENTS[$customer->id % count(self::PAYMENTS)], null, $admin);
             $customer->refresh();
         }
     }

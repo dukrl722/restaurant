@@ -5,6 +5,7 @@ declare(strict_types = 1);
 use App\Enums\Role;
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Admin\BalanceExportController;
+use App\Http\Controllers\Admin\CashController;
 use App\Http\Controllers\Admin\CustomerBalanceEntryController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\CustomerDeactivationController;
@@ -102,6 +103,8 @@ Route::middleware(['auth', 'active'])->group(function (): void {
         Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
         Route::get('/reports/sales.csv', [SalesExportController::class, 'index'])->name('reports.sales.index');
         Route::get('/reports/balance.csv', [BalanceExportController::class, 'index'])->name('reports.balance.index');
+
+        Route::get('/cash', [CashController::class, 'show'])->name('cash.show');
 
         Route::get('/settings', [MealSettingController::class, 'edit'])->name('settings.edit');
         Route::put('/settings', [MealSettingController::class, 'update'])->name('settings.update');
