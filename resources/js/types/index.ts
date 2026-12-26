@@ -5,7 +5,6 @@ export interface AuthUser {
     name: string
     role: Role
     balance: number
-    pendingCredits?: number
 }
 
 export interface Paginated<T> {
@@ -47,15 +46,6 @@ export interface BalanceEntry {
     detail: string | null
     amount: number
     balance: number
-}
-
-export interface CreditRequest {
-    id: number
-    amount: number
-    status: 'pending' | 'approved' | 'rejected' | 'cancelled'
-    statusLabel: string
-    reason: string | null
-    date: string
 }
 
 export interface RateableDish {

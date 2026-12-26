@@ -2,7 +2,6 @@
 
 declare(strict_types = 1);
 
-use App\Models\CreditRequest;
 use App\Models\Reservation;
 use App\Models\ReservationItem;
 use App\Models\User;
@@ -14,8 +13,8 @@ beforeEach(function (): void {
     $this->assertBlocked = function (User $user, string $area): void {
         $item       = ReservationItem::factory()->for(Reservation::factory()->create(['date' => '2026-12-24']))->create();
         $parameters = [
-            '{date}'   => '2026-12-24', '{date?}' => '2026-12-24', '{meal}' => 'lunch', '{meal?}' => 'lunch', '{item}' => $item->id, '{reservation}' => $item->reservation_id,
-            '{credit}' => CreditRequest::factory()->create()->id, '{customer}' => $item->reservation->user_id, '{member}' => User::factory()->admin()->create()->id,
+            '{date}'     => '2026-12-24', '{date?}' => '2026-12-24', '{meal}' => 'lunch', '{meal?}' => 'lunch', '{item}' => $item->id, '{reservation}' => $item->reservation_id,
+            '{customer}' => $item->reservation->user_id, '{member}' => User::factory()->admin()->create()->id,
         ];
         $routes = collect(Route::getRoutes())->filter(fn($route): bool => in_array($area, $route->middleware(), true));
         expect($routes)->not->toBeEmpty();

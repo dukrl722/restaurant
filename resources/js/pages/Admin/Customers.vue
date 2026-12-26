@@ -41,7 +41,7 @@ const form = useForm({ busca: props.search })
             {{ search ? t('No customers found for this search.') : t('No customers added.') }}
         </p>
         <div v-else class="relative overflow-x-auto rounded-xl border border-line bg-surface">
-            <table class="w-full min-w-[620px] text-left">
+            <table class="w-full min-w-[740px] text-left">
                 <thead class="border-b border-line text-sm text-ink-soft">
                     <tr>
                         <th scope="col" class="px-5 py-3 font-semibold">{{ t('Name') }}</th>
@@ -63,7 +63,13 @@ const form = useForm({ busca: props.search })
                             {{ customer.active ? t('Active') : t('Deactivated') }}
                         </td>
                         <td class="px-5 py-2 text-right tabular-nums">{{ brl(customer.balance_cents) }}</td>
-                        <td class="px-5 py-2 text-right">
+                        <td class="px-5 py-2 text-right whitespace-nowrap">
+                            <Link
+                                :href="`${base}/${customer.id}/edicao#saldo`"
+                                :aria-label="t('Add credits for :name', { name: customer.name })"
+                                class="mr-5 inline-flex min-h-11 items-center font-semibold text-link"
+                                >{{ t('Add credits') }}</Link
+                            >
                             <Link
                                 :href="`${base}/${customer.id}/edicao`"
                                 :aria-label="t('Edit :name', { name: customer.name })"

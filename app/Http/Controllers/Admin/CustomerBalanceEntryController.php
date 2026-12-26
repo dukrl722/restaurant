@@ -5,6 +5,7 @@ declare(strict_types = 1);
 namespace App\Http\Controllers\Admin;
 
 use App\Actions\Balance\PostBalanceEntry;
+use App\Actions\Credits\AddCredits;
 use App\Enums\EntryType;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreBalanceEntryRequest;
@@ -15,13 +16,13 @@ use Illuminate\Http\RedirectResponse;
 
 class CustomerBalanceEntryController extends Controller
 {
-    public function store(StoreBalanceEntryRequest $request, #[CurrentUser] User $user, User $customer, PostBalanceEntry $postBalanceEntry): RedirectResponse
+    public function store(StoreBalanceEntryRequest $request, #[CurrentUser] User $user, User $customer, AddCredits $addCredits, PostBalanceEntry $postBalanceEntry): RedirectResponse
     {
         $cents  = Money::toCents($request->string('amount')->toString());
         $reason = $request->validated('reason');
 
         if ($request->validated('operation') === 'add') {
-            $postBalanceEntry->handle($customer, EntryType::Credit, $cents, 'Credits added', $reason, author: $user);
+            $addCredits->handle($customer, $cents, $reason, $user);
         } else {
             $postBalanceEntry->handle($customer, EntryType::Adjustment, -$cents, 'Credits removed', $reason, author: $user);
         }

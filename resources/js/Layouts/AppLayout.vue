@@ -11,7 +11,6 @@ import type { Role } from '../types'
 interface NavLink {
     label: string
     href: string
-    count?: number
 }
 
 defineProps<{ title: string }>()
@@ -29,14 +28,12 @@ const links = computed(() => {
             { label: t('Reservations'), href: '/administracao/reservas' },
             { label: t('Prices and times'), href: '/administracao/precos' },
             { label: t('Customers'), href: '/administracao/clientes' },
-            { label: t('Credits'), href: '/administracao/creditos', count: user.value.pendingCredits },
             { label: t('Team'), href: '/administracao/equipe' },
             { label: t('Reports'), href: '/administracao/relatorios' },
             { label: t('My account'), href: '/minha-conta' },
         ],
         customer: [
             { label: t('Reserve'), href: '/reservas' },
-            { label: t('Credits'), href: '/creditos' },
             { label: t('History'), href: '/historico' },
             { label: t('My account'), href: '/minha-conta' },
         ],
@@ -73,11 +70,8 @@ const links = computed(() => {
                     :aria-current="page.url.startsWith(link.href) ? 'page' : undefined"
                     class="relative flex min-h-11 items-center rounded-lg px-2 font-medium text-ink-soft aria-[current=page]:bg-leaf-soft aria-[current=page]:font-semibold aria-[current=page]:text-leaf-strong"
                 >
-                    {{ link.label
-                    }}<span v-if="link.count" class="ml-1.5 rounded-full bg-sun px-2 text-sm font-bold text-on-sun"
-                        >{{ link.count }}<span class="sr-only">{{ ` ${t('awaiting')}` }}</span></span
-                    >
-                </Link>
+                    {{ link.label }}</Link
+                >
                 <Link
                     href="/login"
                     method="delete"

@@ -83,7 +83,7 @@ const blocker = computed(() => {
         )
     }
     if (difference.value > balance.value) {
-        return t('Insufficient balance. You need :amount more. Add more in “Credits”.', {
+        return t('Insufficient balance. You need :amount more. To add credits, contact the administration.', {
             amount: brl(difference.value - balance.value),
         })
     }

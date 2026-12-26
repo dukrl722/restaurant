@@ -82,7 +82,9 @@ const blocker = computed(() => {
         )
     }
     if (missing.value > 0) {
-        return t('Insufficient balance. You need :amount more. Add more in “Credits”.', { amount: brl(missing.value) })
+        return t('Insufficient balance. You need :amount more. To add credits, contact the administration.', {
+            amount: brl(missing.value),
+        })
     }
     return null
 })

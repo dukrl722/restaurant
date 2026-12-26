@@ -5,10 +5,6 @@ declare(strict_types = 1);
 use App\Enums\Role;
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Admin\BalanceExportController;
-use App\Http\Controllers\Admin\CreditInstructionController;
-use App\Http\Controllers\Admin\CreditRequestApprovalController;
-use App\Http\Controllers\Admin\CreditRequestController as AdminCreditRequestController;
-use App\Http\Controllers\Admin\CreditRequestRejectionController;
 use App\Http\Controllers\Admin\CustomerBalanceEntryController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\CustomerDeactivationController;
@@ -36,8 +32,6 @@ use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\InvitationController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\ResetPasswordController;
-use App\Http\Controllers\CreditRequestCancellationController;
-use App\Http\Controllers\CreditRequestController;
 use App\Http\Controllers\HistoryController;
 use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\RatingController;
@@ -76,9 +70,6 @@ Route::middleware(['auth', 'active'])->group(function (): void {
         Route::get('/reservas/{reservation}/edicao', [ReservationController::class, 'edit'])->can('update', 'reservation')->name('reservations.edit');
         Route::put('/reservas/{reservation}', [ReservationController::class, 'update'])->can('update', 'reservation')->name('reservations.update');
         Route::post('/reservas/{reservation}/cancelamento', [ReservationCancellationController::class, 'store'])->can('update', 'reservation')->name('reservations.cancellation.store');
-        Route::get('/creditos', [CreditRequestController::class, 'index'])->name('credits.index');
-        Route::post('/creditos', [CreditRequestController::class, 'store'])->name('credits.store');
-        Route::post('/creditos/{credit}/cancelamento', [CreditRequestCancellationController::class, 'store'])->can('cancel', 'credit')->name('credits.cancellation.store');
         Route::get('/historico', [HistoryController::class, 'index'])->name('history.index');
         Route::put('/avaliacoes/{item}', [RatingController::class, 'update'])->can('rate', 'item')->name('ratings.update');
         Route::put('/minha-conta/avisos', [AlertPreferenceController::class, 'update'])->name('account.alerts.update');
@@ -116,11 +107,6 @@ Route::middleware(['auth', 'active'])->group(function (): void {
         Route::post('/equipe/{member}/desativacao', [MemberDeactivationController::class, 'store'])->can('manageMember', 'member')->name('team.deactivation.store');
         Route::post('/equipe/{member}/reativacao', [MemberReactivationController::class, 'store'])->can('manageMember', 'member')->name('team.reactivation.store');
         Route::post('/equipe/{member}/convite', [MemberInvitationController::class, 'store'])->can('manageMember', 'member')->middleware('throttle:20,1')->name('team.invitation.store');
-
-        Route::get('/creditos', [AdminCreditRequestController::class, 'index'])->name('credits.index');
-        Route::put('/creditos/instrucoes', [CreditInstructionController::class, 'update'])->name('credits.instructions.update');
-        Route::post('/creditos/{credit}/confirmacao', [CreditRequestApprovalController::class, 'store'])->can('decide', 'credit')->name('credits.approval.store');
-        Route::post('/creditos/{credit}/recusa', [CreditRequestRejectionController::class, 'store'])->can('decide', 'credit')->name('credits.rejection.store');
 
         Route::get('/clientes', [CustomerController::class, 'index'])->name('customers.index');
         Route::get('/clientes/novo', [CustomerController::class, 'create'])->name('customers.create');

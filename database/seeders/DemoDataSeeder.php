@@ -5,20 +5,17 @@ declare(strict_types = 1);
 namespace Database\Seeders;
 
 use App\Actions\Balance\PostBalanceEntry;
-use App\Actions\Credits\CloseCreditRequest;
-use App\Actions\Credits\CreateCreditRequest;
+use App\Actions\Credits\AddCredits;
 use App\Actions\Menus\CloseDay;
 use App\Actions\Reservations\CancelReservation;
 use App\Actions\Reservations\CancelReservationsByRestaurant;
 use App\Actions\Reservations\RateReservationItem;
 use App\Actions\Reservations\ReserveMeal;
 use App\Actions\Reservations\ServeReservation;
-use App\Enums\CreditRequestStatus;
 use App\Enums\EntryType;
 use App\Enums\Meal;
 use App\Enums\Role;
 use App\Models\BalanceEntry;
-use App\Models\CreditSetting;
 use App\Models\Dish;
 use App\Models\MealSetting;
 use App\Models\Reservation;
@@ -39,6 +36,8 @@ class DemoDataSeeder extends Seeder
 
     private const array NOTES = ['Alergia a amendoim', 'Sem cebola, por favor', 'Intolerância a lactose', 'Pouco sal'];
 
+    private const array PAYMENTS = ['Pago em dinheiro', 'Pago com Pix', 'Pago com cartão'];
+
     private const array REVIEWS = [
         [5, 'Muito bom, bem temperado.'], [4, null], [5, null], [3, 'Chegou um pouco frio.'],
         [4, 'Porção na medida certa.'], [2, 'Achei salgado.'], [5, 'O melhor da semana!'], [4, null],
@@ -48,8 +47,7 @@ class DemoDataSeeder extends Seeder
 
     public function __construct(
         private readonly PostBalanceEntry $postBalanceEntry,
-        private readonly CreateCreditRequest $createCreditRequest,
-        private readonly CloseCreditRequest $closeCreditRequest,
+        private readonly AddCredits $addCredits,
         private readonly ReserveMeal $reserveMeal,
         private readonly CancelReservation $cancelReservation,
         private readonly CancelReservationsByRestaurant $cancelByRestaurant,
@@ -93,7 +91,6 @@ class DemoDataSeeder extends Seeder
         $start = $today->subWeeks(6)->startOfWeek();
         $this->callSilent(DemoMenuSeeder::class, ['from' => $start, 'days' => 40]);
         $this->addMissingMenu($today);
-        CreditSetting::current()->update(['instructions' => CreditSetting::current()->instructions ?? "Dados fictícios, só para teste.\nPix: pagamentos@example.com (Restaurante)"]);
 
         BalanceEntry::query()->where('user_id', $tester->id)->update(['created_at' => $start->setTime(8, 0)]);
         $customers = [$tester, ...$this->createCustomers()];
@@ -219,17 +216,7 @@ class DemoDataSeeder extends Seeder
     private function prepareAccounts(CarbonImmutable $today, array $customers, User $admin): void
     {
         Date::setTestNow($today->setTime(8, 30));
-        [$tester, , , $rejected, $cancelled, $pending, $alsoPending, $lowBalance, , $noBalance, $inactive] = $customers;
-
-        foreach ([$tester, $rejected] as $customer) {
-            $request = $this->createCreditRequest->handle($customer, 8000);
-            $this->closeCreditRequest->handle($request, CreditRequestStatus::Rejected, $admin, 'Não encontramos o pagamento');
-        }
-
-        $this->closeCreditRequest->handle($this->createCreditRequest->handle($cancelled, 6000), CreditRequestStatus::Cancelled);
-        $this->createCreditRequest->handle($pending, 10000);
-        $this->createCreditRequest->handle($alsoPending, 5000);
-        $this->createCreditRequest->handle($noBalance, 15000);
+        [, , , , , , , $lowBalance, , $noBalance, $inactive] = $customers;
 
         foreach ([[$lowBalance, 1500], [$noBalance, 0], [$inactive, 0]] as [$customer, $target]) {
             $balance = $customer->refresh()->balance_cents;
@@ -242,7 +229,7 @@ class DemoDataSeeder extends Seeder
     private function topUp(User $customer, User $admin, int $minimum, int $amount): void
     {
         if ($customer->refresh()->balance_cents < $minimum) {
-            $this->closeCreditRequest->handle($this->createCreditRequest->handle($customer, $amount), CreditRequestStatus::Approved, $admin);
+            $this->addCredits->handle($customer, $amount, self::PAYMENTS[$customer->id % count(self::PAYMENTS)], $admin);
             $customer->refresh();
         }
     }

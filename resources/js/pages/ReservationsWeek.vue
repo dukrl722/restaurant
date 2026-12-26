@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Link, router, usePage } from '@inertiajs/vue3'
+import { router, usePage } from '@inertiajs/vue3'
 import { computed, reactive, ref } from 'vue'
 
 import ReservationTabs from '../Components/ReservationTabs.vue'
@@ -291,8 +291,12 @@ const book = () => {
                 </p>
                 <p v-if="!chosen.length" aria-live="polite">{{ t('Choose at least one dish to reserve.') }}</p>
                 <p v-else-if="missing > 0" aria-live="polite">
-                    {{ t('Insufficient balance. You need :amount more. Remove a day or', { amount: brl(missing) }) }}
-                    <Link href="/creditos" class="font-semibold underline">{{ t('add credits') }}</Link>.
+                    {{
+                        t(
+                            'Insufficient balance. You need :amount more. Remove a day or contact the administration to add credits.',
+                            { amount: brl(missing) },
+                        )
+                    }}
                 </p>
                 <button
                     v-else

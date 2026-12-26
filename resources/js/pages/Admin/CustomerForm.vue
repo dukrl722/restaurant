@@ -61,7 +61,7 @@ const saveBalance = () =>
             </div>
         </form>
 
-        <section v-if="customer" class="flex flex-col gap-4 rounded-xl border border-line bg-surface p-6">
+        <section v-if="customer" id="saldo" class="flex flex-col gap-4 rounded-xl border border-line bg-surface p-6">
             <h2 class="text-lg font-bold">{{ t('Balance: :amount', { amount: brl(customer.balance) }) }}</h2>
             <form class="flex flex-wrap items-start gap-4" @submit.prevent="saveBalance">
                 <div class="flex flex-[0_1_180px] flex-col gap-2">
