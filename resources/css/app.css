@@ -4,23 +4,41 @@
     --font-sans: 'Figtree', ui-sans-serif, system-ui, sans-serif;
     --font-display: 'Bricolage Grotesque', 'Figtree', sans-serif;
 
-    --color-ground: #f1f4f2;
-    --color-ink: #15231c;
-    --color-ink-soft: #52635a;
-    --color-line: #c9d3cd;
-    --color-line-strong: #8fa097;
-    --color-leaf: #1b6243;
-    --color-leaf-dark: #143d2b;
-    --color-leaf-soft: #e0ede5;
+    --color-ground: light-dark(#f1f4f2, #0e1512);
+    --color-surface: light-dark(#ffffff, #17211c);
+    --color-muted: light-dark(#e4e9e6, #222d27);
+    --color-ink: light-dark(#15231c, #e6ede9);
+    --color-ink-soft: light-dark(#52635a, #a3b3aa);
+    --color-line: light-dark(#c9d3cd, #2e3b34);
+    --color-line-strong: light-dark(#8fa097, #6d7f75);
+    --color-leaf: light-dark(#1b6243, #2a7a54);
+    --color-leaf-dark: light-dark(#143d2b, #1b4532);
+    --color-leaf-soft: light-dark(#e0ede5, #1e3a2c);
+    --color-leaf-tint: light-dark(#eaf3ee, #1a2b22);
+    --color-link: light-dark(#1b6243, #7fcba3);
+    --color-leaf-strong: light-dark(#143d2b, #b5e3ca);
     --color-sun: #f0b429;
-    --color-danger: #a3261b;
+    --color-on-sun: #15231c;
+    --color-danger: light-dark(#a3261b, #ff9c8f);
 
     /* Chart pair checked for color blindness. */
-    --color-lunch: #2a7f59;
-    --color-dinner: #e0a21c;
+    --color-lunch: light-dark(#2a7f59, #35936a);
+    --color-dinner: light-dark(#e0a21c, #c98f14);
 }
 
 @layer base {
+    :root {
+        color-scheme: light dark;
+    }
+
+    :root[data-theme='light'] {
+        color-scheme: light;
+    }
+
+    :root[data-theme='dark'] {
+        color-scheme: dark;
+    }
+
     button:not(:disabled) {
         cursor: pointer;
     }
@@ -32,6 +50,10 @@
 }
 
 @media print {
+    :root {
+        color-scheme: light !important;
+    }
+
     body {
         background: #fff !important;
     }

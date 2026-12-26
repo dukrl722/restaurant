@@ -25,7 +25,7 @@ const base = '/administracao/equipe'
                 >{{ t('Add person') }}</Link
             >
         </div>
-        <div class="relative overflow-x-auto rounded-xl border border-line bg-white">
+        <div class="relative overflow-x-auto rounded-xl border border-line bg-surface">
             <table class="w-full min-w-[620px] text-left">
                 <thead class="border-b border-line text-sm text-ink-soft">
                     <tr>
@@ -51,7 +51,7 @@ const base = '/administracao/equipe'
                             <Link
                                 :href="`${base}/${member.id}/edicao`"
                                 :aria-label="t('Edit :name', { name: member.name })"
-                                class="inline-flex min-h-11 items-center font-semibold text-leaf"
+                                class="inline-flex min-h-11 items-center font-semibold text-link"
                                 >{{ t('Edit') }}</Link
                             >
                         </td>

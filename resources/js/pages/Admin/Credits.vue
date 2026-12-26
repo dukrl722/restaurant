@@ -54,21 +54,21 @@ const decide = () => {
         <p
             v-if="$page.props.errors.request"
             role="alert"
-            class="rounded-xl border border-danger bg-white px-4 py-3 font-semibold text-danger"
+            class="rounded-xl border border-danger bg-surface px-4 py-3 font-semibold text-danger"
         >
             {{ $page.props.errors.request }}
         </p>
 
         <section class="flex flex-col gap-3">
             <h2 class="text-[22px] font-bold">{{ t('Awaiting confirmation') }}</h2>
-            <p v-if="!pending.length" class="rounded-xl border border-line bg-white p-6">
+            <p v-if="!pending.length" class="rounded-xl border border-line bg-surface p-6">
                 {{ t('No requests waiting.') }}
             </p>
             <ul v-else class="flex flex-col gap-3">
                 <li
                     v-for="item in pending"
                     :key="item.id"
-                    class="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-line bg-white p-5"
+                    class="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-line bg-surface p-5"
                 >
                     <div class="min-w-0">
                         <p class="text-xl font-bold">{{ brl(item.amount) }}</p>
@@ -99,7 +99,7 @@ const decide = () => {
         </section>
 
         <form
-            class="flex max-w-[620px] flex-col gap-4 rounded-xl border border-line bg-white p-6"
+            class="flex max-w-[620px] flex-col gap-4 rounded-xl border border-line bg-surface p-6"
             @submit.prevent="saveSettings"
         >
             <div>
@@ -119,7 +119,7 @@ const decide = () => {
                 v-model="settings.instructions"
                 rows="4"
                 maxlength="1000"
-                class="w-full rounded-xl border border-line-strong bg-white px-4 py-3"
+                class="w-full rounded-xl border border-line-strong bg-surface px-4 py-3"
             />
             <p v-if="settings.errors.instructions" role="alert" class="text-danger">
                 {{ settings.errors.instructions }}
@@ -131,7 +131,7 @@ const decide = () => {
 
         <section v-if="closed.data.length" class="flex flex-col gap-3">
             <h2 class="text-[22px] font-bold">{{ t('Closed requests') }}</h2>
-            <div class="relative overflow-x-auto rounded-xl border border-line bg-white">
+            <div class="relative overflow-x-auto rounded-xl border border-line bg-surface">
                 <table class="w-full min-w-[720px] text-left">
                     <thead class="border-b border-line text-sm text-ink-soft">
                         <tr>
@@ -169,7 +169,7 @@ const decide = () => {
         <dialog
             ref="dialog"
             aria-labelledby="decide-title"
-            class="m-auto w-[min(480px,calc(100%-32px))] rounded-2xl p-6 text-ink backdrop:bg-black/50"
+            class="m-auto w-[min(480px,calc(100%-32px))] rounded-2xl bg-surface p-6 text-ink backdrop:bg-black/50"
         >
             <form v-if="target" class="flex flex-col gap-4" @submit.prevent="decide">
                 <h2 id="decide-title" class="text-[22px] leading-tight font-bold">

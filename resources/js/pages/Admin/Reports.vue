@@ -83,7 +83,7 @@ const filled = computed(() => props.series.filter((item) => item.lunch + item.di
                     :key="preset.label"
                     :href="`${base}?de=${preset.from}&ate=${preset.to}`"
                     :aria-current="preset.from === props.from && preset.to === props.to ? 'true' : undefined"
-                    class="flex min-h-11 items-center rounded-[10px] border border-line bg-white px-4 font-semibold aria-[current=true]:border-leaf aria-[current=true]:bg-leaf aria-[current=true]:text-white"
+                    class="flex min-h-11 items-center rounded-[10px] border border-line bg-surface px-4 font-semibold aria-[current=true]:border-leaf aria-[current=true]:bg-leaf aria-[current=true]:text-white"
                 >
                     {{ preset.label }}
                 </Link>
@@ -99,7 +99,7 @@ const filled = computed(() => props.series.filter((item) => item.lunch + item.di
             <div
                 v-for="tile in tiles"
                 :key="tile.label"
-                class="flex flex-col gap-1 rounded-xl border border-line bg-white p-5"
+                class="flex flex-col gap-1 rounded-xl border border-line bg-surface p-5"
             >
                 <dt class="text-ink-soft">{{ tile.label }}</dt>
                 <dd class="text-[28px] leading-tight font-semibold">{{ tile.value }}</dd>
@@ -107,15 +107,15 @@ const filled = computed(() => props.series.filter((item) => item.lunch + item.di
             </div>
         </dl>
 
-        <p v-if="!totals.meals" class="rounded-xl border border-line bg-white p-6">
+        <p v-if="!totals.meals" class="rounded-xl border border-line bg-surface p-6">
             {{ t('No meals sold in this period.') }}
         </p>
         <template v-else>
-            <section class="flex flex-col gap-4 rounded-xl border border-line bg-white p-5">
+            <section class="flex flex-col gap-4 rounded-xl border border-line bg-surface p-5">
                 <h2 class="text-lg font-bold">{{ grouping === 'day' ? t('Meals per day') : t('Meals per month') }}</h2>
                 <MealsChart :series="series" />
                 <details>
-                    <summary class="flex min-h-11 cursor-pointer items-center font-semibold text-leaf">
+                    <summary class="flex min-h-11 cursor-pointer items-center font-semibold text-link">
                         {{ t('View as table') }}
                     </summary>
                     <div class="overflow-x-auto">
@@ -147,7 +147,7 @@ const filled = computed(() => props.series.filter((item) => item.lunch + item.di
                 </details>
             </section>
 
-            <section class="flex flex-col gap-4 rounded-xl border border-line bg-white p-5">
+            <section class="flex flex-col gap-4 rounded-xl border border-line bg-surface p-5">
                 <h2 class="text-lg font-bold">{{ t('Most ordered dishes') }}</h2>
                 <ol class="flex flex-col gap-3">
                     <li
@@ -167,7 +167,7 @@ const filled = computed(() => props.series.filter((item) => item.lunch + item.di
                 </ol>
             </section>
 
-            <section class="flex flex-col gap-4 rounded-xl border border-line bg-white p-5">
+            <section class="flex flex-col gap-4 rounded-xl border border-line bg-surface p-5">
                 <h2 class="text-lg font-bold">{{ t('Dish ratings') }}</h2>
                 <p v-if="!ratings.length" class="text-ink-soft">{{ t('No ratings in this period.') }}</p>
                 <table v-else class="w-full max-w-[640px] text-left tabular-nums">
@@ -183,7 +183,7 @@ const filled = computed(() => props.series.filter((item) => item.lunch + item.di
                             <th scope="row" class="py-2.5 pr-4 font-normal">{{ dish.name }}</th>
                             <td class="px-4 py-2.5 text-right font-semibold whitespace-nowrap">
                                 {{ oneDecimal.format(dish.average) }}
-                                <span aria-hidden="true" class="text-leaf">★</span>
+                                <span aria-hidden="true" class="text-link">★</span>
                             </td>
                             <td class="py-2.5 pl-4 text-right">{{ number(dish.count) }}</td>
                         </tr>
@@ -206,7 +206,7 @@ const filled = computed(() => props.series.filter((item) => item.lunch + item.di
                 </template>
             </section>
         </template>
-        <section class="flex flex-col gap-3 rounded-xl border border-line bg-white p-5">
+        <section class="flex flex-col gap-3 rounded-xl border border-line bg-surface p-5">
             <h2 class="text-lg font-bold">{{ t('Export to spreadsheet') }}</h2>
             <p class="text-ink-soft">
                 {{
@@ -221,7 +221,7 @@ const filled = computed(() => props.series.filter((item) => item.lunch + item.di
                     :key="file.path"
                     :href="`${base}/${file.path}?de=${props.from}&ate=${props.to}`"
                     download
-                    class="flex min-h-11 items-center rounded-[10px] border border-line-strong bg-white px-4 font-semibold hover:bg-ground"
+                    class="flex min-h-11 items-center rounded-[10px] border border-line-strong bg-surface px-4 font-semibold hover:bg-ground"
                 >
                     {{ file.label }}
                 </a>

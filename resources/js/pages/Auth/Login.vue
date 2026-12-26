@@ -15,7 +15,7 @@ const submit = () => form.post('/login', { onFinish: () => form.reset('password'
         <p
             v-if="$page.props.status === 'password-reset'"
             role="status"
-            class="rounded-xl bg-leaf-soft px-4 py-3 font-semibold text-leaf-dark"
+            class="rounded-xl bg-leaf-soft px-4 py-3 font-semibold text-leaf-strong"
         >
             {{ t('Password changed. Sign in with the new password.') }}
         </p>
@@ -39,7 +39,7 @@ const submit = () => form.post('/login', { onFinish: () => form.reset('password'
             />
             <PrimaryButton class="w-full" :disabled="form.processing">{{ t('Sign in') }}</PrimaryButton>
         </form>
-        <Link href="/recuperacao-de-senha" class="flex min-h-11 items-center self-center font-semibold text-leaf">{{
+        <Link href="/recuperacao-de-senha" class="flex min-h-11 items-center self-center font-semibold text-link">{{
             t('I forgot my password')
         }}</Link>
         <p class="border-t border-line pt-5 text-center text-balance text-ink-soft">

@@ -43,8 +43,8 @@ const save = () =>
                     <label
                         v-for="star in 5"
                         :key="star"
-                        class="flex size-11 cursor-pointer items-center justify-center rounded-lg text-[32px] leading-none has-focus-visible:outline-2 has-focus-visible:outline-leaf"
-                        :class="star <= (form.rating ?? 0) ? 'text-leaf' : 'text-ink-soft'"
+                        class="flex size-11 cursor-pointer items-center justify-center rounded-lg text-[32px] leading-none has-focus-visible:outline-2 has-focus-visible:outline-link"
+                        :class="star <= (form.rating ?? 0) ? 'text-link' : 'text-ink-soft'"
                     >
                         <input
                             v-model="form.rating"
@@ -69,7 +69,7 @@ const save = () =>
                         v-model="form.comment"
                         rows="2"
                         maxlength="500"
-                        class="w-full rounded-xl border border-line-strong bg-white px-4 py-3"
+                        class="w-full rounded-xl border border-line-strong bg-surface px-4 py-3"
                     />
                     <p v-if="form.errors.comment" role="alert" class="text-danger">{{ form.errors.comment }}</p>
                 </div>

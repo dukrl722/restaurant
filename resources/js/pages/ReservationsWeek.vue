@@ -131,7 +131,7 @@ const book = () => {
 <template>
     <AppLayout :title="t('Reserve a meal')">
         <ReservationTabs />
-        <p v-if="!days.length" class="rounded-xl border border-line bg-white p-6">
+        <p v-if="!days.length" class="rounded-xl border border-line bg-surface p-6">
             {{ t('There is no published menu for the next few days yet.') }}
         </p>
         <div v-else class="flex flex-col gap-8 lg:flex-row lg:items-start">
@@ -149,7 +149,7 @@ const book = () => {
                         :key="item.key"
                         type="button"
                         :aria-pressed="item.key === mealKey"
-                        class="min-h-11 rounded-[10px] border border-line bg-white px-5 font-semibold aria-pressed:border-leaf-dark aria-pressed:bg-leaf-soft aria-pressed:text-leaf-dark"
+                        class="min-h-11 rounded-[10px] border border-line bg-surface px-5 font-semibold aria-pressed:border-leaf-dark aria-pressed:bg-leaf-soft aria-pressed:text-leaf-strong"
                         @click="mealKey = item.key"
                     >
                         {{ item.name }}<template v-if="count(item.key)"> ({{ count(item.key) }})</template>
@@ -160,7 +160,7 @@ const book = () => {
                     v-for="{ day, meal } in rows"
                     :key="day.date"
                     :aria-label="day.label"
-                    class="flex flex-col gap-3 rounded-xl border bg-white p-4.5"
+                    class="flex flex-col gap-3 rounded-xl border bg-surface p-4.5"
                     :class="failed[keyOf(day, meal)] ? 'border-danger' : 'border-line'"
                 >
                     <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
@@ -202,7 +202,7 @@ const book = () => {
                             {{ t('Time') }}
                             <select
                                 :value="timeOf(day, meal)"
-                                class="min-h-11 rounded-[10px] border border-line-strong bg-white px-3 font-normal"
+                                class="min-h-11 rounded-[10px] border border-line-strong bg-surface px-3 font-normal"
                                 @change="setTime(day, meal, ($event.target as HTMLSelectElement).value)"
                             >
                                 <option v-for="slot in freeSlots(meal)" :key="slot.time" :value="slot.time">
@@ -229,7 +229,7 @@ const book = () => {
                         rows="2"
                         maxlength="255"
                         :placeholder="t('E.g.: lactose-free')"
-                        class="w-full rounded-xl border border-line-strong bg-white px-4 py-3"
+                        class="w-full rounded-xl border border-line-strong bg-surface px-4 py-3"
                     />
                 </div>
             </div>
@@ -273,7 +273,7 @@ const book = () => {
                 <div
                     v-if="problems.length"
                     role="alert"
-                    class="flex flex-col gap-2 rounded-xl bg-white px-4 py-3 text-ink"
+                    class="flex flex-col gap-2 rounded-xl bg-surface px-4 py-3 text-ink"
                 >
                     <p class="font-semibold text-danger">{{ t('Nothing was reserved or charged.') }}</p>
                     <p v-for="problem in problems" :key="problem.key">
@@ -285,7 +285,7 @@ const book = () => {
                 <p
                     v-else-if="generalError"
                     role="alert"
-                    class="rounded-xl bg-white px-4 py-3 font-semibold text-danger"
+                    class="rounded-xl bg-surface px-4 py-3 font-semibold text-danger"
                 >
                     {{ generalError }}
                 </p>
@@ -298,7 +298,7 @@ const book = () => {
                     v-else
                     type="button"
                     :disabled="sending"
-                    class="min-h-[52px] rounded-xl bg-sun text-[17px] font-bold text-ink disabled:opacity-60"
+                    class="min-h-[52px] rounded-xl bg-sun text-[17px] font-bold text-on-sun disabled:opacity-60"
                     @click="book"
                 >
                     {{ tc('Confirm reservation|Confirm :count reservations', chosen.length) }}

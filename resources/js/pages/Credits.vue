@@ -32,12 +32,12 @@ const cancel = (request: CreditRequest) => {
         <p
             v-if="$page.props.errors.request"
             role="alert"
-            class="rounded-xl border border-danger bg-white px-4 py-3 font-semibold text-danger"
+            class="rounded-xl border border-danger bg-surface px-4 py-3 font-semibold text-danger"
         >
             {{ $page.props.errors.request }}
         </p>
         <div class="flex max-w-[620px] flex-col gap-7">
-            <section v-if="pending" class="flex flex-col gap-4 rounded-xl border border-line bg-white p-6">
+            <section v-if="pending" class="flex flex-col gap-4 rounded-xl border border-line bg-surface p-6">
                 <h2 class="text-lg font-bold">
                     {{ t('Your request for :amount is awaiting confirmation', { amount: brl(pending.amount) }) }}
                 </h2>
@@ -56,7 +56,11 @@ const cancel = (request: CreditRequest) => {
                 </p>
                 <SecondaryButton class="self-start" @click="cancel(pending)">{{ t('Cancel request') }}</SecondaryButton>
             </section>
-            <form v-else class="flex flex-col gap-5 rounded-xl border border-line bg-white p-6" @submit.prevent="send">
+            <form
+                v-else
+                class="flex flex-col gap-5 rounded-xl border border-line bg-surface p-6"
+                @submit.prevent="send"
+            >
                 <h2 class="text-lg font-bold">{{ t('Add credits') }}</h2>
                 <TextField
                     v-model="form.amount"
@@ -70,7 +74,7 @@ const cancel = (request: CreditRequest) => {
                 <PrimaryButton class="self-start" :disabled="form.processing">{{ t('Request credits') }}</PrimaryButton>
             </form>
 
-            <section v-if="closed.length" class="rounded-xl border border-line bg-white px-6 pt-6 pb-2">
+            <section v-if="closed.length" class="rounded-xl border border-line bg-surface px-6 pt-6 pb-2">
                 <h2 class="text-lg font-bold">{{ t('Previous requests') }}</h2>
                 <ul>
                     <li v-for="item in closed" :key="item.id" class="border-b border-line py-3 last:border-0">
@@ -79,7 +83,7 @@ const cancel = (request: CreditRequest) => {
                             ><span
                                 :class="{
                                     'text-danger': item.status === 'rejected',
-                                    'text-leaf': item.status === 'approved',
+                                    'text-link': item.status === 'approved',
                                 }"
                                 >{{ item.status === 'cancelled' ? t('Cancelled by you') : item.statusLabel }}</span
                             >

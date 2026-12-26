@@ -36,6 +36,10 @@ Os textos ficam em inglês no código e são traduzidos em `lang/pt_BR.json` e `
 
 Ao criar um texto novo, use `__('Text')` no PHP ou `t('Text')` nas telas e inclua a tradução nos dois arquivos.
 
+## Tema claro e escuro
+
+O sistema segue o tema do aparelho, e o botão no topo permite trocar. A escolha fica em um cookie do navegador. Cada cor tem a versão clara e a escura em `resources/css/app.css`; nas telas, use esses nomes (`bg-surface`, `text-ink`, `text-link`) em vez de cores fixas como `bg-white`.
+
 ## Regras e verificações
 
 As regras de código estão em [CONSTITUTION.md](CONSTITUTION.md). O commit confere a formatação dos arquivos alterados; o push roda tudo:

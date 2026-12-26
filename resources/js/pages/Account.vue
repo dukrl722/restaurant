@@ -34,7 +34,7 @@ const saveAlerts = () => alertsForm.put('/minha-conta/avisos', { preserveScroll:
 <template>
     <AppLayout :title="t('My account')">
         <div class="flex max-w-[560px] flex-col gap-7">
-            <section class="flex flex-col gap-1 rounded-xl border border-line bg-white p-6">
+            <section class="flex flex-col gap-1 rounded-xl border border-line bg-surface p-6">
                 <h2 class="text-lg font-bold">{{ name }}</h2>
                 <p class="break-words text-ink-soft">{{ email }}</p>
                 <p v-if="!isAdmin" class="mt-2 text-[15px] text-ink-soft">
@@ -43,7 +43,7 @@ const saveAlerts = () => alertsForm.put('/minha-conta/avisos', { preserveScroll:
             </section>
             <form
                 v-if="alerts"
-                class="flex flex-col gap-5 rounded-xl border border-line bg-white p-6"
+                class="flex flex-col gap-5 rounded-xl border border-line bg-surface p-6"
                 @submit.prevent="saveAlerts"
             >
                 <h2 class="text-lg font-bold">{{ t('Email alerts') }}</h2>
@@ -82,7 +82,7 @@ const saveAlerts = () => alertsForm.put('/minha-conta/avisos', { preserveScroll:
                     t('Save alerts')
                 }}</PrimaryButton>
             </form>
-            <form class="flex flex-col gap-5 rounded-xl border border-line bg-white p-6" @submit.prevent="submit">
+            <form class="flex flex-col gap-5 rounded-xl border border-line bg-surface p-6" @submit.prevent="submit">
                 <h2 class="text-lg font-bold">{{ t('Change password') }}</h2>
                 <input type="text" autocomplete="username" :value="email" readonly hidden />
                 <TextField

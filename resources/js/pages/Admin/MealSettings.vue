@@ -73,7 +73,7 @@ function summary({ price, deadline, late_fee }: MealPrices) {
                 v-for="meal in meals"
                 :key="meal.key"
                 :aria-label="meal.name"
-                class="flex flex-col gap-4 rounded-xl border border-line bg-white p-6"
+                class="flex flex-col gap-4 rounded-xl border border-line bg-surface p-6"
             >
                 <h2 class="text-[22px] font-bold">{{ meal.name }}</h2>
                 <div class="flex flex-wrap gap-4">
@@ -143,7 +143,7 @@ function summary({ price, deadline, late_fee }: MealPrices) {
             </section>
             <section
                 aria-labelledby="alerts-title"
-                class="flex flex-col gap-4 rounded-xl border border-line bg-white p-6"
+                class="flex flex-col gap-4 rounded-xl border border-line bg-surface p-6"
             >
                 <h2 id="alerts-title" class="text-[22px] font-bold">{{ t('Email alerts') }}</h2>
                 <div class="flex flex-wrap gap-4">
@@ -160,7 +160,7 @@ function summary({ price, deadline, late_fee }: MealPrices) {
                         <select
                             id="reminder-hours"
                             v-model.number="form.alerts.reminder_hours"
-                            class="min-h-[52px] rounded-xl border border-line-strong bg-white px-3 text-[17px]"
+                            class="min-h-[52px] rounded-xl border border-line-strong bg-surface px-3 text-[17px]"
                         >
                             <option v-for="hours in 6" :key="hours" :value="hours">
                                 {{ tc(':count hour before|:count hours before', hours) }}

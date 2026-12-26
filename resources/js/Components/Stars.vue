@@ -10,7 +10,7 @@ defineProps<{ rating: number }>()
             v-for="star in 5"
             :key="star"
             aria-hidden="true"
-            :class="star <= rating ? 'text-leaf' : 'text-line-strong'"
+            :class="star <= rating ? 'text-link' : 'text-line-strong'"
             >{{ star <= rating ? '★' : '☆' }}</span
         >
     </span>

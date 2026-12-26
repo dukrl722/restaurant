@@ -21,7 +21,7 @@ defineProps<{
         <section
             v-if="ratings.length"
             aria-labelledby="ratings-title"
-            class="max-w-[720px] rounded-xl border border-line bg-white px-5 pt-5 pb-1"
+            class="max-w-[720px] rounded-xl border border-line bg-surface px-5 pt-5 pb-1"
         >
             <h2 id="ratings-title" class="text-lg font-bold">{{ t('What did you think?') }}</h2>
             <p class="text-[15px] text-ink-soft">
@@ -37,13 +37,13 @@ defineProps<{
                 :key="item.key ?? 'all'"
                 :href="item.key ? `/historico?tipo=${item.key}` : '/historico'"
                 :aria-current="item.key === type ? 'true' : undefined"
-                class="flex min-h-11 items-center rounded-[10px] border border-line bg-white px-4 font-semibold aria-[current=true]:border-leaf aria-[current=true]:bg-leaf aria-[current=true]:text-white"
+                class="flex min-h-11 items-center rounded-[10px] border border-line bg-surface px-4 font-semibold aria-[current=true]:border-leaf aria-[current=true]:bg-leaf aria-[current=true]:text-white"
             >
                 {{ item.name }}
             </Link>
         </nav>
         <BalanceTable v-if="entries.data.length" :entries="entries.data" />
-        <p v-else class="rounded-xl border border-line bg-white p-6">{{ t('No entries here.') }}</p>
+        <p v-else class="rounded-xl border border-line bg-surface p-6">{{ t('No entries here.') }}</p>
         <Pagination :page="entries" />
     </AppLayout>
 </template>

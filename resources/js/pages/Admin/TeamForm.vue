@@ -37,7 +37,7 @@ const save = () => (props.member ? form.put(memberUrl) : form.post(base))
 <template>
     <AppLayout :title="member ? t('Edit person') : t('Add person')">
         <form
-            class="flex max-w-[560px] flex-col gap-6 rounded-xl border border-line bg-white p-6"
+            class="flex max-w-[560px] flex-col gap-6 rounded-xl border border-line bg-surface p-6"
             @submit.prevent="save"
         >
             <TextField
@@ -85,11 +85,11 @@ const save = () => (props.member ? form.put(memberUrl) : form.post(base))
                 <PrimaryButton :disabled="form.processing">{{
                     member ? t('Save') : t('Add and send invitation')
                 }}</PrimaryButton>
-                <Link :href="base" class="flex min-h-11 items-center font-semibold text-leaf">{{ t('Back') }}</Link>
+                <Link :href="base" class="flex min-h-11 items-center font-semibold text-link">{{ t('Back') }}</Link>
             </div>
         </form>
 
-        <section v-if="member" class="flex max-w-[560px] flex-col gap-4 rounded-xl border border-line bg-white p-6">
+        <section v-if="member" class="flex max-w-[560px] flex-col gap-4 rounded-xl border border-line bg-surface p-6">
             <h2 class="text-lg font-bold">{{ t('Access') }}</h2>
             <p v-if="member.self">
                 {{

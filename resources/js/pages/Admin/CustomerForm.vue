@@ -30,7 +30,7 @@ const saveBalance = () =>
 <template>
     <AppLayout :title="customer ? t('Edit customer') : t('Add customer')">
         <form
-            class="flex max-w-[560px] flex-col gap-6 rounded-xl border border-line bg-white p-6"
+            class="flex max-w-[560px] flex-col gap-6 rounded-xl border border-line bg-surface p-6"
             @submit.prevent="save"
         >
             <TextField
@@ -57,11 +57,11 @@ const saveBalance = () =>
                 <PrimaryButton :disabled="form.processing">{{
                     customer ? t('Save') : t('Add and send invitation')
                 }}</PrimaryButton>
-                <Link :href="base" class="flex min-h-11 items-center font-semibold text-leaf">{{ t('Back') }}</Link>
+                <Link :href="base" class="flex min-h-11 items-center font-semibold text-link">{{ t('Back') }}</Link>
             </div>
         </form>
 
-        <section v-if="customer" class="flex flex-col gap-4 rounded-xl border border-line bg-white p-6">
+        <section v-if="customer" class="flex flex-col gap-4 rounded-xl border border-line bg-surface p-6">
             <h2 class="text-lg font-bold">{{ t('Balance: :amount', { amount: brl(customer.balance) }) }}</h2>
             <form class="flex flex-wrap items-start gap-4" @submit.prevent="saveBalance">
                 <div class="flex flex-[0_1_180px] flex-col gap-2">
@@ -69,7 +69,7 @@ const saveBalance = () =>
                     <select
                         id="operation"
                         v-model="balance.operation"
-                        class="min-h-[52px] rounded-xl border border-line-strong bg-white px-3 text-[17px]"
+                        class="min-h-[52px] rounded-xl border border-line-strong bg-surface px-3 text-[17px]"
                     >
                         <option value="add">{{ t('Add') }}</option>
                         <option value="remove">{{ t('Withdraw') }}</option>
@@ -101,7 +101,7 @@ const saveBalance = () =>
             </template>
         </section>
 
-        <section v-if="customer" class="flex max-w-[560px] flex-col gap-4 rounded-xl border border-line bg-white p-6">
+        <section v-if="customer" class="flex max-w-[560px] flex-col gap-4 rounded-xl border border-line bg-surface p-6">
             <h2 class="text-lg font-bold">{{ t('Access') }}</h2>
             <p>
                 {{

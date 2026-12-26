@@ -123,16 +123,16 @@ const cancel = (item: Upcoming) => {
 }
 
 const card =
-    'rounded-xl border border-line bg-white aria-[current=date]:border-leaf aria-[current=date]:bg-leaf aria-[current=date]:text-white aria-pressed:border-leaf aria-pressed:bg-leaf aria-pressed:text-white'
+    'rounded-xl border border-line bg-surface aria-[current=date]:border-leaf aria-[current=date]:bg-leaf aria-[current=date]:text-white aria-pressed:border-leaf aria-pressed:bg-leaf aria-pressed:text-white'
 const action =
-    'flex min-h-11 items-center justify-center rounded-[10px] border border-line-strong bg-white px-3.5 text-[15px] font-semibold'
+    'flex min-h-11 items-center justify-center rounded-[10px] border border-line-strong bg-surface px-3.5 text-[15px] font-semibold'
 </script>
 
 <template>
     <AppLayout :title="t('Reserve a meal')">
         <ReservationTabs />
         <div class="flex flex-col gap-8 lg:flex-row lg:items-start">
-            <p v-if="!date || !meal" class="flex-1 rounded-xl border border-line bg-white p-6">
+            <p v-if="!date || !meal" class="flex-1 rounded-xl border border-line bg-surface p-6">
                 {{ t('There is no published menu for the next few days yet.') }}
             </p>
             <div v-else class="flex min-w-0 flex-1 flex-col gap-7">
@@ -147,7 +147,7 @@ const action =
                             :preserve-scroll="item.closed ? undefined : true"
                             :aria-current="item.date === date ? 'date' : undefined"
                             class="flex min-h-[88px] flex-col items-center justify-center p-2"
-                            :class="item.closed ? 'rounded-xl bg-[#e4e9e6] text-ink-soft' : card"
+                            :class="item.closed ? 'rounded-xl bg-muted text-ink-soft' : card"
                         >
                             <span class="text-sm">{{ item.week }}</span>
                             <span class="font-display text-[26px] leading-[1.1] font-bold">{{ item.number }}</span>
@@ -225,7 +225,7 @@ const action =
                             rows="2"
                             maxlength="255"
                             :placeholder="t('E.g.: lactose-free')"
-                            class="w-full rounded-xl border border-line-strong bg-white px-4 py-3"
+                            class="w-full rounded-xl border border-line-strong bg-surface px-4 py-3"
                         />
                     </section>
                 </template>
@@ -269,7 +269,7 @@ const action =
                             }} </template
                         >{{ t('This reservation cannot be cancelled.') }}
                     </p>
-                    <p v-if="error" role="alert" class="rounded-xl bg-white px-4 py-3 font-semibold text-danger">
+                    <p v-if="error" role="alert" class="rounded-xl bg-surface px-4 py-3 font-semibold text-danger">
                         {{ error }}
                     </p>
                     <p v-if="blocker" aria-live="polite">{{ blocker }}</p>
@@ -277,7 +277,7 @@ const action =
                         v-else
                         type="button"
                         :disabled="sending"
-                        class="min-h-[52px] rounded-xl bg-sun text-[17px] font-bold text-ink disabled:opacity-60"
+                        class="min-h-[52px] rounded-xl bg-sun text-[17px] font-bold text-on-sun disabled:opacity-60"
                         @click="book"
                     >
                         {{ t('Confirm reservation') }}

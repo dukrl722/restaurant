@@ -30,12 +30,14 @@ const refreshAndPrint = () =>
 
 <template>
     <Head :title="t('Kitchen: :title', { title })" />
-    <main class="mx-auto flex min-h-screen max-w-[1000px] flex-col gap-6 bg-white px-6 py-8 print:max-w-none print:p-0">
+    <main
+        class="mx-auto flex min-h-screen max-w-[1000px] flex-col gap-6 bg-surface px-6 py-8 print:max-w-none print:p-0"
+    >
         <div class="flex flex-wrap gap-3 print:hidden">
             <SecondaryButton :disabled="loading" @click="refreshAndPrint">{{ t('Print') }}</SecondaryButton>
             <Link
                 :href="`/administracao/reservas?data=${date}`"
-                class="flex min-h-11 items-center px-2 font-semibold text-leaf"
+                class="flex min-h-11 items-center px-2 font-semibold text-link"
                 >{{ t('Back to reservations') }}</Link
             >
         </div>

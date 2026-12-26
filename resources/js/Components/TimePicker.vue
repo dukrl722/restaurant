@@ -17,8 +17,8 @@ defineEmits<{ select: [time: string] }>()
             class="flex min-h-[60px] flex-col items-center justify-center p-1.5"
             :class="
                 item.left
-                    ? 'rounded-xl border border-line bg-white aria-pressed:border-leaf aria-pressed:bg-leaf aria-pressed:text-white'
-                    : 'rounded-xl bg-[#e4e9e6] text-ink-soft'
+                    ? 'rounded-xl border border-line bg-surface aria-pressed:border-leaf aria-pressed:bg-leaf aria-pressed:text-white'
+                    : 'rounded-xl bg-muted text-ink-soft'
             "
             @click="$emit('select', item.time)"
         >

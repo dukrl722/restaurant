@@ -96,7 +96,7 @@ const describe = (item: SalesPoint) =>
                             <div
                                 v-if="item.lunch"
                                 class="w-full max-w-6 bg-lunch"
-                                :class="item.dinner ? 'border-t-2 border-white' : 'rounded-t-[4px]'"
+                                :class="item.dinner ? 'border-t-2 border-surface' : 'rounded-t-[4px]'"
                                 :style="{ height: height(item.lunch) }"
                             />
                         </div>

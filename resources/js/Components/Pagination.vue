@@ -12,14 +12,14 @@ defineProps<{ page: Paginated<unknown> }>()
         <Link
             v-if="page.prev_page_url"
             :href="page.prev_page_url"
-            class="flex min-h-11 items-center font-semibold text-leaf"
+            class="flex min-h-11 items-center font-semibold text-link"
             >{{ t('Previous') }}</Link
         >
         <span>{{ t('Page :current of :last', { current: page.current_page, last: page.last_page }) }}</span>
         <Link
             v-if="page.next_page_url"
             :href="page.next_page_url"
-            class="flex min-h-11 items-center font-semibold text-leaf"
+            class="flex min-h-11 items-center font-semibold text-link"
             >{{ t('Next') }}</Link
         >
     </nav>

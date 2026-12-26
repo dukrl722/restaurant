@@ -2,6 +2,7 @@
 import { Head, Link, usePage } from '@inertiajs/vue3'
 import { computed } from 'vue'
 
+import ThemeToggle from '../Components/ThemeToggle.vue'
 import { useUser } from '../lib/auth'
 import { t } from '../lib/i18n'
 import { brl } from '../lib/money'
@@ -46,8 +47,8 @@ const links = computed(() => {
 
 <template>
     <Head :title="title" />
-    <header class="border-b border-line bg-white">
-        <div class="mx-auto flex max-w-[1160px] flex-wrap items-center justify-between gap-x-6 gap-y-3 px-6 py-3">
+    <header class="border-b border-line bg-surface">
+        <div class="mx-auto flex max-w-[1160px] flex-wrap items-center justify-between gap-x-4 gap-y-3 px-6 py-3">
             <div class="font-display text-xl font-bold">{{ $page.props.appName }}</div>
             <nav :aria-label="t('Main')" class="flex flex-wrap gap-1">
                 <Link
@@ -55,10 +56,10 @@ const links = computed(() => {
                     :key="link.href"
                     :href="link.href"
                     :aria-current="page.url.startsWith(link.href) ? 'page' : undefined"
-                    class="relative flex min-h-11 items-center rounded-lg px-2.5 font-medium text-ink-soft aria-[current=page]:bg-leaf-soft aria-[current=page]:font-semibold aria-[current=page]:text-leaf-dark"
+                    class="relative flex min-h-11 items-center rounded-lg px-2 font-medium text-ink-soft aria-[current=page]:bg-leaf-soft aria-[current=page]:font-semibold aria-[current=page]:text-leaf-strong"
                 >
                     {{ link.label
-                    }}<span v-if="link.count" class="ml-1.5 rounded-full bg-sun px-2 text-sm font-bold text-ink"
+                    }}<span v-if="link.count" class="ml-1.5 rounded-full bg-sun px-2 text-sm font-bold text-on-sun"
                         >{{ link.count }}<span class="sr-only"> {{ t('awaiting') }}</span></span
                     >
                 </Link>
@@ -66,11 +67,12 @@ const links = computed(() => {
                     href="/login"
                     method="delete"
                     as="button"
-                    class="min-h-11 rounded-lg px-2.5 font-medium text-ink-soft"
+                    class="min-h-11 rounded-lg px-2 font-medium text-ink-soft"
                     >{{ t('Sign out') }}</Link
                 >
             </nav>
-            <div class="flex items-baseline gap-2 text-ink-soft">
+            <div class="flex items-center gap-1 text-ink-soft">
+                <ThemeToggle />
                 <template v-if="user.role !== 'customer'">{{ user.name }}</template>
                 <template v-else
                     >{{ t('Balance') }}
@@ -84,7 +86,7 @@ const links = computed(() => {
         <p
             v-if="page.props.status"
             role="status"
-            class="rounded-xl bg-leaf-soft px-4 py-3 font-semibold text-leaf-dark"
+            class="rounded-xl bg-leaf-soft px-4 py-3 font-semibold text-leaf-strong"
         >
             {{ page.props.status }}
         </p>

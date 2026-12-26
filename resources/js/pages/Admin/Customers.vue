@@ -37,10 +37,10 @@ const form = useForm({ busca: props.search })
             >
         </div>
 
-        <p v-if="!customers.data.length" class="rounded-xl border border-line bg-white p-6">
+        <p v-if="!customers.data.length" class="rounded-xl border border-line bg-surface p-6">
             {{ search ? t('No customers found for this search.') : t('No customers added.') }}
         </p>
-        <div v-else class="relative overflow-x-auto rounded-xl border border-line bg-white">
+        <div v-else class="relative overflow-x-auto rounded-xl border border-line bg-surface">
             <table class="w-full min-w-[620px] text-left">
                 <thead class="border-b border-line text-sm text-ink-soft">
                     <tr>
@@ -67,7 +67,7 @@ const form = useForm({ busca: props.search })
                             <Link
                                 :href="`${base}/${customer.id}/edicao`"
                                 :aria-label="t('Edit :name', { name: customer.name })"
-                                class="inline-flex min-h-11 items-center font-semibold text-leaf"
+                                class="inline-flex min-h-11 items-center font-semibold text-link"
                                 >{{ t('Edit') }}</Link
                             >
                         </td>

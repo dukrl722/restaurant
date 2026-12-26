@@ -14,7 +14,7 @@ const form = useForm({ email: '' })
         <p role="status">
             {{ t('If there is an account with this address, you will receive a link to create a new password.') }}
         </p>
-        <Link href="/login" class="flex min-h-11 items-center font-semibold text-leaf">{{ t('Back to sign in') }}</Link>
+        <Link href="/login" class="flex min-h-11 items-center font-semibold text-link">{{ t('Back to sign in') }}</Link>
     </AuthLayout>
     <AuthLayout v-else :title="t('Recover password')">
         <p>{{ t('Enter your email to receive a link and create a new password.') }}</p>
@@ -30,7 +30,7 @@ const form = useForm({ email: '' })
             />
             <PrimaryButton class="w-full" :disabled="form.processing">{{ t('Send link') }}</PrimaryButton>
         </form>
-        <Link href="/login" class="flex min-h-11 items-center self-center font-semibold text-leaf">{{
+        <Link href="/login" class="flex min-h-11 items-center self-center font-semibold text-link">{{
             t('Back to sign in')
         }}</Link>
     </AuthLayout>

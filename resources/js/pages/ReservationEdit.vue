@@ -115,7 +115,7 @@ const save = () =>
                         {{ t('To change the day or the meal, cancel this reservation and make another one.') }}
                     </p>
                 </div>
-                <p v-if="removed.length" class="rounded-xl border border-line bg-white px-4 py-3">
+                <p v-if="removed.length" class="rounded-xl border border-line bg-surface px-4 py-3">
                     {{ t('No longer on the menu:') }}
                     <strong>{{ removed.map((item) => item.dish_name).join(', ') }}</strong>.
                     {{ t('If you change the reservation, you need to choose another dish instead.') }}
@@ -144,7 +144,7 @@ const save = () =>
                         rows="2"
                         maxlength="255"
                         :placeholder="t('E.g.: lactose-free')"
-                        class="w-full rounded-xl border border-line-strong bg-white px-4 py-3"
+                        class="w-full rounded-xl border border-line-strong bg-surface px-4 py-3"
                     />
                 </section>
             </div>
@@ -173,7 +173,7 @@ const save = () =>
                         ><span>{{ brl(Math.abs(difference)) }}</span>
                     </div>
                 </div>
-                <p v-if="error" role="alert" class="rounded-xl bg-white px-4 py-3 font-semibold text-danger">
+                <p v-if="error" role="alert" class="rounded-xl bg-surface px-4 py-3 font-semibold text-danger">
                     {{ error }}
                 </p>
                 <p v-if="blocker" aria-live="polite">{{ blocker }}</p>
@@ -181,7 +181,7 @@ const save = () =>
                     v-else
                     type="button"
                     :disabled="form.processing"
-                    class="min-h-[52px] rounded-xl bg-sun text-[17px] font-bold text-ink disabled:opacity-60"
+                    class="min-h-[52px] rounded-xl bg-sun text-[17px] font-bold text-on-sun disabled:opacity-60"
                     @click="save"
                 >
                     {{ t('Confirm change') }}

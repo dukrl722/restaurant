@@ -22,6 +22,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->authenticateSessions();
+        $middleware->encryptCookies(except: ['theme']);
         $middleware->web(append: [SetLocale::class, HandleInertiaRequests::class]);
         $middleware->alias(['active' => EnsureUserIsActive::class, 'admin' => EnsureUserIsAdmin::class, 'staff' => EnsureUserIsStaff::class, 'customer' => EnsureUserIsCustomer::class, 'not-past' => EnsureDayIsNotPast::class]);
         $middleware->redirectGuestsTo(fn() => route('login'));

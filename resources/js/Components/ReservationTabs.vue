@@ -17,7 +17,7 @@ const tabs = [
             :key="tab.href"
             :href="tab.href"
             :aria-current="(page.component === 'ReservationsWeek') === tab.week ? 'page' : undefined"
-            class="flex min-h-11 items-center rounded-[10px] border border-line bg-white px-5 font-semibold aria-[current=page]:border-leaf aria-[current=page]:bg-leaf aria-[current=page]:text-white"
+            class="flex min-h-11 items-center rounded-[10px] border border-line bg-surface px-5 font-semibold aria-[current=page]:border-leaf aria-[current=page]:bg-leaf aria-[current=page]:text-white"
         >
             {{ tab.label }}
         </Link>

@@ -72,12 +72,12 @@ onBeforeUnmount(stopGuard)
                 <div class="flex gap-2">
                     <Link
                         :href="`${base}/${previousWeek}/${meal}`"
-                        class="flex min-h-11 items-center rounded-lg px-3 font-semibold text-leaf"
+                        class="flex min-h-11 items-center rounded-lg px-3 font-semibold text-link"
                         >{{ t('Previous week') }}</Link
                     >
                     <Link
                         :href="`${base}/${nextWeek}/${meal}`"
-                        class="flex min-h-11 items-center rounded-lg px-3 font-semibold text-leaf"
+                        class="flex min-h-11 items-center rounded-lg px-3 font-semibold text-link"
                         >{{ t('Next week') }}</Link
                     >
                 </div>
@@ -88,7 +88,7 @@ onBeforeUnmount(stopGuard)
                     :key="day.date"
                     :href="`${base}/${day.date}/${meal}`"
                     :aria-current="day.date === date ? 'date' : undefined"
-                    class="flex min-h-[88px] flex-col items-center justify-center rounded-xl border border-line bg-white p-2 aria-[current=date]:border-leaf aria-[current=date]:bg-leaf aria-[current=date]:text-white"
+                    class="flex min-h-[88px] flex-col items-center justify-center rounded-xl border border-line bg-surface p-2 aria-[current=date]:border-leaf aria-[current=date]:bg-leaf aria-[current=date]:text-white"
                 >
                     <span class="text-sm">{{ day.week }}</span>
                     <span class="font-display text-[26px] leading-[1.1] font-bold">{{ day.number }}</span>
@@ -104,7 +104,7 @@ onBeforeUnmount(stopGuard)
                     :key="item.key"
                     :href="`${base}/${date}/${item.key}`"
                     :aria-current="item.key === meal ? 'true' : undefined"
-                    class="flex min-h-11 items-center rounded-[10px] border border-line bg-white px-5 font-semibold aria-[current=true]:border-leaf aria-[current=true]:bg-leaf aria-[current=true]:text-white"
+                    class="flex min-h-11 items-center rounded-[10px] border border-line bg-surface px-5 font-semibold aria-[current=true]:border-leaf aria-[current=true]:bg-leaf aria-[current=true]:text-white"
                 >
                     {{ item.name }}
                 </Link>
@@ -125,7 +125,7 @@ onBeforeUnmount(stopGuard)
 
         <form
             v-if="copying && !closed"
-            class="flex flex-col gap-4 rounded-xl border border-line bg-white p-5"
+            class="flex flex-col gap-4 rounded-xl border border-line bg-surface p-5"
             @submit.prevent="copy"
         >
             <h2 class="text-lg font-bold">{{ t('Copy menu') }}</h2>
@@ -135,7 +135,7 @@ onBeforeUnmount(stopGuard)
                     <select
                         id="copy-scope"
                         v-model="copyForm.scope"
-                        class="min-h-[52px] rounded-xl border border-line-strong bg-white px-3 text-[17px]"
+                        class="min-h-[52px] rounded-xl border border-line-strong bg-surface px-3 text-[17px]"
                     >
                         <option value="day">{{ t('One day') }}</option>
                         <option value="week">{{ t('Whole week') }}</option>
@@ -166,13 +166,13 @@ onBeforeUnmount(stopGuard)
         </form>
 
         <p v-if="$page.props.errors.day" role="alert" class="text-danger">{{ $page.props.errors.day }}</p>
-        <p v-if="closed" class="rounded-xl border border-line bg-white p-6">
+        <p v-if="closed" class="rounded-xl border border-line bg-surface p-6">
             {{ t('The restaurant is closed on this day. No one can reserve.') }}
         </p>
 
         <template v-else-if="!editable">
             <p class="text-ink-soft">{{ t('Past days cannot be changed.') }}</p>
-            <ul v-if="dishes.length" class="rounded-xl border border-line bg-white px-5">
+            <ul v-if="dishes.length" class="rounded-xl border border-line bg-surface px-5">
                 <li v-for="dish in dishes" :key="dish.id" class="border-b border-line py-4 last:border-0">
                     <div class="font-semibold">{{ dish.name }}</div>
                     <div class="text-ink-soft">{{ dish.description }}</div>
@@ -186,13 +186,13 @@ onBeforeUnmount(stopGuard)
                 <h2 class="text-lg font-bold">{{ t('Dishes') }}</h2>
                 <span class="text-ink-soft">{{ tc(':count meal reserved|:count meals reserved', mealReserved) }}</span>
             </div>
-            <p v-if="!form.dishes.length" class="rounded-xl border border-line bg-white p-6">
+            <p v-if="!form.dishes.length" class="rounded-xl border border-line bg-surface p-6">
                 {{ t('No dishes. Without a menu, no one can reserve this meal.') }}
             </p>
             <div
                 v-for="(dish, index) in form.dishes"
                 :key="dish.key"
-                class="flex flex-wrap items-start gap-4 rounded-xl border border-line bg-white p-4"
+                class="flex flex-wrap items-start gap-4 rounded-xl border border-line bg-surface p-4"
             >
                 <TextField
                     v-model="dish.name"

@@ -7,7 +7,7 @@ defineProps<{ entries: BalanceEntry[] }>()
 </script>
 
 <template>
-    <div class="relative overflow-x-auto rounded-xl border border-line bg-white">
+    <div class="relative overflow-x-auto rounded-xl border border-line bg-surface">
         <table class="w-full min-w-[720px] text-left tabular-nums">
             <thead class="border-b border-line text-sm text-ink-soft">
                 <tr>
@@ -28,7 +28,7 @@ defineProps<{ entries: BalanceEntry[] }>()
                     </td>
                     <td
                         class="px-5 py-3.5 text-right font-bold whitespace-nowrap"
-                        :class="{ 'text-leaf': entry.amount > 0 }"
+                        :class="{ 'text-link': entry.amount > 0 }"
                     >
                         {{ signedBrl(entry.amount) }}
                     </td>

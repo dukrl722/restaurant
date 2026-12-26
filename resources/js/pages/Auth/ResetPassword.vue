@@ -44,7 +44,7 @@ const submit = () => form.post(props.action, { onFinish: () => form.reset('passw
         <Link
             v-if="action === '/nova-senha'"
             href="/recuperacao-de-senha"
-            class="flex min-h-11 items-center self-center font-semibold text-leaf"
+            class="flex min-h-11 items-center self-center font-semibold text-link"
             >{{ t('Request another link') }}</Link
         >
     </AuthLayout>

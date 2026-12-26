@@ -23,14 +23,14 @@ const isPassword = computed(() => type === 'password')
                 :type="isPassword && revealed ? 'text' : type"
                 :aria-invalid="Boolean(error)"
                 :aria-describedby="error ? `${id}-error` : undefined"
-                class="min-h-[52px] w-full rounded-xl border bg-white px-4 text-[17px]"
+                class="min-h-[52px] w-full rounded-xl border bg-surface px-4 text-[17px]"
                 :class="[error ? 'border-danger' : 'border-line-strong', { 'pr-24': isPassword }]"
             />
             <button
                 v-if="isPassword"
                 type="button"
                 :aria-label="revealed ? t('Hide password') : t('Show password')"
-                class="absolute top-1 right-1 min-h-11 rounded-lg px-3 text-[15px] font-semibold text-leaf"
+                class="absolute top-1 right-1 min-h-11 rounded-lg px-3 text-[15px] font-semibold text-link"
                 @click="revealed = !revealed"
             >
                 {{ revealed ? t('Hide') : t('Show') }}

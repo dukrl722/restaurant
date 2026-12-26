@@ -2,6 +2,7 @@
 import { Head } from '@inertiajs/vue3'
 
 import PlateIllustration from '../Components/PlateIllustration.vue'
+import ThemeToggle from '../Components/ThemeToggle.vue'
 import { t } from '../lib/i18n'
 
 defineProps<{ title: string }>()
@@ -9,11 +10,14 @@ defineProps<{ title: string }>()
 
 <template>
     <Head :title="title" />
-    <div class="flex min-h-screen flex-col bg-white lg:flex-row">
+    <div class="flex min-h-screen flex-col bg-surface lg:flex-row">
         <div
             class="flex flex-col justify-between gap-3 bg-leaf-dark p-6 text-white lg:w-1/2 lg:gap-6 lg:px-12 lg:py-10"
         >
-            <div class="font-display text-[22px] font-bold">{{ $page.props.appName }}</div>
+            <div class="flex items-center justify-between gap-3">
+                <div class="font-display text-[22px] font-bold">{{ $page.props.appName }}</div>
+                <ThemeToggle />
+            </div>
             <PlateIllustration class="hidden w-full max-w-[460px] self-center lg:block" />
             <p class="font-display text-[28px] leading-[1.12] font-bold text-balance lg:text-[38px]">
                 {{ t('Reserve your lunch and dinner.') }}

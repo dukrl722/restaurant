@@ -125,7 +125,7 @@ const submit = () => {
         <p
             v-if="$page.props.errors.reservation"
             role="alert"
-            class="rounded-xl border border-danger bg-white px-4 py-3 font-semibold text-danger"
+            class="rounded-xl border border-danger bg-surface px-4 py-3 font-semibold text-danger"
         >
             {{ $page.props.errors.reservation }}
         </p>
@@ -145,7 +145,7 @@ const submit = () => {
                         v-if="meal.total"
                         :href="`/administracao/reservas/${date}/${meal.key}/cozinha`"
                         :aria-label="t('Kitchen sheet: :meal', { meal: meal.name.toLowerCase() })"
-                        class="flex min-h-11 items-center rounded-[10px] border border-line-strong bg-white px-4 font-semibold hover:bg-ground"
+                        class="flex min-h-11 items-center rounded-[10px] border border-line-strong bg-surface px-4 font-semibold hover:bg-ground"
                         >{{ t('Kitchen sheet') }}</Link
                     >
                     <SecondaryButton v-if="canCancel && pending(meal).length" @click="askMeal(meal)">{{
@@ -153,17 +153,17 @@ const submit = () => {
                     }}</SecondaryButton>
                 </div>
             </div>
-            <p v-if="!meal.total" class="rounded-xl border border-line bg-white p-6">{{ t('No reservations.') }}</p>
+            <p v-if="!meal.total" class="rounded-xl border border-line bg-surface p-6">{{ t('No reservations.') }}</p>
             <template v-else>
                 <ul class="flex flex-wrap gap-2">
                     <li v-for="dish in meal.dishes" :key="dish.name" class="rounded-xl bg-leaf-soft px-4 py-2.5">
                         <strong>{{ dish.quantity }}×</strong> {{ dish.name }}
                     </li>
                 </ul>
-                <p v-if="!visible(meal).length" class="rounded-xl border border-line bg-white p-6">
+                <p v-if="!visible(meal).length" class="rounded-xl border border-line bg-surface p-6">
                     {{ t('All reservations have been served.') }}
                 </p>
-                <div v-else class="relative overflow-x-auto rounded-xl border border-line bg-white">
+                <div v-else class="relative overflow-x-auto rounded-xl border border-line bg-surface">
                     <table class="w-full min-w-[760px] text-left">
                         <thead class="border-b border-line text-sm text-ink-soft">
                             <tr>
@@ -184,7 +184,7 @@ const submit = () => {
                                 </td>
                                 <td v-if="canServe" class="px-5 py-1.5 whitespace-nowrap">
                                     <template v-if="item.served">
-                                        <span class="font-semibold text-leaf">{{
+                                        <span class="font-semibold text-link">{{
                                             t('Served :time', { time: item.served })
                                         }}</span>
                                         <button
@@ -230,7 +230,7 @@ const submit = () => {
         <dialog
             ref="dialog"
             aria-labelledby="cancel-title"
-            class="m-auto w-[min(480px,calc(100%-32px))] rounded-2xl p-6 text-ink backdrop:bg-black/50"
+            class="m-auto w-[min(480px,calc(100%-32px))] rounded-2xl bg-surface p-6 text-ink backdrop:bg-black/50"
         >
             <form v-if="target" class="flex flex-col gap-4" @submit.prevent="submit">
                 <h2 id="cancel-title" class="text-[22px] leading-tight font-bold">{{ target.title }}</h2>
