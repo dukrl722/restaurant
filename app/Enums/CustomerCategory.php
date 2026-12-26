@@ -10,12 +10,12 @@ enum CustomerCategory: string
     case Employee = 'employee';
     case Visitor  = 'visitor';
 
-    public function label(): string
+    public function label(?string $locale = null): string
     {
         return match ($this) {
-            self::Student  => __('Student'),
-            self::Employee => __('Employee'),
-            self::Visitor  => __('Visitor'),
+            self::Student  => __('Student', [], $locale),
+            self::Employee => __('Employee', [], $locale),
+            self::Visitor  => __('Visitor', [], $locale),
         };
     }
 

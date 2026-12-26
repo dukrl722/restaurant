@@ -4,7 +4,9 @@ declare(strict_types = 1);
 
 namespace App\Support;
 
+use GuzzleHttp\Psr7\Utils;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use SplFileObject;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -27,6 +29,28 @@ class Csv
                 }
             });
         }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8', 'Cache-Control' => 'no-store, private']);
+    }
+
+    /** @return list<list<string>> */
+    public static function read(string $path): array
+    {
+        $text = (string) file_get_contents($path);
+        $text = str_starts_with($text, "\u{FEFF}") ? substr($text, 3) : $text;
+        $text = mb_check_encoding($text, 'UTF-8') ? $text : mb_convert_encoding($text, 'UTF-8', 'Windows-1252');
+        $line = strtok($text, "\r\n") ?: '';
+
+        $separators = [';' => substr_count($line, ';'), ',' => substr_count($line, ','), "\t" => substr_count($line, "\t")];
+        arsort($separators);
+        $separator = array_key_first($separators);
+
+        $rows   = [];
+        $stream = Utils::streamFor((string) preg_replace('/\r\n?/', "\n", $text))->detach();
+
+        while ($stream && ($row = fgetcsv($stream, null, $separator, '"', '')) !== false) {
+            $rows[] = array_map(fn(?string $cell): string => Str::trim((string) $cell), $row);
+        }
+
+        return $rows;
     }
 
     private static function cell(string | int | null $value): string

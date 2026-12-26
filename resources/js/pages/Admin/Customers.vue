@@ -38,11 +38,18 @@ const form = useForm({ search: props.search })
                 />
                 <SecondaryButton type="submit" class="min-h-[52px]">{{ t('Search') }}</SecondaryButton>
             </form>
-            <Link
-                :href="`${base}/create`"
-                class="flex min-h-[54px] items-center rounded-xl bg-leaf px-6 text-[17px] font-bold text-white hover:bg-leaf-dark"
-                >{{ t('Add customer') }}</Link
-            >
+            <div class="flex flex-wrap items-center gap-3">
+                <Link
+                    :href="`${base}/imports/create`"
+                    class="flex min-h-[54px] items-center rounded-xl border border-line-strong bg-surface px-6 text-[17px] font-semibold hover:bg-ground"
+                    >{{ t('Import spreadsheet') }}</Link
+                >
+                <Link
+                    :href="`${base}/create`"
+                    class="flex min-h-[54px] items-center rounded-xl bg-leaf px-6 text-[17px] font-bold text-white hover:bg-leaf-dark"
+                    >{{ t('Add customer') }}</Link
+                >
+            </div>
         </div>
 
         <p v-if="!customers.data.length" class="rounded-xl border border-line bg-surface p-6">

@@ -12,11 +12,11 @@ use Illuminate\Support\Facades\Password;
 
 class SendInvitation
 {
-    public function handle(User $user): void
+    public function handle(User $user, ?string $locale = null): void
     {
         /** @var PasswordBroker $broker */
         $broker = Password::broker('invitations');
 
-        $user->notify(new AccountCreated($broker->createToken($user))->locale($user->locale ?? App::getLocale()));
+        $user->notify(new AccountCreated($broker->createToken($user))->locale($user->locale ?? $locale ?? App::getLocale()));
     }
 }

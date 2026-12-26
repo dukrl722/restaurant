@@ -8,6 +8,8 @@ use App\Http\Controllers\Admin\BalanceExportController;
 use App\Http\Controllers\Admin\CustomerBalanceEntryController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\CustomerDeactivationController;
+use App\Http\Controllers\Admin\CustomerImportController;
+use App\Http\Controllers\Admin\CustomerImportTemplateController;
 use App\Http\Controllers\Admin\CustomerInvitationController;
 use App\Http\Controllers\Admin\CustomerReactivationController;
 use App\Http\Controllers\Admin\DayClosingController;
@@ -111,6 +113,9 @@ Route::middleware(['auth', 'active'])->group(function (): void {
         Route::get('/customers', [CustomerController::class, 'index'])->name('customers.index');
         Route::get('/customers/create', [CustomerController::class, 'create'])->name('customers.create');
         Route::post('/customers', [CustomerController::class, 'store'])->name('customers.store');
+        Route::get('/customers/imports/create', [CustomerImportController::class, 'create'])->name('customers.imports.create');
+        Route::post('/customers/imports', [CustomerImportController::class, 'store'])->name('customers.imports.store');
+        Route::get('/customers/import-template', [CustomerImportTemplateController::class, 'show'])->name('customers.import-template.show');
         Route::get('/customers/{customer}/edit', [CustomerController::class, 'edit'])->can('manageCustomer', 'customer')->name('customers.edit');
         Route::put('/customers/{customer}', [CustomerController::class, 'update'])->can('manageCustomer', 'customer')->name('customers.update');
         Route::post('/customers/{customer}/deactivation', [CustomerDeactivationController::class, 'store'])->can('manageCustomer', 'customer')->name('customers.deactivation.store');
